@@ -35,11 +35,87 @@ class Jadwal extends CI_Controller
         $data['tahun'] = $tahun;
         $data['karyawan'] = $this->karyawan();
         $data['shift'] = $this->Model_shift->get_shift(true);
-        $data['jadwal'] = $this->Model_shift->get_jadwal_bulan($awal, $akhir);
+        // Baris jadwal dimuat server-side lewat datatable() per bulan terpilih.
         $data['tukar'] = $this->Model_shift->get_tukar();
         $data['content'] = 'view_jadwal';
         $data['title'] = 'Jadwal Shift Karyawan';
         $this->load->view('admin/template', $data);
+    }
+
+    // ---------- DataTables server-side: Jadwal Karyawan ----------
+    private function jadwal_periode()
+    {
+        $bulan = max(1, min(12, (int) $this->input->post('bulan') ?: (int) date('m')));
+        $tahun = max(2000, min(2100, (int) $this->input->post('tahun') ?: (int) date('Y')));
+        $awal = sprintf('%04d-%02d-01', $tahun, $bulan);
+        return array($awal, date('Y-m-t', strtotime($awal)));
+    }
+
+    private function jadwal_query($search, $awal, $akhir)
+    {
+        $this->db->select('jadwal_karyawan.*, shift_kerja.nama AS nama_shift, shift_kerja.jam_mulai, shift_kerja.jam_selesai, login.nama_lengkap AS nama_karyawan');
+        $this->db->from('jadwal_karyawan');
+        $this->db->join('shift_kerja', 'shift_kerja.id = jadwal_karyawan.shift_id', 'left');
+        $this->db->join('login', 'login.username = jadwal_karyawan.username', 'left');
+        $this->db->where('jadwal_karyawan.tanggal >=', $awal);
+        $this->db->where('jadwal_karyawan.tanggal <=', $akhir);
+        dt_search(array("DATE_FORMAT(jadwal_karyawan.tanggal, '%d/%m/%Y')",
+            'jadwal_karyawan.username', 'login.nama_lengkap', 'shift_kerja.nama'), $search);
+    }
+
+    private function jadwal_order_map()
+    {
+        return array(0 => 'jadwal_karyawan.tanggal',
+            2 => 'login.nama_lengkap', 3 => 'shift_kerja.nama',
+            4 => 'shift_kerja.jam_mulai');
+    }
+
+    public function datatable()
+    {
+        $req = dt_request();
+        list($awal, $akhir) = $this->jadwal_periode();
+        $this->jadwal_query('', $awal, $akhir);
+        $total = $this->db->count_all_results();
+        $this->jadwal_query($req['search'], $awal, $akhir);
+        $filtered = $this->db->count_all_results();
+        $this->jadwal_query($req['search'], $awal, $akhir);
+        dt_order($this->jadwal_order_map(), $req, array(array('jadwal_karyawan.tanggal', 'asc'), array('login.nama_lengkap', 'asc')));
+        $this->db->limit($req['length'], $req['start']);
+        $rows = $this->db->get()->result();
+
+        $data = array();
+        foreach ($rows as $row) {
+            $data[] = array(
+                tgl_id($row->tanggal),
+                e(hari((int) date('N', strtotime($row->tanggal)))),
+                e(($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->username)) . ' (' . e($row->username) . ')',
+                e($row->nama_shift),
+                e(substr((string) $row->jam_mulai, 0, 5)) . '–' . e(substr((string) $row->jam_selesai, 0, 5)),
+                '<form method="post" action="' . site_url('admin/jadwal/delete/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Hapus jadwal ini?\');">'
+                    . csrf_field_html()
+                    . '<button type="submit" class="btn btn-sm btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button></form>',
+            );
+        }
+        dt_respond($req, $total, $filtered, $data);
+    }
+
+    public function export_data()
+    {
+        $req = dt_request();
+        list($awal, $akhir) = $this->jadwal_periode();
+        $this->jadwal_query($req['search'], $awal, $akhir);
+        dt_order($this->jadwal_order_map(), $req, array(array('jadwal_karyawan.tanggal', 'asc'), array('login.nama_lengkap', 'asc')));
+        $rows = $this->db->get()->result();
+        $out = array();
+        foreach ($rows as $row) {
+            $out[] = array(tgl_id($row->tanggal),
+                hari((int) date('N', strtotime($row->tanggal))),
+                ($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->username) . ' (' . $row->username . ')',
+                $row->nama_shift,
+                substr((string) $row->jam_mulai, 0, 5) . '–' . substr((string) $row->jam_selesai, 0, 5));
+        }
+        dt_export_respond(array('Tanggal', 'Hari', 'Karyawan', 'Shift', 'Jam'),
+            $out, count($out) . ' jadwal karyawan');
     }
 
     // Penetapan massal: karyawan terpilih x rentang tanggal x satu shift.

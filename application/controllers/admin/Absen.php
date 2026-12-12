@@ -19,8 +19,7 @@ class Absen extends CI_Controller
 
     public function index()
     {
-        $this->load->model('model_absen');
-        $data['tabelabsen'] = $this->model_absen->getdata();
+        // Baris tabel dimuat server-side lewat datatable() (pagination di server).
         $data['content'] = 'view_absen';
         $data['title'] = 'Data Absen Karyawan';
         $this->load->view('admin/template', $data);
@@ -45,8 +44,9 @@ class Absen extends CI_Controller
                 return $u->username === $data['username'];
             }));
         }
+        // Ringkasan dihitung di sini; baris detail dimuat server-side
+        // lewat rekap_datatable() agar HTML tidak memuat semua baris.
         $rekap = rekap_absensi_bulan($dipilih, $data['bulan'], $data['tahun']);
-        $data['rekap_rows'] = $rekap['rows'];
         $data['rekap_ringkasan'] = $rekap['ringkasan'];
         $data['content'] = 'view_rekap_absen';
         $data['title'] = 'Rekap Laporan Absensi Karyawan';
@@ -56,6 +56,131 @@ class Absen extends CI_Controller
     public function laporan()
     {
         $this->rekap();
+    }
+
+    // ---------- DataTables server-side: Data Absen ----------
+    private function absen_query($search)
+    {
+        $this->db->select('absen.*, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
+        $this->db->from('absen');
+        $this->db->join('login', 'login.username = absen.username', 'left');
+        dt_search(array('absen.id_absen', 'absen.username', 'login.nama_lengkap',
+            'login.jabatan', "DATE_FORMAT(absen.waktu, '%d/%m/%Y %H:%i')",
+            'absen.checkinout', 'absen.barcode_code', 'absen.status_absen',
+            'absen.keterangan'), $search);
+    }
+
+    private function absen_order_map()
+    {
+        return array(1 => 'absen.id_absen', 2 => 'login.nama_lengkap',
+            3 => 'login.jabatan', 4 => 'absen.waktu', 5 => 'absen.checkinout',
+            6 => 'absen.barcode_code', 7 => 'absen.status_absen',
+            8 => 'absen.keterangan');
+    }
+
+    public function datatable()
+    {
+        $req = dt_request();
+        $this->absen_query('');
+        $total = $this->db->count_all_results();
+        $this->absen_query($req['search']);
+        $filtered = $this->db->count_all_results();
+        $this->absen_query($req['search']);
+        dt_order($this->absen_order_map(), $req, array(array('absen.waktu', 'desc')));
+        $this->db->limit($req['length'], $req['start']);
+        $rows = $this->db->get()->result();
+
+        $data = array();
+        foreach ($rows as $i => $row) {
+            $data[] = array(
+                $req['start'] + $i + 1,
+                e($row->id_absen),
+                e($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->username),
+                e(!empty($row->jabatan_karyawan) ? $row->jabatan_karyawan : '-'),
+                tgl_id($row->waktu, true),
+                $row->checkinout === 'In' ? 'Check In' : ($row->checkinout === 'Out' ? 'Check Out' : e($row->checkinout)),
+                !empty($row->barcode_code) ? e($row->barcode_code) : '-',
+                !empty($row->status_absen) ? '<span class="status-pill success">' . e($row->status_absen) . '</span>' : '-',
+                e($row->keterangan),
+                '<form method="post" action="' . site_url('admin/absen/delete/' . urlencode($row->id_absen)) . '" onsubmit="return confirm(\'Hapus data absen ini? Data tidak bisa dikembalikan.\');">'
+                    . csrf_field_html()
+                    . '<button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="fa fa-trash text-white" aria-hidden="true"></i></button></form>',
+            );
+        }
+        dt_respond($req, $total, $filtered, $data);
+    }
+
+    // Export: semua baris sesuai pencarian + urutan saat ini (tanpa paging).
+    public function export_data()
+    {
+        $req = dt_request();
+        $this->absen_query($req['search']);
+        dt_order($this->absen_order_map(), $req, array(array('absen.waktu', 'desc')));
+        $rows = $this->db->get()->result();
+        $out = array();
+        foreach ($rows as $i => $row) {
+            $out[] = array($i + 1, $row->id_absen,
+                $row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->username,
+                !empty($row->jabatan_karyawan) ? $row->jabatan_karyawan : '-',
+                tgl_id($row->waktu, true),
+                $row->checkinout === 'In' ? 'Check In' : ($row->checkinout === 'Out' ? 'Check Out' : $row->checkinout),
+                !empty($row->barcode_code) ? $row->barcode_code : '-',
+                !empty($row->status_absen) ? $row->status_absen : '-',
+                $row->keterangan);
+        }
+        dt_export_respond(
+            array('No', 'ID Absen', 'Nama Karyawan', 'Jabatan', 'Waktu Absen', 'Check In/Out', 'Kode QR', 'Status', 'Keterangan'),
+            $out, count($out) . ' catatan absensi');
+    }
+
+    // ---------- DataTables server-side: Rekap Laporan ----------
+    // Baris rekap adalah hasil hitungan per karyawan per bulan; pencarian,
+    // sortir, dan paging dilakukan di server atas hasil bulan terpilih.
+    private function rekap_dipilih()
+    {
+        $bulan = max(1, min(12, (int) $this->input->post('bulan') ?: (int) date('m')));
+        $tahun = max(2000, min(2100, (int) $this->input->post('tahun') ?: (int) date('Y')));
+        $username = trim((string) $this->input->post('username'));
+        $this->load->model('model_login');
+        $semua = $this->model_login->getdata();
+        $karyawan = array_values(array_filter($semua, function ($u) {
+            return !in_array(strtolower((string) $u->level), array('admin', 'superadmin'), true);
+        }));
+        if ($username !== '') {
+            $karyawan = array_values(array_filter($karyawan, function ($u) use ($username) {
+                return $u->username === $username;
+            }));
+        }
+        $rekap = rekap_absensi_bulan($karyawan, $bulan, $tahun);
+        return array($bulan, $tahun, $rekap);
+    }
+
+    public function rekap_datatable()
+    {
+        $req = dt_request();
+        list($bulan, $tahun, $rekap) = $this->rekap_dipilih();
+        list($total, $filtered, $page) = dt_rekap_page($rekap['rows'], $req);
+        $data = array();
+        foreach ($page as $r) { $data[] = dt_rekap_cells($r); }
+        dt_respond($req, $total, $filtered, $data);
+    }
+
+    public function rekap_export()
+    {
+        $req = dt_request();
+        list($bulan, $tahun, $rekap) = $this->rekap_dipilih();
+        $out = dt_rekap_export_rows($rekap['rows'], $req);
+        $total_hadir = $total_terlambat = $total_izin = $total_tidak = 0;
+        foreach ($rekap['ringkasan'] as $r) {
+            $total_hadir += (int) $r['hadir']; $total_terlambat += (int) $r['terlambat'];
+            $total_izin += (int) $r['izin']; $total_tidak += (int) $r['tidak_hadir'];
+        }
+        dt_export_respond(
+            array('No', 'Tanggal', 'Hari', 'ID Karyawan', 'Nama Karyawan', 'Jabatan', 'Shift', 'Check In', 'Check Out', 'Durasi Kerja', 'Lembur', 'Status', 'Keterangan'),
+            $out,
+            count($rekap['ringkasan']) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat '
+                . $total_terlambat . ' kali, izin/cuti/sakit ' . $total_izin
+                . ' hari, tidak hadir ' . $total_tidak . ' hari');
     }
 
     public function save()

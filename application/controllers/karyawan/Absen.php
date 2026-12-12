@@ -39,12 +39,31 @@ class Absen extends CI_Controller
         $data['tabellogin'] = $this->model_login->getdataby([
             'username' => $data['username'],
         ]);
+        // Ringkasan dihitung di sini; baris detail dimuat server-side
+        // lewat rekap_datatable().
         $rekap = rekap_absensi_bulan($data['tabellogin'], $data['bulan'], $data['tahun']);
-        $data['rekap_rows'] = $rekap['rows'];
         $data['rekap_ringkasan'] = $rekap['ringkasan'];
         $data['content'] = 'view_rekap_absen';
         $data['title'] = 'Rekap Absensi Saya';
         $this->load->view('karyawan/template', $data);
+    }
+
+    // DataTables server-side: Rekap Absensi saya (hasil hitungan sebulan,
+    // pencarian/sortir/paging di server). Tanpa export untuk karyawan.
+    public function rekap_datatable()
+    {
+        $req = dt_request();
+        $bulan = max(1, min(12, (int) $this->input->post('bulan') ?: (int) date('m')));
+        $tahun = max(2000, min(2100, (int) $this->input->post('tahun') ?: (int) date('Y')));
+        $this->load->model('model_login');
+        $tabellogin = $this->model_login->getdataby(array(
+            'username' => $this->session->userdata('username'),
+        ));
+        $rekap = rekap_absensi_bulan($tabellogin, $bulan, $tahun);
+        list($total, $filtered, $page) = dt_rekap_page($rekap['rows'], $req);
+        $data = array();
+        foreach ($page as $r) { $data[] = dt_rekap_cells($r); }
+        dt_respond($req, $total, $filtered, $data);
     }
 
     public function save()

@@ -18,12 +18,74 @@ class User extends CI_Controller
 
 	public function index()
 	{
-        $this->load->model('model_login');
-        $data['tabellogin'] = $this->model_login->getdata();
+        // Baris tabel dimuat server-side lewat datatable().
 		$data['content'] = 'view_user';
 		$data['title'] = 'Data Karyawan Anda';
 		$this->load->view('admin/template', $data);
 	}
+
+    // ---------- DataTables server-side: Kelola Pengguna ----------
+    private function user_query($search)
+    {
+        // Password tidak pernah ikut dipilih/dikirim ke klien.
+        $this->db->select('username, level, nik, nama_lengkap, jabatan, jkel, alamat, telepon, email');
+        $this->db->from('login');
+        dt_search(array('username', 'level', 'nik', 'nama_lengkap', 'jabatan',
+            'jkel', 'alamat', 'telepon', 'email'), $search);
+    }
+
+    private function user_order_map()
+    {
+        return array(2 => 'username', 3 => 'level', 4 => 'nik',
+            5 => 'nama_lengkap', 6 => 'jabatan', 7 => 'jkel',
+            8 => 'alamat', 9 => 'telepon', 10 => 'email');
+    }
+
+    public function datatable()
+    {
+        $req = dt_request();
+        $this->user_query('');
+        $total = $this->db->count_all_results();
+        $this->user_query($req['search']);
+        $filtered = $this->db->count_all_results();
+        $this->user_query($req['search']);
+        dt_order($this->user_order_map(), $req, array(array('nama_lengkap', 'asc')));
+        $this->db->limit($req['length'], $req['start']);
+        $rows = $this->db->get()->result();
+
+        $data = array();
+        foreach ($rows as $i => $row) {
+            $data[] = array(
+                '<div class="d-flex">'
+                    . '<a class="btn btn-warning mr-1" href="' . site_url('admin/user/edit/' . urlencode($row->username)) . '"><i class="fas fa-pen"></i></a>'
+                    . '<form method="post" action="' . site_url('admin/user/delete/' . urlencode($row->username)) . '" onsubmit="return confirm(\'Hapus data pengguna ini? Data tidak bisa dikembalikan.\');">'
+                    . csrf_field_html()
+                    . '<button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button></form></div>',
+                $req['start'] + $i + 1,
+                e($row->username), e($row->level), e($row->nik),
+                e($row->nama_lengkap), e($row->jabatan), e($row->jkel),
+                e($row->alamat), e($row->telepon), e($row->email),
+            );
+        }
+        dt_respond($req, $total, $filtered, $data);
+    }
+
+    public function export_data()
+    {
+        $req = dt_request();
+        $this->user_query($req['search']);
+        dt_order($this->user_order_map(), $req, array(array('nama_lengkap', 'asc')));
+        $rows = $this->db->get()->result();
+        $out = array();
+        foreach ($rows as $i => $row) {
+            $out[] = array($i + 1, $row->username, $row->level, $row->nik,
+                $row->nama_lengkap, $row->jabatan, $row->jkel, $row->alamat,
+                $row->telepon, $row->email);
+        }
+        dt_export_respond(
+            array('No.', 'Nama Pengguna', 'Level', 'ID Karyawan', 'Nama', 'Jabatan', 'Jenis Kelamin', 'Alamat', 'Telepon', 'Email'),
+            $out, count($out) . ' pengguna');
+    }
 
 	public function detail()
 	{

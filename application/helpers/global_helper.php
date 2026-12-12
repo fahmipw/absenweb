@@ -538,4 +538,161 @@ function rekap_absensi_bulan($users, $bulan, $tahun) {
     return array('rows' => $rows, 'ringkasan' => $ringkasan);
 }
 
+// ============================================================
+// DataTables server-side processing (pagination/search/sort di server).
+// Endpoint menerima POST (draw/start/length/search[value]/order) +
+// token CSRF seperti form lain; membalas JSON draw/recordsTotal/
+// recordsFiltered/data. csrfHash ikut dikembalikan agar klien bisa
+// memperbarui token bila csrf_regenerate suatu saat diaktifkan.
+// ============================================================
+function dt_request() {
+    $ci = &get_instance();
+    $draw = (int) $ci->input->post('draw');
+    $start = max(0, (int) $ci->input->post('start'));
+    $length = (int) $ci->input->post('length');
+    if ($length === -1) { $length = 100; } // "semua" dibatasi demi keamanan memori
+    $length = max(1, min(100, $length ?: 10));
+    $search = $ci->input->post('search');
+    $kata = (is_array($search) && isset($search['value'])) ? trim((string) $search['value']) : '';
+    $order = $ci->input->post('order');
+    $kolom = null;
+    $arah = 'asc';
+    if (is_array($order) && isset($order[0]['column'])) {
+        $kolom = (int) $order[0]['column'];
+        $arah = (isset($order[0]['dir']) && strtolower((string) $order[0]['dir']) === 'desc') ? 'desc' : 'asc';
+    }
+    return array('draw' => $draw, 'start' => $start, 'length' => $length,
+        'search' => $kata, 'order_col' => $kolom, 'order_dir' => $arah);
+}
+
+// Tambahkan kondisi pencarian (OR LIKE) untuk kolom-kolom whitelist.
+// $kolom boleh berupa ekspresi SQL tepercaya dari kode (mis. DATE_FORMAT),
+// nilai pencarian selalu di-binding dan wildcard-nya di-escape.
+function dt_search($kolom, $kata) {
+    if ($kata === '' || empty($kolom)) { return; }
+    $ci = &get_instance();
+    $pola = '%' . str_replace(array('!', '%', '_'), array('!!', '!%', '!_'), $kata) . '%';
+    $bagian = array();
+    foreach ($kolom as $k) {
+        // Kolom dari whitelist kode; nilai pola di-escape penuh oleh CI.
+        $bagian[] = $k . ' LIKE ' . $ci->db->escape($pola) . " ESCAPE '!'";
+    }
+    $ci->db->where('(' . implode(' OR ', $bagian) . ')', null, false);
+}
+
+// Urutan dari permintaan DataTables, dipetakan lewat whitelist
+// index kolom => ekspresi SQL. Kolom tak dikenal/tak bisa diurutkan
+// memakai urutan bawaan $default (daftar pasangan [ekspresi, arah]).
+function dt_order($peta, $req, $default) {
+    $ci = &get_instance();
+    if ($req['order_col'] !== null && isset($peta[$req['order_col']]) && $peta[$req['order_col']] !== null) {
+        $ci->db->order_by($peta[$req['order_col']], $req['order_dir'], false);
+        return;
+    }
+    foreach ($default as $d) {
+        $ci->db->order_by($d[0], $d[1], false);
+    }
+}
+
+function dt_respond($req, $total, $filtered, $data) {
+    $ci = &get_instance();
+    $ci->output->set_content_type('application/json');
+    echo json_encode(array(
+        'draw' => (int) $req['draw'],
+        'recordsTotal' => (int) $total,
+        'recordsFiltered' => (int) $filtered,
+        'data' => $data,
+        'csrfHash' => $ci->security->get_csrf_hash(),
+    ));
+}
+
+// Balasan export: SEMUA baris sesuai filter+pencarian (bukan sehalaman),
+// sebagai teks polos; kop laporan ditambahkan klien (export-laporan.js).
+function dt_export_respond($headers, $rows, $ringkasan) {
+    $ci = &get_instance();
+    $ci->output->set_content_type('application/json');
+    echo json_encode(array(
+        'headers' => $headers,
+        'rows' => $rows,
+        'ringkasan' => $ringkasan,
+        'csrfHash' => $ci->security->get_csrf_hash(),
+    ));
+}
+
+// Pagination server-side atas baris hasil hitungan (rekap per bulan):
+// pencarian + sortir + potong halaman dilakukan di server atas hasil
+// rekap bulan terpilih. Mengembalikan [jumlah_terfilter, baris_halaman]
+// dengan kunci 'no' terisi nomor urut global.
+function dt_rekap_page($rows, $req) {
+    $total = count($rows);
+    if ($req['search'] !== '') {
+        $kata = $req['search'];
+        $rows = array_values(array_filter($rows, function ($r) use ($kata) {
+            $teks = tgl_id($r['tanggal']) . ' ' . implode(' ', array_map('strval', $r));
+            return stripos($teks, $kata) !== false;
+        }));
+    }
+    $filtered = count($rows);
+    $peta = array(1 => 'tanggal', 3 => 'nik', 4 => 'nama', 5 => 'jabatan',
+        6 => 'shift', 7 => 'masuk', 8 => 'pulang', 9 => 'durasi',
+        10 => 'lembur', 11 => 'status', 12 => 'keterangan');
+    if ($req['order_col'] === 2) { // Hari: urut Senin..Minggu
+        $arah = $req['order_dir'] === 'desc' ? -1 : 1;
+        usort($rows, function ($a, $b) use ($arah) {
+            $da = (int) date('N', strtotime($a['tanggal']));
+            $db = (int) date('N', strtotime($b['tanggal']));
+            if ($da === $db) { return strcmp($a['tanggal'], $b['tanggal']) * $arah; }
+            return ($da < $db ? -1 : 1) * $arah;
+        });
+    } elseif ($req['order_col'] !== null && isset($peta[$req['order_col']])) {
+        $kunci = $peta[$req['order_col']];
+        $arah = $req['order_dir'] === 'desc' ? -1 : 1;
+        usort($rows, function ($a, $b) use ($kunci, $arah) {
+            $va = isset($a[$kunci]) ? (string) $a[$kunci] : '';
+            $vb = isset($b[$kunci]) ? (string) $b[$kunci] : '';
+            $cmp = strcasecmp($va, $vb);
+            if ($cmp === 0) { $cmp = strcmp($a['tanggal'], $b['tanggal']); }
+            return $cmp * $arah;
+        });
+    }
+    $page = array_slice($rows, $req['start'], $req['length']);
+    foreach ($page as $i => $r) { $page[$i]['no'] = $req['start'] + $i + 1; }
+    return array($total, $filtered, $page);
+}
+
+// Baris rekap (hasil dt_rekap_page / rekap_absensi_bulan) -> sel tampilan.
+function dt_rekap_cells($r) {
+    return array(
+        (int) $r['no'],
+        tgl_id($r['tanggal']),
+        e($r['hari']),
+        e($r['nik']),
+        e($r['nama']),
+        e($r['jabatan']),
+        e(isset($r['shift']) ? $r['shift'] : '-'),
+        e($r['masuk']),
+        e($r['pulang']),
+        e($r['durasi']),
+        e(isset($r['lembur']) ? $r['lembur'] : '-'),
+        e($r['status']),
+        e($r['keterangan']),
+    );
+}
+
+// Baris rekap -> sel teks polos untuk export (semua baris terfilter).
+function dt_rekap_export_rows($rows, $req) {
+    // Semua baris terfilter dengan urutan yang sama seperti tabel.
+    $req['start'] = 0;
+    $req['length'] = max(1, count($rows));
+    list($total, $filtered, $rows) = dt_rekap_page($rows, $req);
+    $out = array();
+    foreach ($rows as $i => $r) {
+        $out[] = array($i + 1, tgl_id($r['tanggal']), $r['hari'], $r['nik'],
+            $r['nama'], $r['jabatan'], isset($r['shift']) ? $r['shift'] : '-',
+            $r['masuk'], $r['pulang'], $r['durasi'],
+            isset($r['lembur']) ? $r['lembur'] : '-', $r['status'], $r['keterangan']);
+    }
+    return $out;
+}
+
 ?>

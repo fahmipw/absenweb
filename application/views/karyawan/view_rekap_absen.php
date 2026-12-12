@@ -81,35 +81,23 @@
                 <th>Keterangan</th>
             </tr>
         </thead>
-        <tbody>
-            <?php $no = 1; foreach ($rekap_rows as $row): ?>
-                <tr>
-                    <td><?= $no++; ?></td>
-                    <td data-order="<?= e($row['tanggal']) ?>"><?= tgl_id($row['tanggal']) ?></td>
-                    <td><?= e($row['hari']) ?></td>
-                    <td><?= e($row['nik']) ?></td>
-                    <td><?= e($row['nama']) ?></td>
-                    <td><?= e($row['jabatan']) ?></td>
-                    <td><?= e(isset($row['shift']) ? $row['shift'] : '-') ?></td>
-                    <td><?= e($row['masuk']) ?></td>
-                    <td><?= e($row['pulang']) ?></td>
-                    <td><?= e($row['durasi']) ?></td>
-                    <td><?= e(isset($row['lembur']) ? $row['lembur'] : '-') ?></td>
-                    <td><?= e($row['status']) ?></td>
-                    <td><?= e($row['keterangan']) ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
+        <tbody></tbody>
     </table>
 </div>
 
 <script type="text/javascript">
+    window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {
         $('#dataTable').DataTable({
-            dom: 'frtip',
-            paging: true,
-            searching: true,
-            bInfo: true
+            serverSide: true, processing: true, pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
+            dom: 'lfrtip', paging: true, searching: true, bInfo: true,
+            language: window.bahasaDataTable,
+            order: [],
+            ajax: window.ajaxDataTableServer('<?= site_url('karyawan/absen/rekap_datatable') ?>', function (d) {
+                d.bulan = <?= (int) $bulan ?>; d.tahun = <?= (int) $tahun ?>;
+            }),
+            columnDefs: [{ targets: [0], orderable: false, searchable: false }]
         });
     });
 </script>

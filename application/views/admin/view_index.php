@@ -17,12 +17,6 @@
             <div class="col-lg-8">
                 <h3><?= e($sapaan) ?>, <?= e($nama_admin) ?></h3>
                 <div class="hero-sub mb-3"><?= e($tanggal_hari_ini) ?></div>
-                <span class="hero-chip"><i class="fas fa-user-check"></i> <?= (int) $total_hadir_hari_ini ?> hadir hari ini</span>
-                <span class="hero-chip"><i class="fas fa-clock"></i> <?= (int) $terlambat ?> terlambat</span>
-                <span class="hero-chip"><i class="fas fa-calendar-check"></i> <?= (int) $izin_hari_ini ?> izin/cuti/sakit</span>
-                <?php if ($pending['total'] > 0): ?>
-                <a class="hero-chip" href="<?= site_url('admin/izin') ?>" style="text-decoration:none"><i class="fas fa-bell"></i> <?= (int) $pending['total'] ?> pengajuan menunggu</a>
-                <?php endif; ?>
             </div>
             <div class="col-lg-4 mt-3 mt-lg-0">
                 <div class="d-flex justify-content-between" style="font-weight:800">
@@ -144,6 +138,7 @@
                             <?php else: ?>
                                 <span class="badge badge-info ml-1">Check Out</span>
                             <?php endif; ?>
+                            <div class="small text-muted"><i class="fas fa-briefcase mr-1"></i><?= e(getjabatan($ab->username) ?: '-') ?></div>
                             <div class="small text-muted"><?= tgl_id($ab->waktu, true) ?><?= !empty($ab->status_absen) ? ' &middot; ' . e($ab->status_absen) : '' ?></div>
                         </div>
                     </li>

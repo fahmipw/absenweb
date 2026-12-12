@@ -182,7 +182,8 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
             dom: 'frtip',
             paging: true,
             searching: true,
-            bInfo: true
+            bInfo: true,
+            language: window.bahasaDataTable
         });
     });
 </script>

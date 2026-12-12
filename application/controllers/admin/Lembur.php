@@ -18,15 +18,87 @@ class Lembur extends CI_Controller
 
     public function index()
     {
-        $status = $this->input->get('status');
-        $filter = array();
-        if (in_array($status, array('Pending', 'Disetujui', 'Ditolak'), true)) {
-            $filter['status'] = $status;
-        }
-        $data['lembur'] = $this->Model_shift->get_lembur($filter);
+        // Filter status diteruskan ke endpoint datatable()/export_data().
+        $data['status'] = in_array($this->input->get('status'), array('Pending', 'Disetujui', 'Ditolak'), true)
+            ? $this->input->get('status') : '';
         $data['content'] = 'view_lembur';
         $data['title'] = 'Data Lembur Karyawan';
         $this->load->view('admin/template', $data);
+    }
+
+    // ---------- DataTables server-side: Lembur ----------
+    private function lembur_query($search, $status)
+    {
+        $this->db->select('lembur.*, login.nama_lengkap AS nama_karyawan');
+        $this->db->from('lembur');
+        $this->db->join('login', 'login.username = lembur.username', 'left');
+        if (in_array($status, array('Pending', 'Disetujui', 'Ditolak'), true)) {
+            $this->db->where('lembur.status', $status);
+        }
+        dt_search(array("DATE_FORMAT(lembur.tanggal, '%d/%m/%Y')",
+            'lembur.username', 'login.nama_lengkap', 'lembur.jenis',
+            "DATE_FORMAT(lembur.jam_mulai, '%d/%m/%Y %H:%i')",
+            "DATE_FORMAT(lembur.jam_selesai, '%d/%m/%Y %H:%i')",
+            'lembur.alasan', 'lembur.status'), $search);
+    }
+
+    private function lembur_order_map()
+    {
+        return array(0 => 'lembur.tanggal', 1 => 'login.nama_lengkap',
+            2 => 'lembur.jenis', 3 => 'lembur.jam_mulai',
+            4 => 'lembur.jam_selesai', 5 => 'lembur.durasi_menit',
+            6 => 'lembur.alasan', 7 => 'lembur.status');
+    }
+
+    public function datatable()
+    {
+        $req = dt_request();
+        $status = trim((string) $this->input->post('status'));
+        $this->lembur_query('', $status);
+        $total = $this->db->count_all_results();
+        $this->lembur_query($req['search'], $status);
+        $filtered = $this->db->count_all_results();
+        $this->lembur_query($req['search'], $status);
+        dt_order($this->lembur_order_map(), $req, array(array('lembur.tanggal', 'desc'), array('lembur.id', 'desc')));
+        $this->db->limit($req['length'], $req['start']);
+        $rows = $this->db->get()->result();
+
+        $data = array();
+        foreach ($rows as $row) {
+            $aksi = '';
+            if ($row->status === 'Pending') {
+                $aksi .= '<form method="post" action="' . site_url('admin/lembur/approve/' . (int) $row->id) . '" style="display:inline">'
+                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-success">Setuju</button></form> '
+                    . '<form method="post" action="' . site_url('admin/lembur/reject/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Tolak lembur ini?\');">'
+                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger">Tolak</button></form> ';
+            }
+            $aksi .= '<form method="post" action="' . site_url('admin/lembur/delete/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Hapus data lembur ini?\');">'
+                . csrf_field_html()
+                . '<button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button></form>';
+            $data[] = array(tgl_id($row->tanggal),
+                e(($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->username)) . ' (' . e($row->username) . ')',
+                e($row->jenis), tgl_id($row->jam_mulai, true), tgl_id($row->jam_selesai, true),
+                e(format_menit($row->durasi_menit)), e($row->alasan), e($row->status), $aksi);
+        }
+        dt_respond($req, $total, $filtered, $data);
+    }
+
+    public function export_data()
+    {
+        $req = dt_request();
+        $status = trim((string) $this->input->post('status'));
+        $this->lembur_query($req['search'], $status);
+        dt_order($this->lembur_order_map(), $req, array(array('lembur.tanggal', 'desc'), array('lembur.id', 'desc')));
+        $rows = $this->db->get()->result();
+        $out = array();
+        foreach ($rows as $row) {
+            $out[] = array(tgl_id($row->tanggal),
+                ($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->username) . ' (' . $row->username . ')',
+                $row->jenis, tgl_id($row->jam_mulai, true), tgl_id($row->jam_selesai, true),
+                format_menit($row->durasi_menit), $row->alasan, $row->status);
+        }
+        dt_export_respond(array('Tanggal', 'Karyawan', 'Jenis', 'Mulai', 'Selesai', 'Durasi', 'Alasan', 'Status'),
+            $out, count($out) . ' catatan lembur');
     }
 
     public function approve($id)

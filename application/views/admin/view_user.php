@@ -24,34 +24,7 @@
                 <th>Email</th>
             </tr>
         </thead>
-        <?php
-        $no = 1;
-        foreach ($tabellogin as $rowlogin) {
-        ?>
-            <tr>
-                <td>
-                    <div class="d-flex">
-                        <a class="btn btn-warning mr-1" href="<?php echo site_url('admin/user/edit/' . urlencode($rowlogin->username)); ?>"><i class="fas fa-pen"></i></a>
-                        <form method="post" action="<?php echo site_url('admin/user/delete/' . urlencode($rowlogin->username)); ?>" onsubmit="return confirm('Hapus data pengguna ini? Data tidak bisa dikembalikan.');">
-                            <?= csrf_field_html() ?>
-                            <button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button>
-                        </form>
-                    </div>
-                </td>
-                <td><?php echo $no++; ?></td>
-                <td><?php echo e($rowlogin->username) ?></td>
-                <td><?php echo e($rowlogin->level) ?></td>
-                <td><?php echo e($rowlogin->nik) ?></td>
-                <td><?php echo e($rowlogin->nama_lengkap) ?></td>
-                <td><?php echo e($rowlogin->jabatan) ?></td>
-                <td><?php echo e($rowlogin->jkel) ?></td>
-                <td><?php echo e($rowlogin->alamat) ?></td>
-                <td><?php echo e($rowlogin->telepon) ?></td>
-                <td><?php echo e($rowlogin->email) ?></td>
-            </tr>
-        <?php
-        }
-        ?>
+        <tbody></tbody>
     </table>
 </div>
 <?php $cfg_export = array(
@@ -59,17 +32,28 @@
     'judul' => $title,
     'periode' => 'Data pengguna terdaftar',
     'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true),
-    'ringkasan' => count($tabellogin) . ' pengguna',
+    'ringkasan' => '', // diisi server saat export
     'berkas' => 'data-pengguna-' . date('Y-m-d'),
     'kolom' => ':not(:first-child)',
 ); ?>
 <script type="text/javascript">
+    window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {
         $('#dataTable').DataTable({
+            serverSide: true,
+            processing: true,
+            pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
             fixedColumns: true,
-            dom: 'Bfrtip', paging: true, searching: true, bInfo: true,
+            dom: 'Blfrtip', paging: true, searching: true, bInfo: true,
             language: window.bahasaDataTable,
-            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>)
+            order: [[5, "asc"]],
+            ajax: window.ajaxDataTableServer('<?= site_url('admin/user/datatable') ?>'),
+            columnDefs: [{ targets: [0, 1], orderable: false, searchable: false }],
+            buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
+                url: '<?= site_url('admin/user/export_data') ?>',
+                kolomTabel: [1,2,3,4,5,6,7,8,9,10]
+            })
         });
     });
 </script>

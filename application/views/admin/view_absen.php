@@ -111,29 +111,7 @@
                 <th>Aksi</th>
             </tr>
         </thead>
-        <tbody>
-            <?php $page = isset($_GET['page']) ? $_GET['page'] : 0;
-            $no = $page + 1;
-            foreach ($tabelabsen as $rowabsen) { ?>
-                <tr title="<?= e($rowabsen->id_absen) ?>">
-                    <td><?= $no++; ?></td>
-                    <td><?= e($rowabsen->id_absen) ?> </td>
-                    <td><?= e(getnama($rowabsen->username)) ?> </td>
-                    <td><?= e(getjabatan($rowabsen->username)) ?> </td>
-                    <td data-order="<?= e($rowabsen->waktu) ?>"><?= tgl_id($rowabsen->waktu, true) ?></td>
-                    <td><?= $rowabsen->checkinout === 'In' ? 'Check In' : ($rowabsen->checkinout === 'Out' ? 'Check Out' : e($rowabsen->checkinout)) ?></td>
-                    <td><?= !empty($rowabsen->barcode_code) ? $rowabsen->barcode_code : '-' ?></td>
-                    <td><?= !empty($rowabsen->status_absen) ? '<span class="status-pill success">' . e($rowabsen->status_absen) . '</span>' : '-' ?></td>
-                    <td><?= e($rowabsen->keterangan) ?> </td>
-                    <td>
-                        <form method="post" action="<?= site_url('admin/absen/delete/'.urlencode($rowabsen->id_absen)) ?>" onsubmit="return confirm('Hapus data absen ini? Data tidak bisa dikembalikan.');">
-                            <?= csrf_field_html() ?>
-                            <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="fa fa-trash text-white" aria-hidden="true"></i></button>
-                        </form>
-                    </td>
-                </tr>
-            <?php } ?>
-        </tbody>
+        <tbody></tbody>
     </table>
 </div>
 
@@ -142,17 +120,27 @@
     'judul' => $title,
     'periode' => 'Seluruh data absensi tercatat',
     'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true),
-    'ringkasan' => count($tabelabsen) . ' catatan absensi',
+    'ringkasan' => '', // diisi server saat export (semua baris terfilter)
     'berkas' => 'data-absen-' . date('Y-m-d'),
     'kolom' => ':not(:last-child)',
 ); ?>
 <script type="text/javascript">
+    window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {
         $('#dataTable').DataTable({
-            fixedColumns: { left: 0, right: 0 },
-            dom: 'Bfrtip', paging: true, searching: true, bInfo: true,
+            serverSide: true,
+            processing: true,
+            pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
+            dom: 'Blfrtip', paging: true, searching: true, bInfo: true,
             language: window.bahasaDataTable,
-            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>)
+            order: [[4, "desc"]],
+            ajax: window.ajaxDataTableServer('<?= site_url('admin/absen/datatable') ?>'),
+            columnDefs: [{ targets: [0, 9], orderable: false, searchable: false }],
+            buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
+                url: '<?= site_url('admin/absen/export_data') ?>',
+                kolomTabel: [0,1,2,3,4,5,6,7,8]
+            })
         });
     });
 </script>

@@ -122,3 +122,118 @@ window.bahasaDataTable = {
     emptyTable: 'Belum ada data',
     paginate: { first: 'Awal', last: 'Akhir', next: 'Berikutnya', previous: 'Sebelumnya' }
 };
+
+/* ============================================================
+   DataTables server-side: konfigurasi ajax POST + token CSRF.
+   Halaman mengisi window.csrfAbsensi = {name, hash} sebelum init.
+   Token diperbarui dari balasan server (aman bila csrf_regenerate
+   suatu saat diaktifkan). extraFn(d) menambah filter halaman
+   (bulan/tahun/status) ke setiap permintaan.
+   ============================================================ */
+window.ajaxDataTableServer = function (url, extraFn) {
+    return {
+        url: url,
+        type: 'POST',
+        data: function (d) {
+            if (window.csrfAbsensi) { d[window.csrfAbsensi.name] = window.csrfAbsensi.hash; }
+            if (extraFn) { extraFn(d); }
+        },
+        dataSrc: function (json) {
+            if (json && json.csrfHash && window.csrfAbsensi) {
+                window.csrfAbsensi.hash = json.csrfHash;
+            }
+            return (json && json.data) || [];
+        }
+    };
+};
+
+/* Tombol export untuk tabel server-side. Berbeda dengan tombol biasa
+   yang hanya melihat baris sehalaman, tombol ini meminta SEMUA baris
+   sesuai filter halaman + kata pencarian + urutan saat ini ke endpoint
+   export server, lalu mengekspornya memakai kop laporan yang sama
+   (tombolExportLaporan) lewat tabel sementara.
+   cfg: sama seperti tombolExportLaporan.
+   sumber: { url, extraFn(d), kolomTabel: [index kolom tabel utama yang
+   diekspor, berurutan sama dengan kolom balasan server] }.
+   Kolom yang disembunyikan lewat tombol Kolom tidak ikut diekspor. */
+window.tombolExportServer = function (cfg, sumber) {
+    var jenis = [
+        { extend: 'copy', text: 'Salin' },
+        { extend: 'excel', text: 'Excel' },
+        { extend: 'pdf', text: 'PDF' },
+        { extend: 'print', text: 'Cetak' }
+    ];
+    var tombol = jenis.map(function (j, idx) {
+        return {
+            text: j.text,
+            action: function (e, dt) {
+                var urutan = dt.order();
+                var data = {
+                    search: { value: dt.search() },
+                    order: urutan.length ? [{ column: urutan[0][0], dir: urutan[0][1] }] : []
+                };
+                if (window.csrfAbsensi) { data[window.csrfAbsensi.name] = window.csrfAbsensi.hash; }
+                if (sumber.extraFn) { sumber.extraFn(data); }
+                $.ajax({
+                    url: sumber.url,
+                    type: 'POST',
+                    data: data,
+                    dataType: 'json'
+                }).done(function (json) {
+                    if (json.csrfHash && window.csrfAbsensi) {
+                        window.csrfAbsensi.hash = json.csrfHash;
+                    }
+                    // Kolom ekspor yang sedang terlihat di tabel utama.
+                    var terlihat = [];
+                    (sumber.kolomTabel || []).forEach(function (kolomUtama, i) {
+                        if (dt.column(kolomUtama).visible()) { terlihat.push(i); }
+                    });
+                    if (!terlihat.length) { terlihat = ':visible'; }
+                    var cfgExport = $.extend({}, cfg, {
+                        kolom: terlihat,
+                        ringkasan: json.ringkasan || cfg.ringkasan
+                    });
+                    var $tabel = $('<table style="display:none"></table>');
+                    var $thead = $('<thead></thead>');
+                    var $tr = $('<tr></tr>');
+                    (json.headers || []).forEach(function (h) {
+                        $tr.append($('<th></th>').text(h));
+                    });
+                    $thead.append($tr);
+                    $tabel.append($thead);
+                    var $tbody = $('<tbody></tbody>');
+                    (json.rows || []).forEach(function (baris) {
+                        var $r = $('<tr></tr>');
+                        baris.forEach(function (sel) {
+                            $r.append($('<td></td>').text(sel === null || sel === undefined ? '' : String(sel)));
+                        });
+                        $tbody.append($r);
+                    });
+                    $tabel.append($tbody);
+                    $('body').append($tabel);
+                    var dtSementara = $tabel.DataTable({
+                        dom: 'B',
+                        paging: false,
+                        searching: false,
+                        ordering: false,
+                        info: false,
+                        buttons: window.tombolExportLaporan(cfgExport)
+                    });
+                    dtSementara.button(idx).trigger();
+                    setTimeout(function () {
+                        dtSementara.destroy();
+                        $tabel.remove();
+                    }, 500);
+                }).fail(function () {
+                    if (window.Swal) {
+                        Swal.fire('Gagal', 'Export gagal dimuat dari server. Coba lagi.', 'error');
+                    } else {
+                        alert('Export gagal dimuat dari server. Coba lagi.');
+                    }
+                });
+            }
+        };
+    });
+    tombol.push({ extend: 'colvis', text: 'Kolom' });
+    return tombol;
+};

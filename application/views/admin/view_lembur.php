@@ -25,42 +25,29 @@ melewati jam selesai shift (minimal 30 menit), dan kerja di hari libur. Semua be
     <thead>
         <tr><th>Tanggal</th><th>Karyawan</th><th>Jenis</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr>
     </thead>
-    <tbody>
-        <?php foreach ($lembur as $row): ?>
-        <tr>
-            <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
-            <td><?= e(getnama($row->username)) ?> (<?= e($row->username) ?>)</td>
-            <td><?= e($row->jenis) ?></td>
-            <td><?= tgl_id($row->jam_mulai, true) ?></td>
-            <td><?= tgl_id($row->jam_selesai, true) ?></td>
-            <td><?= e(format_menit($row->durasi_menit)) ?></td>
-            <td><?= e($row->alasan) ?></td>
-            <td><?= e($row->status) ?></td>
-            <td>
-                <?php if ($row->status === 'Pending'): ?>
-                    <form method="post" action="<?= site_url('admin/lembur/approve/' . (int) $row->id) ?>" style="display:inline">
-                        <?= csrf_field_html() ?><button type="submit" class="btn btn-sm btn-success">Setuju</button>
-                    </form>
-                    <form method="post" action="<?= site_url('admin/lembur/reject/' . (int) $row->id) ?>" style="display:inline" onsubmit="return confirm('Tolak lembur ini?');">
-                        <?= csrf_field_html() ?><button type="submit" class="btn btn-sm btn-danger">Tolak</button>
-                    </form>
-                <?php endif; ?>
-                <form method="post" action="<?= site_url('admin/lembur/delete/' . (int) $row->id) ?>" style="display:inline" onsubmit="return confirm('Hapus data lembur ini?');">
-                    <?= csrf_field_html() ?>
-                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button>
-                </form>
-            </td>
-        </tr>
-        <?php endforeach; ?>
-    </tbody>
+    <tbody></tbody>
 </table>
 </div>
-<?php $cfg_export = array('perusahaan' => $lembaga, 'judul' => $title, 'periode' => 'Seluruh data lembur', 'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true), 'ringkasan' => count($lembur) . ' catatan lembur', 'berkas' => 'data-lembur-' . date('Y-m-d'), 'kolom' => ':not(:last-child)'); ?>
+<?php $cfg_export = array('perusahaan' => $lembaga, 'judul' => $title, 'periode' => !empty($status) ? 'Lembur berstatus ' . $status : 'Seluruh data lembur', 'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true), 'ringkasan' => '', 'berkas' => 'data-lembur-' . date('Y-m-d'), 'kolom' => ':not(:last-child)'); ?>
 <script type="text/javascript">
+    window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {
-        $('#dataTable').DataTable({ dom: 'Bfrtip', paging: true, searching: true, bInfo: true,
+        var filterTambahan = function (d) { d.status = <?= json_encode($status) ?>; };
+        $('#dataTable').DataTable({
+            serverSide: true,
+            processing: true,
+            pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
+            dom: 'Blfrtip', paging: true, searching: true, bInfo: true,
             language: window.bahasaDataTable,
-            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>) });
+            order: [[0, "desc"]],
+            ajax: window.ajaxDataTableServer('<?= site_url('admin/lembur/datatable') ?>', filterTambahan),
+            columnDefs: [{ targets: [8], orderable: false, searchable: false }],
+            buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
+                url: '<?= site_url('admin/lembur/export_data') ?>',
+                kolomTabel: [0,1,2,3,4,5,6,7], extraFn: filterTambahan
+            })
+        });
     });
 </script>
 

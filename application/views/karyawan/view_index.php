@@ -7,9 +7,6 @@
                 <div class="hero-sub mb-3"><?= e($tanggal_hari_ini) ?>
                     &middot; <?= !empty($rowuser->jabatan) ? e($rowuser->jabatan) : '-' ?>
                     &middot; ID <?= e($rowuser->nik) ?></div>
-                <span class="hero-chip"><i class="fas fa-info-circle"></i> <?= e($status_hari_ini) ?></span>
-                <span class="hero-chip"><i class="fas fa-sign-in-alt"></i> Check In <?= $checkin_hari_ini ? date('H:i', strtotime($checkin_hari_ini->waktu)) : '—' ?></span>
-                <span class="hero-chip"><i class="fas fa-sign-out-alt"></i> Check Out <?= $checkout_hari_ini ? date('H:i', strtotime($checkout_hari_ini->waktu)) : '—' ?></span>
             </div>
             <div class="col-lg-4 mt-3 mt-lg-0 text-lg-right">
                 <a class="btn btn-light btn-lg font-weight-bold" href="<?= site_url('karyawan/absen') ?>" style="color:#0a3d52;border-radius:.8rem">
