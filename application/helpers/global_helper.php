@@ -59,11 +59,7 @@ function brand_name() {
 // Brand dengan gaya tebal/tipis: kata terakhir dibuat tipis,
 // sisanya mengikuti ketebalan induknya (seperti tampilan bawaan).
 function brand_name_html() {
-    $nama = trim(brand_name());
-    $pos = strrpos($nama, ' ');
-    if ($pos === false) { return e($nama); }
-    return e(substr($nama, 0, $pos)) . ' <span style="font-weight:400;">'
-        . e(substr($nama, $pos + 1)) . '</span>';
+    return e(trim(brand_name()));
 }
 
 // Nama perusahaan dari config (untuk kop laporan/export).
