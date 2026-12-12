@@ -2,7 +2,7 @@
 <section class="hero-landing mb-4">
     <div class="hero-isi">
         <div class="row align-items-center">
-            <div class="col-lg-7">
+            <div class="col-lg-8 mx-auto text-center">
                 <span class="hero-perusahaan"><i class="fas fa-building mr-1"></i><?= e($lembaga); ?></span>
                 <h1>Aplikasi Absensi Karyawan</h1>
                 <p class="hero-sub">Check In dan Check Out cukup scan QR Code harian, terverifikasi lokasi GPS di radius kantor. Cepat, rapi, dan tercatat otomatis.</p>
@@ -12,15 +12,6 @@
                 <div class="mt-4">
                     <div class="hero-jam" id="jam-landing">--:--:--</div>
                     <div class="hero-tanggal" id="tanggal-landing"><?= e(format_hari_tanggal(date('Y-m-d'))); ?></div>
-                </div>
-            </div>
-            <div class="col-lg-5 mt-4 mt-lg-0">
-                <div class="kartu-absen-mini text-center">
-                    <div class="qr-besar"><i class="fas fa-qrcode"></i></div>
-                    <div class="font-weight-bold mt-3">Scan QR Harian</div>
-                    <p class="mb-3" style="color:rgba(255,255,255,.8);font-weight:600;">Kode QR berganti setiap hari, tidak bisa dipakai ulang.</p>
-                    <span class="chip-status"><i class="fas fa-map-marker-alt"></i> GPS Terverifikasi</span>
-                    <span class="chip-status"><i class="fas fa-check-circle"></i> Check In Tercatat</span>
                 </div>
             </div>
         </div>
