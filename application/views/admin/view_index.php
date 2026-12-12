@@ -153,7 +153,7 @@
             <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Peta Lokasi Absensi</h6></div>
             <div class="card-body">
                 <div class="alert alert-warning py-2 px-3" role="alert" style="font-size:.85rem">
-                    <i class="fas fa-exclamation-triangle mr-1"></i><strong>Data sensitif:</strong> peta dan koordinat ini menunjukkan titik pusat absensi perusahaan. Hanya untuk admin — jangan bagikan screenshot atau koordinatnya ke pihak luar. Ubah latitude/longitude/radius hanya bila lokasi kantor berpindah, lalu klik <strong>Simpan Lokasi</strong>; karyawan di luar radius tidak bisa absen.
+                    <i class="fas fa-exclamation-triangle mr-1"></i><strong>Data sensitif:</strong> peta dan koordinat ini menunjukkan titik pusat absensi perusahaan. Hanya untuk admin — jangan bagikan screenshot atau koordinatnya ke pihak luar. Ubah latitude/longitude/radius hanya bila lokasi kantor berpindah, lalu klik <strong>Simpan Lokasi</strong>; karyawan di luar radius <?= (int) $office_radius ?> meter tidak bisa absen.
                 </div>
                 <div id="attendanceMap" style="height:220px;border:1px solid #ddd;border-radius:8px;"></div>
             <form method="post" action="<?= site_url('admin/home/update_lokasi_absensi'); ?>" class="mt-3">
