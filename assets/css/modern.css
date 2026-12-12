@@ -243,3 +243,5 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 /* Siku kategori: tertutup ke kanan, terbuka ke bawah, selalu di tengah vertikal */
 .sidebar .nav-link[data-toggle="collapse"]{align-items:center}
 .sidebar .nav-link[data-toggle="collapse"]::after{align-self:center;margin-top:0!important}
+.sidebar .nav-item .nav-link[data-toggle="collapse"]{display:flex!important;align-items:center!important}
+.sidebar .nav-item .nav-link[data-toggle="collapse"]::after{float:none!important;align-self:center!important;line-height:1!important;margin-top:0!important;padding:0!important;height:auto!important}
