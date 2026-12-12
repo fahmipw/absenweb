@@ -66,7 +66,7 @@
             <i class="fas fa-fw fa-clock mr-2"></i>Shift Kerja
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_jadwal") ? "active" : "" ?>" href="<?= site_url('admin/jadwal'); ?>">
-            <i class="fas fa-fw fa-calendar-alt mr-2"></i>Jadwal Karyawan<?php if ($pending_notif['tukar_shift'] > 0): ?><span class="badge-notif" title="Pengajuan tukar shift menunggu"><?= (int) $pending_notif['tukar_shift'] ?></span><?php endif; ?>
+            <i class="fas fa-fw fa-calendar-alt mr-2"></i>Jadwal Karyawan
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_hari_libur") ? "active" : "" ?>" href="<?= site_url('admin/libur'); ?>">
             <i class="fas fa-fw fa-calendar-times mr-2"></i>Hari Libur
@@ -86,6 +86,9 @@
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_lembur") ? "active" : "" ?>" href="<?= site_url('admin/lembur'); ?>">
             <i class="fas fa-fw fa-business-time mr-2"></i>Lembur<?php if ($pending_notif['lembur'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['lembur'] ?></span><?php endif; ?>
+        </a>
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50" href="<?= site_url('admin/jadwal'); ?>#pengajuan-tukar-shift">
+            <i class="fas fa-fw fa-exchange-alt mr-2"></i>Tukar Shift<?php if ($pending_notif['tukar_shift'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['tukar_shift'] ?></span><?php endif; ?>
         </a>
     </div>
 </li>
