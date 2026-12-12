@@ -275,7 +275,7 @@ class Absen extends CI_Controller
     {
         $libur = $this->Model_shift->libur_pada($tanggal_kerja);
         $akhir_pekan = ((int) date('N', strtotime($tanggal_kerja)) >= 6);
-        if ($libur || $akhir_pekan) {
+        if (($libur || $akhir_pekan) && !$shift) {
             $nama = $libur ? $libur->nama : 'akhir pekan';
             $id = $this->Model_shift->catat_lembur_otomatis($username, $tanggal_kerja, $in_ts, $out_ts, 'Hari Libur', 'Bekerja di hari libur (' . $nama . '), tercatat otomatis dari Check In/Out.');
             return $id ? 'Kerja di hari libur tercatat sebagai lembur dan menunggu persetujuan admin.' : '';

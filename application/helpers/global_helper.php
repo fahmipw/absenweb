@@ -412,8 +412,10 @@ function rekap_absensi_bulan($users, $bulan, $tahun) {
             $dow = (int) date('N', strtotime($tgl));
             $akhir_pekan = ($dow >= 6);
             $nama_libur = isset($libur_map[$tgl]) ? $libur_map[$tgl] : null;
-            $is_libur = $akhir_pekan || $nama_libur !== null;
             $shift = isset($jadwal_map[$u->username][$tgl]) ? $jadwal_map[$u->username][$tgl] : null;
+            // Hari yang terjadwal shift adalah hari kerja, walau Sabtu/Minggu
+            // atau hari libur kalender (perusahaan shifting).
+            $is_libur = ($akhir_pekan || $nama_libur !== null) && !$shift;
             $pasang = isset($pasangan[$u->username][$tgl]) ? $pasangan[$u->username][$tgl] : null;
             $masuk_row = $pasang ? $pasang['in'] : null;
             $pulang_row = $pasang ? $pasang['out'] : null;

@@ -32,7 +32,7 @@
             <td><?= e(hari($dow)) ?></td>
             <td><?= $j ? e($j->nama_shift) : '-' ?></td>
             <td><?= $j ? e(substr($j->jam_mulai, 0, 5)) . '–' . e(substr($j->jam_selesai, 0, 5)) : '-' ?></td>
-            <td><?= $nama_libur ? 'Libur (' . e($nama_libur) . ')' : ($is_libur ? 'Libur' : ($j ? 'Hari kerja' : 'Tanpa jadwal')) ?></td>
+            <td><?= $j ? 'Hari kerja' : ($nama_libur ? 'Libur (' . e($nama_libur) . ')' : ($is_libur ? 'Libur' : 'Tanpa jadwal')) ?></td>
         </tr>
         <?php endfor; ?>
     </tbody>
