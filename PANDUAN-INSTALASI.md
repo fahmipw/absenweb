@@ -68,8 +68,43 @@ Buka `application/config/absensi.php` dan sesuaikan **semua** nilai:
 | `absensi_work_start` | Jam masuk kerja, format `HH:MM:SS`. Check-in setelah jam ini dicatat terlambat. |
 | `absensi_barcode_secret` | **WAJIB diganti** dengan teks acak panjang milik Anda (contoh: `xK9#mQ2$vL8pR4nW7zT1bY6cH3jF5sD0a`). Secret ini membuat kode QR harian. Jangan dibagikan ke karyawan — siapa pun yang tahu secret bisa membuat kode absensi sendiri tanpa scan di kantor. Selama secret masih bawaan, dashboard admin menampilkan peringatan merah. |
 
+### Cara membuat secret barcode baru
+
+Secret barcode adalah kunci rahasia buatan Anda sendiri — tidak perlu
+meminta ke siapa pun. Aplikasi menggabungkan secret ini dengan tanggal
+hari ini untuk membuat kode QR harian, jadi kodenya berubah setiap hari
+dan screenshot QR hari ini tidak bisa dipakai besok.
+
+1. Generate teks acak 40 karakter. Di Windows, buka PowerShell lalu jalankan:
+
+   ```powershell
+   -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 40 | ForEach-Object {[char]$_})
+   ```
+
+   Di Linux/macOS bisa memakai:
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+   Atau gunakan password generator apa pun dengan panjang minimal 32 karakter.
+2. Buka `application/config/absensi.php`, lalu tempel hasilnya
+   menggantikan nilai bawaan:
+
+   ```php
+   $config['absensi_barcode_secret'] = 'HASIL-GENERATE-ANDA';
+   ```
+3. Simpan file, lalu muat ulang halaman **Barcode** di dashboard admin.
+   Banner peringatan merah akan hilang dan kode QR hari itu langsung
+   memakai secret baru.
+
+Jangan bagikan secret ini ke karyawan dan jangan unggah file config yang
+sudah berisi secret asli ke tempat publik (mis. repo GitHub publik) —
+siapa pun yang tahu secret bisa membuat kode absensi yang valid dari
+mana saja tanpa datang ke kantor.
+
 Juga ganti `$config['encryption_key']` di `application/config/config.php`
-dengan teks acak milik Anda.
+dengan teks acak milik Anda (boleh generate dengan cara yang sama).
 
 ## 5. Login pertama & pengamanan
 
