@@ -127,7 +127,7 @@ body.bg-gradient-danger,body.login-modern{background:linear-gradient(160deg,#082
   /* Sidebar HP: panel geser dari kiri, tidak menumpuk konten */
   #wrapper{overflow-x:hidden}
   .sidebar{position:fixed!important;z-index:1030;top:0;left:0;height:100vh!important;
-    width:16rem!important;min-height:100vh;overflow-y:auto;
+    width:72vw!important;max-width:15rem;min-height:100vh;overflow-y:auto;
     transform:translateX(-105%);transition:transform .25s ease;
     box-shadow:0 0 40px rgba(16,24,40,.18)}
   body:not(.sidebar-toggled) .sidebar{transform:translateX(0)}
