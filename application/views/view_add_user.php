@@ -51,7 +51,7 @@
         <select name="jkel" id="jkel" class="form-control" required>
             <option value="">Pilih Jenis Kelamin</option>
             <?php foreach ($arr_jkel as $item) : ?>
-                <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Absen Masuk' : ($item === 'Out' ? 'Absen Pulang' : e($item)) ?></option>
+                <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Check In' : ($item === 'Out' ? 'Check Out' : e($item)) ?></option>
             <?php endforeach ?>
         </select>
     </div>
@@ -81,7 +81,7 @@
         <select name="level" id="level" class="form-control" required>
             <option value="">Pilih Level</option>
             <?php foreach ($arr_level as $item) : ?>
-                <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Absen Masuk' : ($item === 'Out' ? 'Absen Pulang' : e($item)) ?></option>
+                <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Check In' : ($item === 'Out' ? 'Check Out' : e($item)) ?></option>
             <?php endforeach ?>
         </select>
     </div>

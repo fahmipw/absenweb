@@ -18,7 +18,7 @@
     </div>
     <div class="card-body">
         <div class="barcode-container">
-            <div class="instruction"><i class="fas fa-qrcode"></i> Silakan Pindai Kode QR Ini untuk Absen Masuk / Pulang</div>
+            <div class="instruction"><i class="fas fa-qrcode"></i> Silakan Pindai Kode QR Ini untuk Check In / Pulang</div>
             <div id="qrcode"></div>
             <div id="dateDisplay"></div>
             <div id="timeDisplay"></div>
@@ -33,7 +33,7 @@
         <ol class="mb-0">
             <li>Login sebagai karyawan sebelum melakukan absensi.</li>
             <li>Izin lokasi (GPS) wajib aktif; tanpa lokasi absen ditolak.</li>
-            <li>Pilih <strong>Absen Masuk</strong> atau <strong>Absen Pulang</strong>.</li>
+            <li>Pilih <strong>Check In</strong> atau <strong>Check Out</strong>.</li>
             <li>Scan barcode harian yang ditampilkan pada halaman ini (kode berubah setiap hari).</li>
             <li>Karyawan harus berada dalam radius <strong><?= (int)$office_radius; ?> meter</strong> dari lokasi pusat absensi.</li>
             <li>Absen In dan Out hanya dapat dilakukan <strong>1 kali per hari</strong> (tidak boleh duplikat).</li>

@@ -69,7 +69,7 @@ class Absen extends CI_Controller
         $this->model_absen->ensure_absen_columns();
 
         if (!in_array($checkinout, array('In', 'Out'), true)) {
-            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Pilihan absen tidak valid. Pilih Absen Masuk atau Absen Pulang!", "error");</script>');
+            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Pilihan absen tidak valid. Pilih Check In atau Check Out!", "error");</script>');
             redirect(site_url('admin/absen'));
             return;
         }

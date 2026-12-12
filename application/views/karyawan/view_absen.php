@@ -86,7 +86,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                                     <select class="form-control" name="checkinout" id="checkinout" required>
                                         <option value="">Pilih Jenis Absen</option>
                                         <?php foreach ($arr_io as $item) : ?>
-                                            <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Absen Masuk' : ($item === 'Out' ? 'Absen Pulang' : e($item)) ?></option>
+                                            <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Check In' : ($item === 'Out' ? 'Check Out' : e($item)) ?></option>
                                         <?php endforeach ?>
                                     </select>
                                 </div>
@@ -143,7 +143,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                  <th>Nama Karyawan</th>
                  <th>Jabatan</th>
                  <th>Waktu Absen</th>
-                 <th>Masuk/Pulang</th>
+                 <th>Check In/Out</th>
                  <th>Perangkat</th>
                  <th>Status</th>
                  <th>Keterangan</th>
@@ -159,11 +159,11 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                     <td><?= e(getnama($rowabsen->username)) ?> </td>
                     <td><?= e(getjabatan($rowabsen->username)) ?> </td>
                     <td><?= e($rowabsen->waktu) ?> </td>
-                    <td><?= $rowabsen->checkinout === 'In' ? 'Masuk' : ($rowabsen->checkinout === 'Out' ? 'Pulang' : e($rowabsen->checkinout)) ?></td>
+                    <td><?= $rowabsen->checkinout === 'In' ? 'Check In' : ($rowabsen->checkinout === 'Out' ? 'Check Out' : e($rowabsen->checkinout)) ?></td>
                     <td><small><?= htmlspecialchars($rowabsen->device_info) ?></small></td>
                     <td>
                         <?php if ($rowabsen->checkinout == 'Out') { ?>
-                            <span class="status-pill primary">Pulang</span>
+                            <span class="status-pill primary">Check Out</span>
                         <?php } else { ?>
                             <?= !empty($rowabsen->status_absen) ? '<span class="status-pill success">' . e($rowabsen->status_absen) . '</span>' : '-' ?>
                         <?php } ?>

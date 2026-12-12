@@ -64,7 +64,7 @@ class Absen extends CI_Controller
         if (!in_array($checkinout, array('In', 'Out'), true)) {
             $this->output->set_content_type('application/json');
             $this->output->set_status_header(400);
-            echo json_encode(['status' => 'error', 'message' => 'Pilihan absen tidak valid. Pilih Absen Masuk atau Absen Pulang!']);
+            echo json_encode(['status' => 'error', 'message' => 'Pilihan absen tidak valid. Pilih Check In atau Check Out!']);
             return;
         }
 
@@ -78,7 +78,7 @@ class Absen extends CI_Controller
             return;
         }
 
-        // Absen Pulang wajib sudah Absen Masuk hari ini.
+        // Check Out wajib sudah Check In hari ini.
         if ($checkinout === 'Out') {
             $sudah_masuk = $this->model_absen->countdataby([
                 'username' => $username,
@@ -170,7 +170,7 @@ class Absen extends CI_Controller
             'longitude' => $lng,
             'accuracy_gps' => is_numeric($accuracy) ? $accuracy : null,
             'distance_m' => round($distance, 2),
-            'status_absen' => ($checkinout == 'Out') ? 'Pulang' : $this->get_attendance_status(),
+            'status_absen' => ($checkinout == 'Out') ? 'Check Out' : $this->get_attendance_status(),
         );
 
         $checkexisting = $this->model_absen->countdataby([

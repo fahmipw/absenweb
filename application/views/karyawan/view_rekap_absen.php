@@ -70,8 +70,8 @@
                 <th>ID Karyawan</th>
                 <th>Nama Karyawan</th>
                 <th>Jabatan</th>
-                <th>Absen Masuk</th>
-                <th>Absen Pulang</th>
+                <th>Check In</th>
+                <th>Check Out</th>
                 <th>Durasi Kerja</th>
                 <th>Status</th>
                 <th>Keterangan</th>
