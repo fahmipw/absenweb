@@ -240,5 +240,6 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 
 .kartu-stat .card-body{align-items:center}
 
-/* Siku kategori selalu menghadap kanan, tidak berputar saat terbuka */
-.sidebar .nav-link[data-toggle="collapse"]::after{transform:rotate(-90deg)!important}
+/* Siku kategori: tertutup ke kanan, terbuka ke bawah, selalu di tengah vertikal */
+.sidebar .nav-link[data-toggle="collapse"]{align-items:center}
+.sidebar .nav-link[data-toggle="collapse"]::after{align-self:center;margin-top:0!important}
