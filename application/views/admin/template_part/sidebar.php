@@ -19,7 +19,7 @@
 
 <?php $grup_kepegawaian = array("view_user", "view_jabatan"); ?>
 <li class="nav-item <?= in_array($content, $grup_kepegawaian) ? "active" : "" ?>">
-    <a class="nav-link" href="#grup_kepegawaian" data-toggle="collapse" data-target="#grup_kepegawaian" aria-expanded="<?= in_array($content, $grup_kepegawaian) ? "true" : "false" ?>" aria-controls="grup_kepegawaian">
+    <a class="nav-link <?= in_array($content, $grup_kepegawaian) ? "" : "collapsed" ?>" href="#grup_kepegawaian" data-toggle="collapse" data-target="#grup_kepegawaian" aria-expanded="<?= in_array($content, $grup_kepegawaian) ? "true" : "false" ?>" aria-controls="grup_kepegawaian">
         <i class="fas fa-fw fa-users" aria-hidden="true"></i>
         <span>Kepegawaian</span>
     </a>
@@ -35,7 +35,7 @@
 
 <?php $grup_absensi = array("view_barcode", "view_absen", "view_rekap_absen"); ?>
 <li class="nav-item <?= in_array($content, $grup_absensi) ? "active" : "" ?>">
-    <a class="nav-link" href="#grup_absensi" data-toggle="collapse" data-target="#grup_absensi" aria-expanded="<?= in_array($content, $grup_absensi) ? "true" : "false" ?>" aria-controls="grup_absensi">
+    <a class="nav-link <?= in_array($content, $grup_absensi) ? "" : "collapsed" ?>" href="#grup_absensi" data-toggle="collapse" data-target="#grup_absensi" aria-expanded="<?= in_array($content, $grup_absensi) ? "true" : "false" ?>" aria-controls="grup_absensi">
         <i class="fas fa-fw fa-fingerprint" aria-hidden="true"></i>
         <span>Absensi</span>
     </a>
@@ -54,7 +54,7 @@
 
 <?php $grup_jadwal = array("view_shift", "view_jadwal", "view_hari_libur"); ?>
 <li class="nav-item <?= in_array($content, $grup_jadwal) ? "active" : "" ?>">
-    <a class="nav-link" href="#grup_jadwal" data-toggle="collapse" data-target="#grup_jadwal" aria-expanded="<?= in_array($content, $grup_jadwal) ? "true" : "false" ?>" aria-controls="grup_jadwal">
+    <a class="nav-link <?= in_array($content, $grup_jadwal) ? "" : "collapsed" ?>" href="#grup_jadwal" data-toggle="collapse" data-target="#grup_jadwal" aria-expanded="<?= in_array($content, $grup_jadwal) ? "true" : "false" ?>" aria-controls="grup_jadwal">
         <i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i>
         <span>Jadwal &amp; Hari Libur</span>
     </a>
@@ -73,7 +73,7 @@
 
 <?php $grup_pengajuan = array("view_izin", "view_lembur"); ?>
 <li class="nav-item <?= in_array($content, $grup_pengajuan) ? "active" : "" ?>">
-    <a class="nav-link" href="#grup_pengajuan" data-toggle="collapse" data-target="#grup_pengajuan" aria-expanded="<?= in_array($content, $grup_pengajuan) ? "true" : "false" ?>" aria-controls="grup_pengajuan">
+    <a class="nav-link <?= in_array($content, $grup_pengajuan) ? "" : "collapsed" ?>" href="#grup_pengajuan" data-toggle="collapse" data-target="#grup_pengajuan" aria-expanded="<?= in_array($content, $grup_pengajuan) ? "true" : "false" ?>" aria-controls="grup_pengajuan">
         <i class="fas fa-fw fa-inbox" aria-hidden="true"></i>
         <span>Pengajuan</span>
     </a>
@@ -89,7 +89,7 @@
 
 <?php $grup_sistem = array("view_audit"); ?>
 <li class="nav-item <?= in_array($content, $grup_sistem) ? "active" : "" ?>">
-    <a class="nav-link" href="#grup_sistem" data-toggle="collapse" data-target="#grup_sistem" aria-expanded="<?= in_array($content, $grup_sistem) ? "true" : "false" ?>" aria-controls="grup_sistem">
+    <a class="nav-link <?= in_array($content, $grup_sistem) ? "" : "collapsed" ?>" href="#grup_sistem" data-toggle="collapse" data-target="#grup_sistem" aria-expanded="<?= in_array($content, $grup_sistem) ? "true" : "false" ?>" aria-controls="grup_sistem">
         <i class="fas fa-fw fa-cog" aria-hidden="true"></i>
         <span>Sistem</span>
     </a>
