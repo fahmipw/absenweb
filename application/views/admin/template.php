@@ -39,7 +39,7 @@ $ci = &get_instance();
                         <i class="fa fa-bars"></i>
                     </button>
 
-                    <div class="topbar-judul d-none d-sm-block"><?= e(isset($title) ? $title : 'Beranda') ?><small><?= e($lembaga) ?> &middot; <?= e(format_hari_tanggal(date('Y-m-d'))) ?> (<?= tgl_id(date('Y-m-d')) ?>)</small></div>
+                    <div class="topbar-judul d-none d-sm-block"><?= e(isset($title) ? $title : 'Beranda') ?><small><?= e($lembaga) ?> &middot; <?= e(format_hari_tanggal(date('Y-m-d'))) ?></small></div>
 
                     <!-- Topbar Search -->
 
