@@ -42,11 +42,10 @@ class Home extends CI_Controller {
             ]
         );
 		if ($rowlogin) {
-			if (($this->input->post('lama') == $rowlogin->password)) {
-            // if (password_verify($this->input->post('lama'), $rowlogin->password)) {
+			if ($this->model_login->verify_password($username, (string) $this->input->post('lama'), $rowlogin->password)) {
 				if ($this->input->post('baru') == $this->input->post('konfirmasi')) {
 					$data = array(
-						'password'=>$this->input->post('baru'),
+						'password'=>password_hash((string) $this->input->post('baru'), PASSWORD_DEFAULT),
 						);
 					$this->load->model('model_login');
 					$this->model_login->updatedata($data, $username);

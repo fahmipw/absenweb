@@ -22,7 +22,7 @@ class Absen extends CI_Controller
         $this->load->model('model_absen');
         $data['tabelabsen'] = $this->model_absen->getdata();
         $data['content'] = 'view_absen';
-        $data['title'] = 'Data Absen PT. Srikandi Inti Prakarsa';
+        $data['title'] = 'Data Absen Karyawan';
         $this->load->view('admin/template', $data);
     }
 
@@ -99,7 +99,7 @@ class Absen extends CI_Controller
     {
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
         if (empty($secret)) {
-            $secret = 'absensi-secret';
+            $secret = 'GANTI-DENGAN-SECRET-ACAK-ANDA';
         }
 
         $hash = hash('sha256', $secret . date('Y-m-d'));

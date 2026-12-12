@@ -62,12 +62,30 @@ class Model_login extends CI_Model
 		$this->db->update('login', $data);
 	}
 	
-	public function cek($username, $password)
+	// Periksa password terhadap nilai tersimpan.
+	// Akun lama yang password-nya masih teks biasa tetap bisa login;
+	// setelah berhasil, password-nya otomatis diganti menjadi hash.
+	public function verify_password($username, $plain, $stored)
 	{
-		$this->db->where('username', $username);
-		$this->db->where('password', $password);
-		return $this->db->get('login')->row();
-		//print_r($this->db->get('login')->row()); exit;
+		if ($stored === null || $stored === '') {
+			return false;
+		}
+		$info = password_get_info($stored);
+		if (!empty($info['algo'])) {
+			if (!password_verify($plain, $stored)) {
+				return false;
+			}
+			if (password_needs_rehash($stored, PASSWORD_DEFAULT)) {
+				$this->updatedata(array('password' => password_hash($plain, PASSWORD_DEFAULT)), $username);
+			}
+			return true;
+		}
+		// Password lama (teks biasa): cocokkan, lalu upgrade ke hash.
+		if (!hash_equals((string) $stored, (string) $plain)) {
+			return false;
+		}
+		$this->updatedata(array('password' => password_hash($plain, PASSWORD_DEFAULT)), $username);
+		return true;
 	}
 	
 	public function cek_username($username)
@@ -105,37 +123,32 @@ class Model_login extends CI_Model
         }
     }
 
+    // Buat admin awal HANYA bila belum ada akun admin sama sekali.
+    // Tidak pernah menimpa/mereset password akun yang sudah ada.
     public function ensure_default_admin()
     {
-        $this->db->where('email', 'admin@example.com');
-        $q = $this->db->get('login');
-        if ($q->num_rows() == 0) {
-            $this->db->where('username', 'admin@example.com');
-            $q2 = $this->db->get('login');
-            if ($q2->num_rows() == 0) {
-                $data = array(
-                    'username' => 'admin@example.com',
-                    'password' => 'admin123',
-                    'level' => 'admin',
-                    'nama_lengkap' => 'Administrator',
-                    'alamat' => '-',
-                    'telepon' => 0,
-                    'jkel' => '-',
-                    'nik' => '-',
-                    'email' => 'admin@example.com',
-                    'ttd' => 'default.jpg',
-                    'jabatan' => 'Administrator',
-                    'waktu' => date('Y-m-d H:i:s'),
-                );
-                $this->db->insert('login', $data);
-            } else {
-                $this->db->where('username', 'admin@example.com');
-                $this->db->update('login', array('password' => 'admin123', 'level' => 'admin', 'email' => 'admin@example.com'));
-            }
-        } else {
-            $this->db->where('email', 'admin@example.com');
-            $this->db->update('login', array('password' => 'admin123', 'level' => 'admin', 'username' => 'admin@example.com'));
+        $this->db->where_in('level', array('admin', 'superadmin'));
+        if ($this->db->get('login')->num_rows() > 0) {
+            return;
         }
+        $this->db->where('username', 'admin@contoh.com');
+        if ($this->db->get('login')->num_rows() > 0) {
+            return;
+        }
+        $this->db->insert('login', array(
+            'username' => 'admin@contoh.com',
+            'password' => password_hash('admin123', PASSWORD_DEFAULT),
+            'level' => 'admin',
+            'nama_lengkap' => 'Administrator',
+            'alamat' => '-',
+            'telepon' => '-',
+            'jkel' => '-',
+            'nik' => '-',
+            'email' => 'admin@contoh.com',
+            'ttd' => 'default.jpg',
+            'jabatan' => 'Administrator',
+            'waktu' => date('Y-m-d H:i:s'),
+        ));
     }
 
 

@@ -79,7 +79,7 @@
 
     <div class="form-group">
         <label for="password">Password</label>
-        <input type="password" name="password" id="password" class="form-control" required value="<?= $rowuser->password ?>" />
+        <input type="password" name="password" id="password" class="form-control" value="" placeholder="Kosongkan bila password tidak diganti" autocomplete="new-password" />
     </div>
 
     <div class="form-group">

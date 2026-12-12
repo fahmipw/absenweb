@@ -1,6 +1,16 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+/*
+|--------------------------------------------------------------------------
+| Koneksi database
+|--------------------------------------------------------------------------
+| Sesuaikan username, password, dan nama database dengan server Anda.
+| Bawaan di bawah cocok untuk Laragon/XAMPP lokal (user root, tanpa
+| password). Di hosting, isi dengan data database dari panel hosting.
+| Lihat PANDUAN-INSTALASI.md.
+*/
+
 $active_group = 'default';
 $query_builder = TRUE;
 

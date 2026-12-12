@@ -38,7 +38,7 @@
                 </td>
                 <td><?php echo $no++; ?></td>
                 <td><?php echo $rowlogin->username; ?></td>
-                <td><?php echo $rowlogin->password; ?></td>
+                <td>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</td>
                 <td><?php echo $rowlogin->level; ?></td>
                 <td><?php echo $rowlogin->nik; ?></td>
                 <td><?php echo $rowlogin->nama_lengkap; ?></td>

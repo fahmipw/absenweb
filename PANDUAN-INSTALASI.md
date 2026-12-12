@@ -1,0 +1,154 @@
+# Panduan Instalasi — Aplikasi Absensi Karyawan QR Code + GPS
+
+Aplikasi absensi karyawan berbasis web (CodeIgniter 3 + MySQL/MariaDB).
+Karyawan absen masuk/pulang dengan scan kode QR harian di kantor dan
+validasi lokasi GPS. Admin mengelola karyawan, jabatan, rekap laporan
+absensi, persetujuan pengajuan izin, dan audit log.
+
+## Kebutuhan
+
+- PHP 7.4 – 8.1 (ekstensi: mysqli, mbstring, gd, zip, xml, curl)
+- MySQL 5.7+ / MariaDB 10.4+
+- Web server Apache dengan `mod_rewrite` aktif (Laragon/XAMPP/hosting cPanel)
+- **HTTPS wajib** untuk pemakaian nyata: browser hanya mengizinkan kamera
+  (scan QR) dan GPS pada koneksi HTTPS (atau `localhost` saat pengujian).
+
+## 1. Pasang file aplikasi
+
+**Laragon/XAMPP (lokal):**
+1. Ekstrak ZIP ke `C:\laragon\www\absensi` (Laragon) atau
+   `C:\xampp\htdocs\absensi` (XAMPP).
+2. Nyalakan Apache + MySQL.
+3. Buka `http://localhost/absensi` (XAMPP) atau `http://absensi.test`
+   (Laragon, sesuaikan nama folder).
+
+**Hosting:**
+1. Ekstrak ZIP, unggah isinya ke `public_html` (atau subfolder/subdomain).
+2. Pastikan file `.htaccess` ikut terunggah (file tersembunyi — aktifkan
+   "Show Hidden Files" di File Manager bila perlu).
+3. Aktifkan SSL/HTTPS untuk domain tersebut.
+
+`base_url` terdeteksi otomatis dari alamat yang dibuka, jadi biasanya
+tidak perlu diubah. Bila aplikasi di belakang proxy dan URL tampil salah,
+atur manual `$config['base_url']` di `application/config/config.php`.
+
+## 2. Import database
+
+1. Buka phpMyAdmin.
+2. Menu **Import** → pilih file `db_absensikaryawan.sql` → **Go**.
+   Database `db_absensikaryawan` dibuat otomatis.
+   Di hosting yang tidak mengizinkan membuat database dari SQL: buat dulu
+   database + user lewat panel hosting, buka database itu di phpMyAdmin,
+   lalu import — bila muncul error pada baris `CREATE DATABASE`/`USE`,
+   hapus dua baris itu dari file SQL dan import ulang.
+
+## 3. Atur koneksi database
+
+Buka `application/config/database.php`, sesuaikan:
+
+```php
+'hostname' => 'localhost',
+'username' => 'root',              // user database Anda
+'password' => '',                  // password database Anda
+'database' => 'db_absensikaryawan',
+```
+
+Bawaan di atas cocok untuk Laragon/XAMPP lokal. Di hosting, isi dengan
+nama database, user, dan password dari panel hosting.
+
+## 4. Atur aplikasi (WAJIB)
+
+Buka `application/config/absensi.php` dan sesuaikan **semua** nilai:
+
+| Pengaturan | Keterangan |
+|---|---|
+| `absensi_company_name` | Nama perusahaan/lembaga Anda (tampil di judul & laporan). |
+| `absensi_office_lat` / `absensi_office_lng` | Koordinat kantor. Ambil dari Google Maps: klik kanan titik kantor → salin koordinatnya. Contoh bawaan adalah Monas, Jakarta — **wajib diganti**. |
+| `absensi_max_radius_m` | Radius maksimum absensi dari kantor, dalam meter (bawaan 100). Perbesar bila GPS karyawan sering meleset, mis. 150–200. |
+| `absensi_work_start` | Jam masuk kerja, format `HH:MM:SS`. Check-in setelah jam ini dicatat terlambat. |
+| `absensi_barcode_secret` | **WAJIB diganti** dengan teks acak panjang milik Anda (contoh: `xK9#mQ2$vL8pR4nW7zT1bY6cH3jF5sD0a`). Secret ini membuat kode QR harian. Jangan dibagikan ke karyawan — siapa pun yang tahu secret bisa membuat kode absensi sendiri tanpa scan di kantor. Selama secret masih bawaan, dashboard admin menampilkan peringatan merah. |
+
+Juga ganti `$config['encryption_key']` di `application/config/config.php`
+dengan teks acak milik Anda.
+
+## 5. Login pertama & pengamanan
+
+Akun admin awal:
+
+- **Email:** `admin@contoh.com`
+- **Password:** `admin123`
+
+Segera setelah login pertama:
+
+1. **Ganti password admin** lewat menu Ganti Password.
+2. Ganti email & nama admin lewat menu **User → Edit**.
+3. Tambahkan jabatan (menu Jabatan) dan data karyawan (menu User →
+   Tambah User, level `karyawan`). Password karyawan yang Anda buat
+   tersimpan ter-hash dan bisa diganti sendiri oleh karyawan.
+
+## 6. Cara absensi harian
+
+1. Admin membuka menu **Barcode** dan menampilkan QR hari ini di layar
+   kantor (tombol Layar Penuh tersedia). Kode QR berganti otomatis
+   setiap hari.
+2. Karyawan login dari HP, membuka menu Absen, memilih Check In/Out,
+   menekan **Mulai Kamera**, lalu scan QR tersebut. Izinkan akses kamera
+   dan lokasi bila diminta browser.
+3. Absensi diterima bila kode QR valid (hari ini) **dan** posisi GPS
+   berada dalam radius kantor. Koordinat, jarak, dan status
+   hadir/terlambat tersimpan dan tampil di rekap admin.
+
+Catatan: karyawan juga bisa mengetik kode 8 karakter di bawah QR secara
+manual bila kamera bermasalah — karena itu jangan sebarkan kode harian
+ke grup chat; tampilkan hanya di layar kantor.
+
+## 7. Rekap laporan, izin & audit log
+
+- **Rekap Laporan Absensi** (menu admin Absen → Rekap/Laporan): pilih
+  bulan, tahun, dan karyawan untuk melihat rekap kehadiran per hari
+  (check-in/out, keterangan, status hadir/terlambat), siap dicetak.
+  Karyawan juga bisa melihat rekap bulanannya sendiri.
+- **Pengajuan Izin:** karyawan mengajukan izin/sakit/cuti dari menu Izin;
+  admin menyetujui atau menolak dari menu Izin di dashboard admin.
+  Jumlah pengajuan yang menunggu tampil di dashboard admin.
+- **Audit Log:** aktivitas penting tercatat otomatis, termasuk deteksi
+  akurasi GPS yang buruk / potensi fake GPS dan perubahan lokasi
+  absensi. Admin melihatnya di menu Audit.
+- **Lokasi absensi** (titik kantor + radius) juga bisa diubah admin
+  langsung dari dashboard, tanpa mengedit file config.
+
+
+## 8. Folder yang harus bisa ditulis
+
+Pastikan folder berikut writable oleh web server (di hosting biasanya
+`755`/`775`):
+
+- `application/cache/`
+- `application/logs/`
+- `assets/upload/ttd/` (tanda tangan karyawan)
+
+## Pemecahan masalah
+
+- **Halaman 404 / URL berantakan:** `mod_rewrite` belum aktif atau
+  `.htaccess` tidak terunggah. Di Laragon/XAMPP aktifkan modul rewrite
+  Apache lalu restart.
+- **"Unable to connect to your database server":** data di
+  `application/config/database.php` belum sesuai, atau database belum
+  diimport.
+- **Kamera/GPS tidak muncul di HP:** situs belum HTTPS. Pasang SSL
+  (Let's Encrypt gratis di kebanyakan hosting), lalu buka lewat `https://`.
+- **Selalu "di luar radius":** koordinat kantor di
+  `application/config/absensi.php` belum diganti, atau radius terlalu
+  kecil. Cek jarak yang ditampilkan pada pesan error.
+- **"Kode barcode tidak valid":** QR yang discan bukan kode hari ini,
+  atau secret baru saja diganti — muat ulang halaman Barcode admin.
+- **Lupa password admin:** buat hash baru lalu update lewat phpMyAdmin:
+  jalankan `php -r "echo password_hash('passwordbaru', PASSWORD_DEFAULT);"`
+  (atau minta bantuan penjual), kemudian
+  `UPDATE login SET password='<hash>' WHERE username='admin';`
+
+## Lisensi
+
+1 pembelian untuk 1 perusahaan/domain. Dilarang menjual ulang,
+menyebarluaskan, atau mengunggah source code ini ke publik.
+Lihat `LISENSI.txt`.

@@ -52,7 +52,7 @@ class Absen extends CI_Controller
         $barcode_code = strtoupper(trim($this->input->post('barcode_code')));
         $lat = trim($this->input->post('latitude'));
         $lng = trim($this->input->post('longitude'));
-        $accuracy = trim($this->input->post('accuracy_gps'));
+        $accuracy = trim((string) $this->input->post('accuracy_gps'));
 
         $this->load->model('model_absen');
         $this->model_absen->ensure_absen_columns();
@@ -67,6 +67,13 @@ class Absen extends CI_Controller
             return;
         }
 
+        if (!$this->is_valid_barcode($barcode_code)) {
+            $this->output->set_content_type('application/json');
+            $this->output->set_status_header(400);
+            echo json_encode(['status' => 'error', 'message' => 'Kode barcode tidak valid atau sudah kedaluwarsa. Silakan scan ulang barcode hari ini!']);
+            return;
+        }
+
         if (empty($lat) || empty($lng)) {
             $this->output->set_content_type('application/json');
             $this->output->set_status_header(400);
@@ -74,13 +81,22 @@ class Absen extends CI_Controller
             return;
         }
 
+        if (!is_numeric($lat) || !is_numeric($lng)
+            || (float) $lat < -90 || (float) $lat > 90
+            || (float) $lng < -180 || (float) $lng > 180) {
+            $this->output->set_content_type('application/json');
+            $this->output->set_status_header(400);
+            echo json_encode(['status' => 'error', 'message' => 'Koordinat lokasi tidak valid. Aktifkan GPS lalu coba lagi!']);
+            return;
+        }
+
         // Hitung jarak radius (Haversine formula)
         $office_lat = $this->config->item('absensi_office_lat', 'absensi');
         $office_lng = $this->config->item('absensi_office_lng', 'absensi');
         $office_radius = $this->config->item('absensi_max_radius_m', 'absensi');
-        if ($office_lat === NULL || $office_lat === '') { $office_lat = -6.27291666666667; }
-        if ($office_lng === NULL || $office_lng === '') { $office_lng = 106.873305555556; }
-        if ($office_radius === NULL || $office_radius === '') { $office_radius = 50; }
+        if ($office_lat === NULL || $office_lat === '') { $office_lat = -6.175392; }
+        if ($office_lng === NULL || $office_lng === '') { $office_lng = 106.827153; }
+        if ($office_radius === NULL || $office_radius === '' || (float) $office_radius <= 0) { $office_radius = 100; }
 
         $target_lat = (float) $office_lat;
         $target_lng = (float) $office_lng;
@@ -116,9 +132,9 @@ class Absen extends CI_Controller
             'device_info' => $device_info,
             'latitude' => $lat,
             'longitude' => $lng,
-            'accuracy_gps' => $accuracy,
+            'accuracy_gps' => is_numeric($accuracy) ? $accuracy : null,
             'distance_m' => round($distance, 2),
-            'status_absen' => $this->get_attendance_status(),
+            'status_absen' => ($checkinout == 'Out') ? 'Pulang' : $this->get_attendance_status(),
         );
 
         $checkexisting = $this->model_absen->countdataby([
@@ -153,7 +169,7 @@ class Absen extends CI_Controller
     {
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
         if (empty($secret)) {
-            $secret = 'absensi-secret';
+            $secret = 'GANTI-DENGAN-SECRET-ACAK-ANDA';
         }
 
         $hash = hash('sha256', $secret . date('Y-m-d'));
@@ -168,7 +184,7 @@ class Absen extends CI_Controller
     private function get_attendance_status()
     {
         $current_time = date('H:i:s');
-        $work_start_time = '09:00:00';
+        $work_start_time = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
         
         if ($current_time <= $work_start_time) {
             return 'Hadir';

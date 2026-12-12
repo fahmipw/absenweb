@@ -39,9 +39,10 @@ class Home extends CI_Controller {
             $today_checkout_by_user[$row->username] = $row;
         }
         $data['total_hadir_hari_ini'] = count($today_checkin_by_user);
+        $work_start = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
         $data['terlambat'] = 0;
         foreach ($today_checkin as $row) {
-            if (date('H:i:s', strtotime($row->waktu)) > '08:00:00') {
+            if (date('H:i:s', strtotime($row->waktu)) > $work_start) {
                 $data['terlambat']++;
             }
         }
@@ -65,13 +66,14 @@ class Home extends CI_Controller {
         $data['office_lat'] = $this->config->item('absensi_office_lat', 'absensi');
         $data['office_lng'] = $this->config->item('absensi_office_lng', 'absensi');
         $data['office_radius'] = $this->config->item('absensi_max_radius_m', 'absensi');
-        if ($data['office_lat'] === NULL || $data['office_lat'] === '') { $data['office_lat'] = -6.27291666666667; }
-        if ($data['office_lng'] === NULL || $data['office_lng'] === '') { $data['office_lng'] = 106.873305555556; }
-        if ($data['office_radius'] === NULL || $data['office_radius'] === '') { $data['office_radius'] = 50; }
+        if ($data['office_lat'] === NULL || $data['office_lat'] === '') { $data['office_lat'] = -6.175392; }
+        if ($data['office_lng'] === NULL || $data['office_lng'] === '') { $data['office_lng'] = 106.827153; }
+        if ($data['office_radius'] === NULL || $data['office_radius'] === '') { $data['office_radius'] = 100; }
         $data['pending_izin'] = $this->Model_izin->countdataby(array('status' => 'Pending'));
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
+        $data['secret_belum_diganti'] = empty($secret) || $secret === 'GANTI-DENGAN-SECRET-ACAK-ANDA';
         if (empty($secret)) {
-            $secret = 'absensi-secret';
+            $secret = 'GANTI-DENGAN-SECRET-ACAK-ANDA';
         }
         $data['daily_barcode_code'] = strtoupper(substr(hash('sha256', $secret . date('Y-m-d')), 0, 8));
 		$data['content'] = 'view_index';
@@ -96,11 +98,10 @@ class Home extends CI_Controller {
             ]
         );
 		if ($rowlogin) {
-			if (($this->input->post('lama') == $rowlogin->password)) {
-            // if (password_verify($this->input->post('lama'), $rowlogin->password)) {
+			if ($this->model_login->verify_password($username, (string) $this->input->post('lama'), $rowlogin->password)) {
 				if ($this->input->post('baru') == $this->input->post('konfirmasi')) {
 					$data = array(
-						'password'=>$this->input->post('baru'),
+						'password'=>password_hash((string) $this->input->post('baru'), PASSWORD_DEFAULT),
 						);
 					$this->load->model('model_login');
 					$this->model_login->updatedata($data, $username);
@@ -143,7 +144,7 @@ class Home extends CI_Controller {
         $radius = trim((string) $this->input->post('office_radius'));
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
         if (empty($secret)) {
-            $secret = 'SRKANDI2026ABSEN';
+            $secret = 'GANTI-DENGAN-SECRET-ACAK-ANDA';
         }
 
         if ($lat === '' || $lng === '' || $radius === '' || !is_numeric($lat) || !is_numeric($lng) || !is_numeric($radius)) {
@@ -152,12 +153,24 @@ class Home extends CI_Controller {
             return;
         }
 
+        if ((float) $lat < -90 || (float) $lat > 90 || (float) $lng < -180 || (float) $lng > 180 || (int) $radius <= 0) {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Koordinat/radius di luar rentang yang valid.</div>');
+            redirect(site_url('admin/home'));
+            return;
+        }
+        // Tulis ulang config TANPA menghapus pengaturan lain
+        // (nama perusahaan, jam masuk, secret).
+        $company = $this->config->item('absensi_company_name', 'absensi') ?: 'Nama Perusahaan Anda';
+        $work_start = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
         $config_path = APPPATH . 'config/absensi.php';
         $content = "<?php\n";
         $content .= "defined('BASEPATH') OR exit('No direct script access allowed');\n\n";
+        $content .= "// Pengaturan aplikasi absensi. Lihat PANDUAN-INSTALASI.md.\n";
+        $content .= "\$config['absensi_company_name'] = " . var_export($company, true) . ";\n";
         $content .= "\$config['absensi_office_lat'] = " . var_export((float) $lat, true) . ";\n";
         $content .= "\$config['absensi_office_lng'] = " . var_export((float) $lng, true) . ";\n";
         $content .= "\$config['absensi_max_radius_m'] = " . var_export((int) $radius, true) . ";\n";
+        $content .= "\$config['absensi_work_start'] = " . var_export($work_start, true) . ";\n";
         $content .= "\$config['absensi_barcode_secret'] = " . var_export($secret, true) . ";\n";
 
         if (file_put_contents($config_path, $content, LOCK_EX) === false) {

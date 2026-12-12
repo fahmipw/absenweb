@@ -1,7 +1,33 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-$config['absensi_office_lat'] = -6.2091511904469;
-$config['absensi_office_lng'] = 106.82744229013;
-$config['absensi_max_radius_m'] = 50;
-$config['absensi_barcode_secret'] = 'SRKANDI2026ABSEN';
+/*
+|--------------------------------------------------------------------------
+| Pengaturan Aplikasi Absensi
+|--------------------------------------------------------------------------
+| Sesuaikan semua nilai di bawah ini sebelum aplikasi dipakai.
+| Lihat PANDUAN-INSTALASI.md untuk penjelasan lengkapnya.
+*/
+
+// Nama perusahaan/lembaga Anda (tampil di judul & laporan).
+$config['absensi_company_name'] = 'Nama Perusahaan Anda';
+
+// Koordinat titik absensi (kantor). Contoh di bawah adalah Monas, Jakarta.
+// WAJIB diganti dengan koordinat kantor Anda (ambil dari Google Maps:
+// klik kanan titik kantor -> salin koordinat latitude, longitude).
+$config['absensi_office_lat'] = -6.175392;
+$config['absensi_office_lng'] = 106.827153;
+
+// Radius maksimum absensi dari titik kantor, dalam meter.
+$config['absensi_max_radius_m'] = 100;
+
+// Jam masuk kerja (format 24 jam). Absen check-in setelah jam ini
+// dicatat sebagai terlambat.
+$config['absensi_work_start'] = '08:00:00';
+
+// Secret pembuat kode QR/barcode harian.
+// WAJIB diganti dengan teks acak panjang milik Anda sendiri, contoh:
+// 'xK9#mQ2$vL8pR4nW7zT1bY6cH3jF5sD0a'
+// Jangan dibagikan ke karyawan: siapa pun yang tahu secret ini bisa
+// membuat kode absensi harian sendiri tanpa scan QR di kantor.
+$config['absensi_barcode_secret'] = 'GANTI-DENGAN-SECRET-ACAK-ANDA';

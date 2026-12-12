@@ -61,7 +61,7 @@ class User extends CI_Controller
 
 		$data = array(
             'username' => $this->input->post('username'),
-            'password' => $this->input->post('password'),
+            'password' => password_hash((string) $this->input->post('password'), PASSWORD_DEFAULT),
             'level' => $this->input->post('level'),
             'nama_lengkap' => $this->input->post('nama_lengkap'),
             'alamat' => $this->input->post('alamat'),
@@ -109,33 +109,24 @@ class User extends CI_Controller
         $oldUser = $this->model_login->selectdata($id);
         $nik = $oldUser ? $oldUser->nik : $this->input->post('nik');
 
-        if(!empty($_FILES["ttd"]["name"])) {
-            $data = array(
-                'password' => $this->input->post('password'),
-                'level' => $this->input->post('level'),
-                'nama_lengkap' => $this->input->post('nama_lengkap'),
-                'alamat' => $this->input->post('alamat'),
-                'telepon' => $this->input->post('telepon'),
-                'jkel' => $this->input->post('jkel'),
-                'jabatan' => $this->input->post('jabatan'),
-                'nik' => $nik,
-                'email' => $this->input->post('email'),
-                'ttd' =>  $this->model_login->uploadfile(),
-                'waktu' => date('Y-m-d H:i:s'),
-            );
-        } else {
-            $data = array(
-                'password' => $this->input->post('password'),
-                'level' => $this->input->post('level'),
-                'nama_lengkap' => $this->input->post('nama_lengkap'),
-                'alamat' => $this->input->post('alamat'),
-                'telepon' => $this->input->post('telepon'),
-                'jkel' => $this->input->post('jkel'),
-                'jabatan' => $this->input->post('jabatan'),
-                'nik' => $nik,
-                'email' => $this->input->post('email'),
-                'waktu' => date('Y-m-d H:i:s'),
-            );
+        $data = array(
+            'level' => $this->input->post('level'),
+            'nama_lengkap' => $this->input->post('nama_lengkap'),
+            'alamat' => $this->input->post('alamat'),
+            'telepon' => $this->input->post('telepon'),
+            'jkel' => $this->input->post('jkel'),
+            'jabatan' => $this->input->post('jabatan'),
+            'nik' => $nik,
+            'email' => $this->input->post('email'),
+            'waktu' => date('Y-m-d H:i:s'),
+        );
+        // Password kosong = tidak diganti. Password baru selalu di-hash.
+        $password_baru = trim((string) $this->input->post('password'));
+        if ($password_baru !== '') {
+            $data['password'] = password_hash($password_baru, PASSWORD_DEFAULT);
+        }
+        if (!empty($_FILES["ttd"]["name"])) {
+            $data['ttd'] = $this->model_login->uploadfile();
         }
 
         $this->model_login->updatedata($data, $id);
@@ -143,7 +134,7 @@ class User extends CI_Controller
 				<script>Swal.fire("Success", "Data Berhasil diubah", "success");</script>
 				');
         redirect(site_url('admin/user'));
-	}
+    }
 
 	public function delete()
 	{

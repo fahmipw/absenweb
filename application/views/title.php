@@ -1,8 +1,18 @@
 <?php
-$judul = "Aplikasi Absensi | PT. Srikandi Inti Prakarsa";
+$lembaga = 'Nama Perusahaan Anda';
+if (function_exists('get_instance')) {
+    $CI =& get_instance();
+    if ($CI) {
+        $CI->config->load('absensi', TRUE);
+        $nama = $CI->config->item('absensi_company_name', 'absensi');
+        if (!empty($nama)) {
+            $lembaga = $nama;
+        }
+    }
+}
+$judul = "Aplikasi Absensi Karyawan | " . $lembaga;
 $judul_mini = "Selamat datang, <br>Silahkan login terlebih dahulu untuk memulai absensi!";
-$lembaga = "PT. Srikandi Inti Prakarsa";
-$tagline = "Some Tag Line For Your Company";
+$tagline = $lembaga;
 $arr_warna = [
     'biru' => 'primary',
     'merah' => 'danger',

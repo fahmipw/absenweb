@@ -33,7 +33,7 @@ class Barcode extends CI_Controller
         
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
         if (empty($secret)) {
-            $secret = 'absensi-secret';
+            $secret = 'GANTI-DENGAN-SECRET-ACAK-ANDA';
         }
 
         $hash = hash('sha256', $secret . date('Y-m-d'));

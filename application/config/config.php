@@ -327,7 +327,7 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/user_guide/libraries/encryption.html
 |
 */
-$config['encryption_key'] = '123';
+$config['encryption_key'] = 'GANTI-DENGAN-KUNCI-ACAK-ANDA'; // WAJIB diganti, lihat PANDUAN-INSTALASI.md
 
 /*
 |--------------------------------------------------------------------------

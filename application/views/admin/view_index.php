@@ -1,3 +1,11 @@
+<?php if (!empty($secret_belum_diganti)): ?>
+<div class="alert alert-danger" role="alert">
+    <strong>Penting:</strong> secret barcode masih memakai nilai bawaan.
+    Segera ganti <code>absensi_barcode_secret</code> di
+    <code>application/config/absensi.php</code> dengan teks acak milik Anda
+    (lihat PANDUAN-INSTALASI.md), lalu ganti juga password admin awal.
+</div>
+<?php endif; ?>
 <?php if($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>
 <?php endif; ?>

@@ -36,11 +36,9 @@ class Home extends CI_Controller
 				'email' => $this->input->post('email'),
 			]
 		);
-		// $rowlogin = $this->model_login->cek($this->input->post('username'), password_verify($this->input->post('password'), $check->password));
 		if ($rowlogin) {
 			$folder = ($rowlogin->level == "superadmin") ? "admin" : $rowlogin->level;
-			if ($this->input->post('password') == $rowlogin->password) {
-            // if (password_verify($this->input->post('password'), $rowlogin->password)) {
+			if ($this->model_login->verify_password($rowlogin->username, (string) $this->input->post('password'), $rowlogin->password)) {
 				$this->session->unset_userdata('message');
 				$data = array(
                     'username' => $rowlogin->username,

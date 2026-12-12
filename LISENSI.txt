@@ -1,0 +1,31 @@
+LISENSI PENGGUNAAN
+Aplikasi Absensi Karyawan QR Code + GPS (source code)
+
+1. Satu pembelian lisensi berlaku untuk SATU perusahaan/lembaga dan
+   SATU domain (termasuk subdomain untuk keperluan internal perusahaan
+   yang sama, misalnya absensi.perusahaananda.com).
+
+2. Pembeli boleh memasang, memakai, dan memodifikasi source code ini
+   untuk kebutuhan internal perusahaannya sendiri.
+
+3. Pembeli DILARANG:
+   a. menjual ulang, menyewakan, atau memberikan source code ini
+      (utuh maupun sebagian, asli maupun hasil modifikasi) kepada
+      pihak lain;
+   b. mengunggah source code ini ke repositori publik atau tempat
+      unduhan umum;
+   c. memakai lisensi ini untuk memasang aplikasi bagi perusahaan
+      lain, kecuali membeli lisensi tambahan untuk perusahaan tersebut.
+
+4. Produk ini adalah source code yang dipasang sendiri oleh pembeli
+   mengikuti PANDUAN-INSTALASI.md. Bantuan instalasi, kustomisasi,
+   dan dukungan di luar panduan tidak termasuk dalam harga, kecuali
+   disepakati terpisah dengan penjual.
+
+5. Perangkat lunak ini disediakan "sebagaimana adanya" tanpa jaminan
+   apa pun. Pembeli bertanggung jawab atas keamanan server, database,
+   dan data karyawannya, termasuk mengganti password admin awal dan
+   secret barcode sesuai panduan instalasi.
+
+Dengan membeli dan memakai produk ini, pembeli dianggap menyetujui
+lisensi di atas.
