@@ -341,5 +341,5 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 /* Footer copyright biru-teal, teks putih, paling bawah */
 #content-wrapper{min-height:100vh;min-height:100dvh}
 #content{flex:1 0 auto}
-footer.sticky-footer{margin-top:auto;background:linear-gradient(90deg,#082f49,#0b5563)!important;padding:1rem 0!important}
+footer.sticky-footer{margin-top:auto;background:#0b5563!important;padding:1rem 0!important}
 footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!important;font-size:.85rem;font-weight:600}
