@@ -22,7 +22,6 @@
     <a class="nav-link" href="#grup_kepegawaian" data-toggle="collapse" data-target="#grup_kepegawaian" aria-expanded="<?= in_array($content, $grup_kepegawaian) ? "true" : "false" ?>" aria-controls="grup_kepegawaian">
         <i class="fas fa-fw fa-users" aria-hidden="true"></i>
         <span>Kepegawaian</span>
-        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
     <div id="grup_kepegawaian" class="collapse <?= in_array($content, $grup_kepegawaian) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_user") ? "active" : "" ?>" href="<?= site_url('admin/user'); ?>">
@@ -39,7 +38,6 @@
     <a class="nav-link" href="#grup_absensi" data-toggle="collapse" data-target="#grup_absensi" aria-expanded="<?= in_array($content, $grup_absensi) ? "true" : "false" ?>" aria-controls="grup_absensi">
         <i class="fas fa-fw fa-fingerprint" aria-hidden="true"></i>
         <span>Absensi</span>
-        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
     <div id="grup_absensi" class="collapse <?= in_array($content, $grup_absensi) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_barcode") ? "active" : "" ?>" href="<?= site_url('admin/barcode'); ?>">
@@ -59,7 +57,6 @@
     <a class="nav-link" href="#grup_jadwal" data-toggle="collapse" data-target="#grup_jadwal" aria-expanded="<?= in_array($content, $grup_jadwal) ? "true" : "false" ?>" aria-controls="grup_jadwal">
         <i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i>
         <span>Jadwal &amp; Hari Libur</span>
-        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
     <div id="grup_jadwal" class="collapse <?= in_array($content, $grup_jadwal) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_shift") ? "active" : "" ?>" href="<?= site_url('admin/shift'); ?>">
@@ -79,7 +76,6 @@
     <a class="nav-link" href="#grup_pengajuan" data-toggle="collapse" data-target="#grup_pengajuan" aria-expanded="<?= in_array($content, $grup_pengajuan) ? "true" : "false" ?>" aria-controls="grup_pengajuan">
         <i class="fas fa-fw fa-inbox" aria-hidden="true"></i>
         <span>Pengajuan</span>
-        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
     <div id="grup_pengajuan" class="collapse <?= in_array($content, $grup_pengajuan) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_izin") ? "active" : "" ?>" href="<?= site_url('admin/izin'); ?>">
@@ -96,7 +92,6 @@
     <a class="nav-link" href="#grup_sistem" data-toggle="collapse" data-target="#grup_sistem" aria-expanded="<?= in_array($content, $grup_sistem) ? "true" : "false" ?>" aria-controls="grup_sistem">
         <i class="fas fa-fw fa-cog" aria-hidden="true"></i>
         <span>Sistem</span>
-        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
     <div id="grup_sistem" class="collapse <?= in_array($content, $grup_sistem) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_audit") ? "active" : "" ?>" href="<?= site_url('admin/audit'); ?>">
