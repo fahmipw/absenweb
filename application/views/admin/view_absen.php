@@ -15,8 +15,6 @@
 	#barcodeScannerPreview { width: 100%; max-height: 240px; background: #000; border-radius: 8px; overflow: hidden; display: none; margin-bottom: 10px; }
 	#barcodeScannerPreview video { width: 100%; height: auto; display: block; }
 </style>
-<br />
-<strong><?= e($title) ?></strong><br />
 <hr />
 <?php if($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>

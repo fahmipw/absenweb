@@ -1,6 +1,4 @@
 <br />
-<strong><?= e($title) ?></strong><br />
-<br />
 <?= $this->session->flashdata('message'); ?>
 <form id="form1" name="form1" method="post" action="<?php echo site_url('karyawan/home/update_password'); ?>">
 <?= csrf_field_html() ?>

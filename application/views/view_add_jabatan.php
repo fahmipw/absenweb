@@ -1,4 +1,3 @@
-<br /><strong><?= e($title) ?></strong><br /><br />
 <form method="post" action="<?= site_url('admin/jabatan/'.(isset($row) ? 'update/'.$row->id : 'save')) ?>">
 <?= csrf_field_html() ?>
     <div class="form-group">

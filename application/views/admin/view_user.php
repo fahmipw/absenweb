@@ -1,6 +1,4 @@
 <br />
-<strong><?= e($title) ?></strong><br />
-<br />
 <?php if($this->session->flashdata('user_message')): ?>
     <?= $this->session->flashdata('user_message'); ?>
     <?php $this->session->unset_userdata('user_message'); ?>

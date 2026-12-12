@@ -1,5 +1,3 @@
-<br />
-<strong><?= e($title) ?></strong><br />
 <hr />
 <?php if ($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>

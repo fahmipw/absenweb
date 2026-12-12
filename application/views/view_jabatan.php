@@ -1,5 +1,3 @@
-<br />
-<strong><?= e($title) ?></strong><br /><br />
 <a class="btn btn-primary" href="<?= site_url('admin/jabatan/add'); ?>"><i class="fas fa-plus"></i> Tambah</a>
 <hr>
 <table class="table table-bordered">

@@ -1,5 +1,3 @@
-<br />
-<strong><?= e($title) ?></strong><br />
 <hr />
 <div class="table-responsive">
 <table class="table table-bordered table-striped" id="dataTable" width="100%">
