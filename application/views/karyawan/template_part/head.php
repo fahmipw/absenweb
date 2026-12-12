@@ -151,3 +151,4 @@
         }
     }
 </style>
+<link href="<?= asset_url(); ?>css/modern.css" rel="stylesheet">

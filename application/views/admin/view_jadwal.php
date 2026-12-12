@@ -11,7 +11,7 @@
         <form method="post" action="<?= site_url('admin/jadwal/save') ?>">
             <?= csrf_field_html() ?>
             <div class="row">
-                <div class="col-md-4 form-group">
+                <div class="col-md-3 form-group">
                     <label>Karyawan (centang yang dipilih)</label>
                     <input type="text" class="form-control mb-2 cari-karyawan" data-target="daftar-jadwal" placeholder="Cari nama karyawan...">
                     <div class="border rounded p-2" id="daftar-jadwal" style="max-height:180px; overflow-y:auto;">
@@ -43,7 +43,7 @@
                     <input type="date" name="tanggal_mulai" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
                 <div class="col-md-2 form-group"><label>Tanggal Selesai</label>
                     <input type="date" name="tanggal_selesai" class="form-control" required value="<?= date('Y-m-d', strtotime('+6 day')) ?>"></div>
-                <div class="col-md-1 form-group"><label>&nbsp;</label>
+                <div class="col-md-2 form-group"><label>&nbsp;</label>
                     <button type="submit" class="btn btn-primary btn-block">Simpan</button></div>
             </div>
             <small class="text-muted">Jadwal pada tanggal yang sama akan ditimpa. Karyawan tanpa jadwal tetap bisa absen memakai jam masuk bawaan pengaturan.</small>
@@ -57,7 +57,7 @@
         <form method="post" action="<?= site_url('admin/jadwal/delete_massal') ?>" onsubmit="return confirm('Hapus jadwal karyawan terpilih pada rentang tanggal ini?');">
             <?= csrf_field_html() ?>
             <div class="row">
-                <div class="col-md-4 form-group">
+                <div class="col-md-3 form-group">
                     <label>Karyawan (centang yang dipilih)</label>
                     <input type="text" class="form-control mb-2 cari-karyawan" data-target="daftar-hapus" placeholder="Cari nama karyawan...">
                     <div class="border rounded p-2" id="daftar-hapus" style="max-height:180px; overflow-y:auto;">
@@ -84,7 +84,7 @@
                     <input type="date" name="tanggal_mulai" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
                 <div class="col-md-2 form-group"><label>Tanggal Selesai</label>
                     <input type="date" name="tanggal_selesai" class="form-control" required value="<?= date('Y-m-d', strtotime('+30 day')) ?>"></div>
-                <div class="col-md-1 form-group"><label>&nbsp;</label>
+                <div class="col-md-2 form-group"><label>&nbsp;</label>
                     <button type="submit" class="btn btn-danger btn-block">Hapus</button></div>
             </div>
         </form>

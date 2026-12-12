@@ -18,7 +18,7 @@ $ci = &get_instance();
     <div id="wrapper">
 
         <!-- Sidebar -->
-        <ul class="navbar-nav bg-gradient-<?= $warna_tema; ?> sidebar sidebar-dark accordion" id="accordionSidebar">
+        <ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
 
             <?php include("template_part/sidebar.php"); ?>
 
@@ -121,6 +121,7 @@ $ci = &get_instance();
 
     <!-- Custom scripts for all pages-->
     <script src="<?= asset_url(); ?>js/sb-admin-2.min.js"></script>
+    <script>if(window.innerWidth<768){document.body.classList.add("sidebar-toggled");var sb=document.querySelector(".sidebar");if(sb)sb.classList.add("toggled");}</script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script type="text/javascript">

@@ -1,9 +1,9 @@
 <style>
 	.jam-digital { width: 100%; }
 	#jam span { float: left; text-align: center; font-size: 35px; color: white; margin: 0 2.5%; padding: 10px; width: 15%; border-radius: 10px; box-sizing: border-box; }
-	#jam span:nth-child(1) { background: #a70c0c; }
-	#jam span:nth-child(2) { background: #f6ab29; }
-	#jam span:nth-child(3) { background: #298f19; }
+	#jam span:nth-child(1) { background: #0f766e; }
+	#jam span:nth-child(2) { background: #14b8a6; }
+	#jam span:nth-child(3) { background: #5eead4; color:#134e4a; }
 	#jam::after { content: ""; display: block; clear: both; }
 	#unit span { float: left; width: 20%; margin-top: 30px; text-align: center; text-transform: uppercase; letter-spacing: 2px; font-size: 18px; text-shadow: 1px 1px 1px rgba(10, 10, 10, 0.7) }
 	span.turn { animation: turn 0.7s ease; }
@@ -27,7 +27,7 @@
 <hr />
 <div id="liveMessage" style="display: none;"></div>
 
-<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#tambahAbsen" id="btnAbsenSekarang">
+<button type="button" class="btn btn-primary btn-lg btn-absen-besar" data-toggle="modal" data-target="#tambahAbsen" id="btnAbsenSekarang">
     <i class="fas fa-fingerprint"></i> Absen Sekarang
 </button>
 
@@ -54,7 +54,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
 </script>
 
 <div class="modal fade" id="tambahAbsen" tabindex="-1" role="dialog" aria-labelledby="tambahAbsenLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="tambahAbsenLabel">Absen Sekarang</h5>

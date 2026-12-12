@@ -192,3 +192,5 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+
+<link href="<?= asset_url(); ?>css/modern.css" rel="stylesheet">

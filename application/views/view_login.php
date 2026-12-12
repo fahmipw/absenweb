@@ -7,13 +7,17 @@
 			<div class="card-body p-0">
 				<!-- Nested Row within Card Body -->
 				<div class="row">
-					<div class="col-lg-6 d-none d-lg-block bg-login-imagexx">
-						<img src="<?= asset_url(); ?>/images/login.png" height="100%" alt="">
+					<div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center" style="background:#e6f4f1;min-height:520px">
+						<div class="text-center px-5">
+							<div style="font-size:4.5rem;color:#0f766e"><i class="fas fa-qrcode"></i></div>
+							<div class="login-brand mt-3">ABSENSI QR+GPS</div>
+							<p class="text-muted mt-2 mb-0">Check In / Check Out dengan QR Code harian<br>dan validasi lokasi GPS.</p>
+						</div>
 					</div>
 					<div class="col-lg-6">
-						<div class="p-5">
+						<div class="p-4 p-md-5">
 							<div class="text-center">
-								<h1 class="h4 text-gray-900 mb-4">Selamat Datang!</h1>
+								<div class="login-brand mb-1"><i class="fas fa-qrcode"></i> ABSENSI QR+GPS<small><?= e($lembaga) ?></small></div><h1 class="h5 text-gray-900 mb-4 mt-3">Selamat Datang!</h1>
 							</div>
 							<?php if($this->session->flashdata('message')): ?>
 								<?= $this->session->flashdata('message'); ?>

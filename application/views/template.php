@@ -15,7 +15,7 @@
     <div id="wrapper">
 
         <!-- Sidebar -->
-        <ul class="navbar-nav bg-gradient-<?= $warna_tema; ?> sidebar sidebar-dark accordion" id="accordionSidebar">
+        <ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
 
             <?php include("sidebar.php"); ?>
 
@@ -99,6 +99,7 @@
 
     <!-- Custom scripts for all pages-->
     <script src="<?= asset_url(); ?>js/sb-admin-2.min.js"></script>
+    <script>if(window.innerWidth<768){document.body.classList.add("sidebar-toggled");var sb=document.querySelector(".sidebar");if(sb)sb.classList.add("toggled");}</script>
 
 <?php $this->session->unset_userdata('message'); ?>
 </body>
