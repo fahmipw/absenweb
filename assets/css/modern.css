@@ -313,3 +313,8 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 .sidebar .sidebar-brand-icon{text-align:center;line-height:1.3}
 .sidebar .sidebar-brand-icon span{font-size:.98rem!important}
 .sidebar .sidebar-brand-icon i.fa-qrcode{display:block;font-size:1.35rem;margin-bottom:.3rem}
+
+/* Landing: footer selalu di paling bawah layar */
+.landing-body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.landing-body main{flex:1 0 auto;width:100%}
+.landing-footer{margin-top:auto}

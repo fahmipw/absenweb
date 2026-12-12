@@ -9,7 +9,7 @@
 
 </head>
 
-<body id="page-top">
+<body id="page-top" class="landing-body">
 
     <!-- Header landing publik -->
     <header class="landing-header">
