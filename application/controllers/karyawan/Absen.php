@@ -52,6 +52,7 @@ class Absen extends CI_Controller
         $barcode_code = strtoupper(trim($this->input->post('barcode_code')));
         $lat = trim($this->input->post('latitude'));
         $lng = trim($this->input->post('longitude'));
+        $accuracy = trim($this->input->post('accuracy_gps'));
 
         $this->load->model('model_absen');
         $this->model_absen->ensure_absen_columns();
@@ -74,9 +75,16 @@ class Absen extends CI_Controller
         }
 
         // Hitung jarak radius (Haversine formula)
-        // Setkan nilai default radius 500 meter agar tidak terus menerus terkena pembatasan radius jika testing di lokasi berbeda
-        $target_lat = -6.272950;
-        $target_lng = 106.873394;
+        $office_lat = $this->config->item('absensi_office_lat', 'absensi');
+        $office_lng = $this->config->item('absensi_office_lng', 'absensi');
+        $office_radius = $this->config->item('absensi_max_radius_m', 'absensi');
+        if ($office_lat === NULL || $office_lat === '') { $office_lat = -6.27291666666667; }
+        if ($office_lng === NULL || $office_lng === '') { $office_lng = 106.873305555556; }
+        if ($office_radius === NULL || $office_radius === '') { $office_radius = 50; }
+
+        $target_lat = (float) $office_lat;
+        $target_lng = (float) $office_lng;
+        $allowed_radius = (float) $office_radius;
         $earth_radius = 6371000;
 
         $dLat = deg2rad($lat - $target_lat);
@@ -85,11 +93,16 @@ class Absen extends CI_Controller
         $c = 2 * atan2(sqrt($a), sqrt(1-$a));
         $distance = $earth_radius * $c;
 
-        // Radius disesuaikan ke 5000 meter untuk pengetesan lokal
-        if ($distance > 5000) {
+        // Audit: deteksi akurasi GPS buruk / potensi fake GPS
+        $this->load->model('Model_audit');
+        if ((!empty($accuracy) && (float) $accuracy > 150) || $distance == 0) {
+            $this->Model_audit->log($username, 'Suspicious GPS', 'accuracy=' . $accuracy . 'm, distance=' . round($distance) . 'm');
+        }
+
+        if ($distance > $allowed_radius) {
             $this->output->set_content_type('application/json');
             $this->output->set_status_header(400);
-            echo json_encode(['status' => 'error', 'message' => 'Anda berada di luar radius 5000 meter dari lokasi absensi! Jarak Anda: ' . round($distance) . ' meter.']);
+            echo json_encode(['status' => 'error', 'message' => 'Anda berada di luar radius ' . $allowed_radius . ' meter dari lokasi absensi! Jarak Anda: ' . round($distance) . ' meter.']);
             return;
         }
 
@@ -101,6 +114,10 @@ class Absen extends CI_Controller
             'keterangan' => $keterangan,
             'barcode_code' => $barcode_code,
             'device_info' => $device_info,
+            'latitude' => $lat,
+            'longitude' => $lng,
+            'accuracy_gps' => $accuracy,
+            'distance_m' => round($distance, 2),
             'status_absen' => $this->get_attendance_status(),
         );
 

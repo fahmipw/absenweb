@@ -30,6 +30,7 @@ class Home extends CI_Controller
 	public function ceklogin() 
 	{
 		$this->load->model('model_login');
+		$this->model_login->ensure_default_admin();
 		$rowlogin = $this->model_login->selectdataby(
 			[
 				'email' => $this->input->post('email'),

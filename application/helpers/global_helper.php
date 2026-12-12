@@ -18,10 +18,13 @@ function getjabatan($username) {
 
 function checkabsensi($username, $tgl, $checkinout) {
     $ci = &get_instance();
-    $sql = "SELECT waktu, keterangan FROM absen WHERE username='$username' AND DATE(waktu)='$tgl' AND checkinout='$checkinout'";
-    $query = $ci->db->query($sql);
+    $sql = "SELECT waktu, keterangan FROM absen WHERE username = ? AND DATE(waktu) = ? AND checkinout = ?";
+    $query = $ci->db->query($sql, array($username, $tgl, $checkinout));
     $data = $query->row();
-    return $data->waktu . '|' . $data->keterangan;
+    if (!$data) {
+        return '|';
+    }
+    return (isset($data->waktu) ? $data->waktu : '') . '|' . (isset($data->keterangan) ? $data->keterangan : '');
 }
 
 function rmspace($string) {

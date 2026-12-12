@@ -38,24 +38,28 @@
     </a>
 </li>
 
+<li class="nav-item <?= ($content == "view_izin") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('admin/izin'); ?>">
+        <i class="fas fa-fw fa-calendar-check"></i>
+        <span>Izin / Cuti / Sakit</span>
+    </a>
+</li>
+
+<li class="nav-item <?= ($content == "view_audit") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('admin/audit'); ?>">
+        <i class="fas fa-fw fa-clipboard-list"></i>
+        <span>Audit Log</span>
+    </a>
+</li>
+
+<li class="nav-item <?= ($content == "view_rekap_absen") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('admin/absen/rekap'); ?>">
+        <i class="fas fa-fw fa-file-alt"></i>
+        <span>Rekap Laporan Absensi</span>
+    </a>
+</li>
+
 <?php
 $arr_biaya = ['view_biaya'];
-$arr_absen = ['view_absen'];
-$arr_rekap_absen = ['view_rekap_absen'];
-$arr_master = array_merge($arr_absen, $arr_rekap_absen);
+// Menu Absensi dihilangkan untuk admin
 ?>
-<li class="nav-item <?= in_array($content, $arr_master) ? "active" : "" ?>">
-    <a class="nav-link" href="#arr_master" data-toggle="collapse" data-target="#arr_master" aria-expanded="<?= in_array($content, $arr_master) ? "true" : "false" ?>" aria-controls="arr_master">
-        <i class="fas fa-fw fa-clipboard-list" aria-hidden="true"></i>
-        <span>Absensi</span>
-        <i class="fas fa-chevron-down ml-auto"></i>
-    </a>
-    <div id="arr_master" class="collapse <?= in_array($content, $arr_master) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
-        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= in_array($content, $arr_absen) ? "active" : "" ?>" href="<?= site_url('admin/absen'); ?>">
-            <i class="fas fa-fw fa-fingerprint mr-2"></i>Absen Sekarang
-        </a>
-        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= in_array($content, $arr_rekap_absen) ? "active" : "" ?>" href="<?= site_url('admin/absen/rekap'); ?>">
-            <i class="fas fa-fw fa-chart-bar mr-2"></i>Rekap Absensi
-        </a>
-    </div>
-</li>

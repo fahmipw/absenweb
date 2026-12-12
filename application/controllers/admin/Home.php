@@ -20,6 +20,8 @@ class Home extends CI_Controller {
         $this->config->load('absensi', TRUE);
         $this->load->model('model_login');
         $this->load->model('model_absen');
+        $this->load->model('Model_izin');
+        $this->load->model('Model_audit');
 		$data['totalkaryawan'] = $this->model_login->countdata();
         $data['rowuser'] = $this->model_login->selectdata($this->session->userdata('username'));
         $today = date('Y-m-d');
@@ -60,6 +62,13 @@ class Home extends CI_Controller {
             }
         }
         $data['monthly_counts'] = $monthly;
+        $data['office_lat'] = $this->config->item('absensi_office_lat', 'absensi');
+        $data['office_lng'] = $this->config->item('absensi_office_lng', 'absensi');
+        $data['office_radius'] = $this->config->item('absensi_max_radius_m', 'absensi');
+        if ($data['office_lat'] === NULL || $data['office_lat'] === '') { $data['office_lat'] = -6.27291666666667; }
+        if ($data['office_lng'] === NULL || $data['office_lng'] === '') { $data['office_lng'] = 106.873305555556; }
+        if ($data['office_radius'] === NULL || $data['office_radius'] === '') { $data['office_radius'] = 50; }
+        $data['pending_izin'] = $this->Model_izin->countdataby(array('status' => 'Pending'));
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
         if (empty($secret)) {
             $secret = 'absensi-secret';
@@ -125,4 +134,41 @@ class Home extends CI_Controller {
 
 		}
 	}
+    public function update_lokasi_absensi()
+    {
+        $this->config->load('absensi', TRUE);
+        $this->load->model('Model_audit');
+        $lat = trim((string) $this->input->post('office_lat'));
+        $lng = trim((string) $this->input->post('office_lng'));
+        $radius = trim((string) $this->input->post('office_radius'));
+        $secret = $this->config->item('absensi_barcode_secret', 'absensi');
+        if (empty($secret)) {
+            $secret = 'SRKANDI2026ABSEN';
+        }
+
+        if ($lat === '' || $lng === '' || $radius === '' || !is_numeric($lat) || !is_numeric($lng) || !is_numeric($radius)) {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Latitude, Longitude, dan Radius harus diisi dengan angka yang valid.</div>');
+            redirect(site_url('admin/home'));
+            return;
+        }
+
+        $config_path = APPPATH . 'config/absensi.php';
+        $content = "<?php\n";
+        $content .= "defined('BASEPATH') OR exit('No direct script access allowed');\n\n";
+        $content .= "\$config['absensi_office_lat'] = " . var_export((float) $lat, true) . ";\n";
+        $content .= "\$config['absensi_office_lng'] = " . var_export((float) $lng, true) . ";\n";
+        $content .= "\$config['absensi_max_radius_m'] = " . var_export((int) $radius, true) . ";\n";
+        $content .= "\$config['absensi_barcode_secret'] = " . var_export($secret, true) . ";\n";
+
+        if (file_put_contents($config_path, $content, LOCK_EX) === false) {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Gagal menyimpan lokasi absensi. Periksa permission file config.</div>');
+        } else {
+            $this->Model_audit->log($this->session->userdata('username'), 'Update Lokasi Absensi', 'lat=' . $lat . ', lng=' . $lng . ', radius=' . $radius);
+            $this->session->set_flashdata('message', '<div class="alert alert-success" role="alert">Lokasi pusat absensi berhasil disimpan.</div>');
+        }
+
+        redirect(site_url('admin/home'));
+    }
+
+
 }

@@ -74,9 +74,10 @@
     <?php $this->session->unset_userdata('message'); ?>
 <?php endif; ?>
 <?php
+$list = array();
 for ($d = 1; $d <= 31; $d++) {
     $time = mktime(12, 0, 0, $bulan, $d, $tahun);
-    if (date('m', $time) == $bulan) {
+    if ((int) date('m', $time) === (int) $bulan) {
         $list[] = date('Y-m-d', $time);
     }
 } ?>

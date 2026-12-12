@@ -150,4 +150,45 @@
             margin-right: 0.55rem;
         }
     }
+    /* Mobile-friendly tweaks */
+    .sticky-footer { height: auto !important; min-height: 50px; width: 100%; }
+    footer.sticky-footer .container { max-width: 100% !important; padding: 0 10px; }
+    footer.sticky-footer .copyright { white-space: normal !important; word-break: break-word; overflow-wrap: anywhere; text-align: center; }
+    footer.sticky-footer .copyright span { white-space: normal !important; word-break: break-word; overflow-wrap: anywhere; font-size: 12px; line-height: 1.4; }
+
+    @media (max-width: 576px) {
+        footer.sticky-footer .copyright span { font-size: 11px; }
+    }
+
+    img { max-width: 100%; height: auto; }
+    .table-responsive { -webkit-overflow-scrolling: touch; }
+    @media (max-width: 768px) {
+        .container-fluid { padding-left: 10px; padding-right: 10px; }
+        .card { margin-bottom: 1rem; }
+        .card-body { padding: 0.75rem; }
+        .table { font-size: 12px; }
+        .btn { font-size: 13px; }
+        #attendanceMap { height: 180px !important; }
+        .form-row > [class*="col-"] { flex: 0 0 100%; max-width: 100%; }
+        .modal-dialog { margin: 0.5rem; }
+        .navbar .nav-link { padding: 0.5rem; }
+    }
+    @media (max-width: 576px) {
+        h1, .h1 { font-size: 1.5rem; }
+        h2, .h2 { font-size: 1.3rem; }
+        .jam-digital #jam span { font-size: 24px; }
+    }
+
 </style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('table').forEach(function(t) {
+        if (!t.parentElement || !t.parentElement.classList.contains('table-responsive')) {
+            var w = document.createElement('div');
+            w.className = 'table-responsive';
+            t.parentNode.insertBefore(w, t);
+            w.appendChild(t);
+        }
+    });
+});
+</script>

@@ -83,7 +83,7 @@ $ci = &get_instance();
             <footer class="sticky-footer bg-white">
                 <div class="container my-auto">
                     <div class="copyright text-center my-auto">
-                        <span><?= $judul ?></span>
+                        <span><?= str_replace(' | ', ' | <br class="d-md-none">', $judul); ?></span>
                     </div>
                 </div>
             </footer>

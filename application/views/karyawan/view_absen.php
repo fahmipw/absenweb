@@ -102,6 +102,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                                     <input type="text" class="form-control" name="barcode_code" id="barcode_code" value="" autocomplete="off" required>
                                     <input type="hidden" name="latitude" id="latitude">
                                     <input type="hidden" name="longitude" id="longitude">
+                                    <input type="hidden" name="accuracy_gps" id="accuracy_gps">
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -201,6 +202,8 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                     var lngField = document.getElementById('longitude');
                     if (latField) latField.value = position.coords.latitude;
                     if (lngField) lngField.value = position.coords.longitude;
+                    var accField = document.getElementById('accuracy_gps');
+                    if (accField && position.coords.accuracy) accField.value = position.coords.accuracy;
                     console.log("Lokasi terdeteksi:", position.coords.latitude, position.coords.longitude);
                 },
                 function(error) {
@@ -268,6 +271,8 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                             (position) => {
                                 document.getElementById('latitude').value = position.coords.latitude;
                                 document.getElementById('longitude').value = position.coords.longitude;
+                                var accField2 = document.getElementById('accuracy_gps');
+                                if (accField2 && position.coords.accuracy) accField2.value = position.coords.accuracy;
                             },
                             (error) => {
                                 updateStatus('Gagal mendapatkan lokasi: ' + error.message, true);
@@ -281,10 +286,10 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                     }
 
                     html5QrCode = new Html5Qrcode("barcodeScannerPreview");
-                    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+                    const config = { fps: 10 };
 
                     await html5QrCode.start(
-                        { facingMode: "user" }, 
+                        { facingMode: "environment" }, 
                         config,
                         (decodedText) => {
                             if (barcodeInput) {

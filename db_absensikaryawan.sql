@@ -101,9 +101,37 @@ ALTER TABLE `login`
 ALTER TABLE `absen`
   ADD CONSTRAINT `fk_absen_login` FOREIGN KEY (`username`) REFERENCES `login` (`username`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
+INSERT INTO `login` (`username`, `password`, `level`, `nama_lengkap`, `alamat`, `telepon`, `jkel`, `nik`, `email`, `ttd`, `jabatan`, `waktu`) VALUES
+('admin@example.com', 'admin123', 'admin', 'Administrator', '-', 0, '-', '-', 'admin@example.com', 'default.jpg', 'Administrator', CURRENT_TIMESTAMP);
+
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 CREATE TABLE jabatan (id INT PRIMARY KEY AUT_INCREMENT, nama_jabatan VARCHAR(100) NOT NULL);
+
+CREATE TABLE pengajuan_izin (
+  id_izin varchar(191) NOT NULL,
+  username varchar(191) NOT NULL,
+  jenis varchar(50) NOT NULL,
+  tanggal_mulai date NOT NULL,
+  tanggal_selesai date NOT NULL,
+  alasan text,
+  status varchar(50) NOT NULL DEFAULT 'Pending',
+  catatan_admin text,
+  created_at datetime DEFAULT CURRENT_TIMESTAMP,
+  updated_at datetime DEFAULT NULL,
+  PRIMARY KEY (id_izin),
+  KEY fk_izin_login (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE audit_log (
+  id int(11) NOT NULL AUTO_INCREMENT,
+  username varchar(191) NOT NULL,
+  action varchar(100) NOT NULL,
+  detail text,
+  ip_address varchar(50) DEFAULT NULL,
+  created_at datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

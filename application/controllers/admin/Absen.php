@@ -28,14 +28,19 @@ class Absen extends CI_Controller
 
     public function rekap()
     {
-        $data['bulan'] = isset($_GET['bulan']) ? $_GET['bulan'] : date('m');
-        $data['tahun'] = isset($_GET['tahun']) ? $_GET['tahun'] : date('Y');
-        $data['username'] = isset($_GET['username']) ? $_GET['username'] : '';
+        $data['bulan'] = isset($_GET['bulan']) && $_GET['bulan'] !== '' ? (int) $_GET['bulan'] : (int) date('m');
+        $data['tahun'] = isset($_GET['tahun']) && $_GET['tahun'] !== '' ? (int) $_GET['tahun'] : (int) date('Y');
+        $data['username'] = isset($_GET['username']) ? trim($_GET['username']) : '';
         $this->load->model('model_login');
         $data['tabellogin'] = $this->model_login->getdata();
         $data['content'] = 'view_rekap_absen';
-        $data['title'] = 'Rekap Absen';
+        $data['title'] = 'Rekap Laporan Absensi Karyawan';
         $this->load->view('admin/template', $data);
+    }
+
+    public function laporan()
+    {
+        $this->rekap();
     }
 
     public function save()

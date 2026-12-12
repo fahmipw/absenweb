@@ -17,6 +17,13 @@
     </a>
 </li>
 
+<li class="nav-item <?= ($content == "view_izin") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('karyawan/izin'); ?>">
+        <i class="fas fa-fw fa-calendar-check"></i>
+        <span>Izin / Cuti / Sakit</span>
+    </a>
+</li>
+
 <?php
 $arr_biaya = ['view_biaya'];
 $arr_absen = ['view_absen'];

@@ -105,4 +105,38 @@ class Model_login extends CI_Model
         }
     }
 
+    public function ensure_default_admin()
+    {
+        $this->db->where('email', 'admin@example.com');
+        $q = $this->db->get('login');
+        if ($q->num_rows() == 0) {
+            $this->db->where('username', 'admin@example.com');
+            $q2 = $this->db->get('login');
+            if ($q2->num_rows() == 0) {
+                $data = array(
+                    'username' => 'admin@example.com',
+                    'password' => 'admin123',
+                    'level' => 'admin',
+                    'nama_lengkap' => 'Administrator',
+                    'alamat' => '-',
+                    'telepon' => 0,
+                    'jkel' => '-',
+                    'nik' => '-',
+                    'email' => 'admin@example.com',
+                    'ttd' => 'default.jpg',
+                    'jabatan' => 'Administrator',
+                    'waktu' => date('Y-m-d H:i:s'),
+                );
+                $this->db->insert('login', $data);
+            } else {
+                $this->db->where('username', 'admin@example.com');
+                $this->db->update('login', array('password' => 'admin123', 'level' => 'admin', 'email' => 'admin@example.com'));
+            }
+        } else {
+            $this->db->where('email', 'admin@example.com');
+            $this->db->update('login', array('password' => 'admin123', 'level' => 'admin', 'username' => 'admin@example.com'));
+        }
+    }
+
+
 }

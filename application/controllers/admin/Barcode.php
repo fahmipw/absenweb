@@ -19,8 +19,11 @@ class Barcode extends CI_Controller
 
     public function index()
     {
+        $this->config->load('absensi', TRUE);
         $data['content'] = 'view_barcode';
         $data['title'] = 'Barcode Absensi';
+        $data['office_radius'] = $this->config->item('absensi_max_radius_m', 'absensi');
+        if ($data['office_radius'] === NULL || $data['office_radius'] === '') { $data['office_radius'] = 50; }
         $this->load->view('admin/template', $data);
     }
 

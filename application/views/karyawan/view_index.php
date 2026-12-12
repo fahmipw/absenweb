@@ -36,7 +36,7 @@
 						</div>
                     </div>
                     <div class="col-auto">
-                        <i class="fas fa-th fa-2x text-gray-300"></i>
+                        <i class="fas fa-fingerprint fa-2x text-gray-300"></i>
                     </div>
                 </div>
             </div>
@@ -53,7 +53,7 @@
                         <div class="h5 mb-0 font-weight-bold text-gray-800"><?= current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'In'))) == '' ? 'Belum Absen Check-In' : date('H:i', strtotime(current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'In'))))); ?></div>
                     </div>
                     <div class="col-auto">
-                        <i class="fas fa-th-list fa-2x text-gray-300"></i>
+                        <i class="fas fa-sign-in-alt fa-2x text-gray-300"></i>
                     </div>
                 </div>
             </div>
@@ -70,7 +70,7 @@
                         <div class="h5 mb-0 font-weight-bold text-gray-800"><?= current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'Out'))) == '' ? 'Belum Absen Check-Out' : date('H:i', strtotime(current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'Out'))))); ?></div>
                     </div>
                     <div class="col-auto">
-                        <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                        <i class="fas fa-sign-out-alt fa-2x text-gray-300"></i>
                     </div>
                 </div>
             </div>
