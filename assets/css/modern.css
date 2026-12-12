@@ -194,11 +194,13 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 .topbar-judul small{display:block;font-weight:600;color:rgba(255,255,255,.72);font-size:.72rem}
 
 /* ---------- Badge notif pengajuan ---------- */
-.badge-notif{display:inline-flex;align-items:center;justify-content:center;float:right;
-  min-width:1.35rem;height:1.35rem;padding:0 .35rem;margin-left:.5rem;border-radius:999px;
-  background:#dc2626;color:#fff;font-size:.72rem;font-weight:900;line-height:1;
-  box-shadow:0 0 0 2px rgba(255,255,255,.25)}
-.sidebar .nav-item .collapse .badge-notif{margin-top:.05rem}
+.sidebar .nav-link{display:flex;align-items:center;gap:.35rem}
+.sidebar .nav-link>span:first-of-type{flex:1 1 auto}
+.badge-notif{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-width:1.3rem;height:1.3rem;padding:0 .32rem;margin-left:auto;border-radius:999px;
+  background:#dc2626;color:#fff;font-size:.7rem;font-weight:900;line-height:1}
+.sidebar .nav-link[data-toggle="collapse"]::after{margin-left:.45rem;flex:0 0 auto}
+.sidebar .nav-item .collapse .nav-link{padding-right:.6rem!important}
 
 /* ---------- Dashboard lebih hidup ---------- */
 .hero-dashboard{border:none!important;color:#fff;overflow:hidden;position:relative;
