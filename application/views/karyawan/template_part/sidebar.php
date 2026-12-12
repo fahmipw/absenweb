@@ -24,6 +24,20 @@
     </a>
 </li>
 
+<li class="nav-item <?= ($content == "view_jadwal") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('karyawan/jadwal'); ?>">
+        <i class="fas fa-fw fa-calendar-alt"></i>
+        <span>Jadwal Shift</span>
+    </a>
+</li>
+
+<li class="nav-item <?= ($content == "view_lembur") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('karyawan/lembur'); ?>">
+        <i class="fas fa-fw fa-business-time"></i>
+        <span>Lembur</span>
+    </a>
+</li>
+
 <?php
 $arr_biaya = ['view_biaya'];
 $arr_absen = ['view_absen'];

@@ -153,7 +153,59 @@ ke grup chat; tampilkan hanya di layar kantor.
   langsung dari dashboard, tanpa mengedit file config.
 
 
-## 8. Folder yang harus bisa ditulis
+## 8. Shift, jadwal, hari libur & lembur (v1.2.0)
+
+- **Shift Kerja** (menu admin): buat pola jam kerja, mis. Shift Pagi
+  07:00–15:00, Shift Siang 15:00–23:00, Shift Malam 23:00–07:00.
+  Jam selesai lebih kecil dari jam mulai berarti shift lintas hari
+  (berakhir keesokan harinya). Toleransi adalah kelonggaran menit
+  sebelum karyawan dicatat terlambat.
+- **Jadwal Karyawan** (menu admin): tetapkan shift per karyawan per
+  tanggal secara massal — pilih karyawan (bisa banyak), shift, dan
+  rentang tanggal; opsi "lewati Sabtu/Minggu & hari libur" menjaga
+  roster tetap rapi. Jadwal pada tanggal yang sama akan ditimpa.
+  Karyawan melihat jadwalnya di menu **Jadwal Shift** dan bisa
+  mengajukan **tukar shift**; admin menyetujui/menolak dari halaman
+  Jadwal Karyawan, dan jadwal otomatis berubah bila disetujui.
+- **Status terlambat** mengikuti jam mulai shift terjadwal + toleransi.
+  Karyawan yang tidak punya jadwal pada hari itu tetap bisa absen
+  memakai jam masuk bawaan (`absensi_work_start` di config) seperti
+  sebelumnya. Bila karyawan punya jadwal pada suatu bulan, hari tanpa
+  jadwal di rekap dianggap libur.
+- **Check Out shift malam:** Check Out dini hari otomatis nyambung ke
+  Check In malam sebelumnya, dan durasi kerja di rekap dihitung penuh
+  (Check Out tampil dengan tanda "+1 hari").
+- **Hari Libur** (menu admin): tandai tanggal libur nasional, cuti
+  bersama, atau libur perusahaan. Di rekap tanggal itu tampil
+  **Libur**, bukan tidak hadir. Karyawan yang tetap Check In di hari
+  libur (termasuk Sabtu/Minggu) tercatat sebagai **lembur hari libur**.
+- **Lembur:** ada tiga sumber, semuanya berstatus **Pending** sampai
+  admin menyetujui di menu **Lembur**, dan hanya yang disetujui masuk
+  total lembur rekap:
+  1. *Pengajuan* — karyawan mengajukan tanggal, jam, dan alasan dari
+     menu Lembur.
+  2. *Otomatis* — Check Out melewati jam selesai shift minimal
+     30 menit, kelebihan jamnya tercatat otomatis.
+  3. *Hari Libur* — seluruh durasi kerja di hari libur.
+  Total jam lembur per karyawan per bulan tampil di ringkasan rekap
+  admin maupun rekap karyawan.
+- **Rekap** kini menampilkan kolom Shift dan Lembur per hari, dan tetap
+  bisa diexport (Excel/PDF/print).
+
+### Update dari versi lama ke v1.2.0
+
+1. Cadangkan (backup) database dan folder aplikasi Anda.
+2. Timpa file aplikasi dengan versi baru, **kecuali**
+   `application/config/database.php` dan
+   `application/config/absensi.php` milik Anda.
+3. Import `update-v1.2.0.sql` lewat phpMyAdmin pada database aplikasi
+   (aman dijalankan berulang; data lama tidak diubah). Tabel baru juga
+   dibuat otomatis saat menu Shift/Jadwal pertama dibuka, jadi langkah
+   ini boleh dilewati bila Anda tidak ingin import manual.
+4. Login sebagai admin, cek menu Shift Kerja (tiga shift contoh sudah
+   tersedia), lalu susun jadwal karyawan.
+
+## 9. Folder yang harus bisa ditulis
 
 Pastikan folder berikut writable oleh web server (di hosting biasanya
 `755`/`775`):

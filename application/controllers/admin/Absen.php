@@ -73,17 +73,25 @@ class Absen extends CI_Controller
             redirect(site_url('admin/absen'));
             return;
         }
-        if ($checkinout === 'Out') {
-            $sudah_masuk = $this->model_absen->countdataby([
-                'username' => $username,
-                'DATE(waktu)' => date('Y-m-d'),
-                'checkinout' => 'In',
-            ]);
-            if ($sudah_masuk == 0) {
-                $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Belum ada absen masuk hari ini, jadi belum bisa absen pulang.", "error");</script>');
-                redirect(site_url('admin/absen'));
-                return;
-            }
+        // Pasangan Check In/Out: Check Out dini hari nyambung ke Check In
+        // shift malam sebelumnya (maks 36 jam).
+        $this->db->where('username', $username);
+        $this->db->where('waktu >=', date('Y-m-d H:i:s', time() - 36 * 3600));
+        $this->db->order_by('waktu', 'asc');
+        $in_terbuka = null;
+        foreach ($this->db->get('absen')->result() as $row) {
+            if ($row->checkinout === 'In') { $in_terbuka = $row; }
+            elseif ($row->checkinout === 'Out') { $in_terbuka = null; }
+        }
+        if ($checkinout === 'Out' && !$in_terbuka) {
+            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Belum ada Check In, jadi belum bisa Check Out.", "error");</script>');
+            redirect(site_url('admin/absen'));
+            return;
+        }
+        if ($checkinout === 'In' && $in_terbuka) {
+            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Anda sudah Check In dan belum Check Out.", "error");</script>');
+            redirect(site_url('admin/absen'));
+            return;
         }
 
         if (empty($barcode_code) || !$this->is_valid_barcode($barcode_code)) {
@@ -102,15 +110,17 @@ class Absen extends CI_Controller
             'status_absen' => 'Valid Barcode',
         );
 
-        $checkexisting = $this->model_absen->countdataby([
-            'username' => $username,
-            'DATE(waktu)' => date('Y-m-d'),
-            'checkinout' => $checkinout,
-        ]);
-        if ($checkexisting > 0) {
-            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Anda sudah absen ' . ($checkinout === 'Out' ? 'pulang' : 'masuk') . ' hari ini", "error");</script>');
-            redirect(site_url('admin/absen'));
-            return;
+        if ($checkinout === 'In') {
+            $checkexisting = $this->model_absen->countdataby([
+                'username' => $username,
+                'DATE(waktu)' => date('Y-m-d'),
+                'checkinout' => 'In',
+            ]);
+            if ($checkexisting > 0) {
+                $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Anda sudah Check In hari ini", "error");</script>');
+                redirect(site_url('admin/absen'));
+                return;
+            }
         }
 
         $this->model_absen->insertdata($data);

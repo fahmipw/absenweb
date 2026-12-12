@@ -281,11 +281,26 @@ if(!function_exists('decimal'))
     }
 }
 
+// Format menit menjadi "X jam Y menit".
+function format_menit($menit) {
+    $menit = max(0, (int) $menit);
+    if ($menit == 0) { return '0 menit'; }
+    $jam = intdiv($menit, 60);
+    $sisa = $menit % 60;
+    if ($jam == 0) { return $sisa . ' menit'; }
+    return $jam . ' jam' . ($sisa ? ' ' . $sisa . ' menit' : '');
+}
+
 // Rekap absensi satu bulan untuk daftar karyawan.
 // Mengembalikan array('rows' => [...], 'ringkasan' => [username => [...]]).
-// Aturan: Sabtu/Minggu = Libur (tidak dihitung tidak hadir), izin yang
-// disetujui tampil sebagai status izin, hari yang belum tiba tidak dihitung,
-// durasi kerja dihitung dari absen masuk ke absen pulang.
+// Aturan: Sabtu/Minggu & hari libur kalender = Libur (tidak dihitung tidak
+// hadir), izin disetujui tampil sebagai status izin, hari belum tiba tidak
+// dihitung, durasi dari Check In ke Check Out (termasuk shift malam lintas
+// hari: Check Out dini hari dipasangkan ke Check In hari sebelumnya).
+// Terlambat dihitung dari jam mulai shift terjadwal + toleransi; karyawan
+// tanpa jadwal memakai jam masuk bawaan config. Bila karyawan punya jadwal
+// pada bulan itu, hari tanpa jadwal dianggap libur (bukan tidak hadir).
+// Total lembur = lembur berstatus Disetujui pada bulan itu.
 function rekap_absensi_bulan($users, $bulan, $tahun) {
     $ci = &get_instance();
     $bulan = max(1, min(12, (int) $bulan));
@@ -300,22 +315,44 @@ function rekap_absensi_bulan($users, $bulan, $tahun) {
     $usernames = array();
     foreach ($users as $u) { $usernames[] = $u->username; }
 
-    // Ambil semua absen & izin sebulan sekaligus (bukan query per hari).
-    $absen_map = array(); // [username][tgl]['In'|'Out'] = row
+    // Absen sebulan + 1 hari sesudahnya (Check Out shift malam akhir bulan),
+    // dipasangkan In->Out berurutan per karyawan.
+    $pasangan = array(); // [username][tgl In] = array('in'=>row,'out'=>row|null)
+    $out_yatim = array(); // [username][tgl] = row Out tanpa In pasangan
     if (!empty($usernames)) {
         $ci->db->where_in('username', $usernames);
-        $ci->db->where('DATE(waktu) >=', $awal);
-        $ci->db->where('DATE(waktu) <=', $akhir);
+        $ci->db->where('DATE(waktu) >=', date('Y-m-d', strtotime($awal . ' -1 day')));
+        $ci->db->where('DATE(waktu) <=', date('Y-m-d', strtotime($akhir . ' +1 day')));
         $ci->db->order_by('waktu', 'asc');
+        $per_user = array();
         foreach ($ci->db->get('absen')->result() as $row) {
             if ($row->checkinout !== 'In' && $row->checkinout !== 'Out') { continue; }
-            $tgl = date('Y-m-d', strtotime($row->waktu));
-            if (!isset($absen_map[$row->username][$tgl][$row->checkinout])) {
-                $absen_map[$row->username][$tgl][$row->checkinout] = $row;
+            $per_user[$row->username][] = $row;
+        }
+        foreach ($per_user as $username => $list) {
+            $in_terbuka = null;
+            foreach ($list as $row) {
+                if ($row->checkinout === 'In') {
+                    $tgl = date('Y-m-d', strtotime($row->waktu));
+                    if (!isset($pasangan[$username][$tgl])) {
+                        $pasangan[$username][$tgl] = array('in' => $row, 'out' => null);
+                        $in_terbuka = $tgl;
+                    }
+                } else { // Out
+                    if ($in_terbuka !== null
+                        && strtotime($row->waktu) - strtotime($pasangan[$username][$in_terbuka]['in']->waktu) <= 36 * 3600) {
+                        $pasangan[$username][$in_terbuka]['out'] = $row;
+                        $in_terbuka = null;
+                    } else {
+                        $tgl = date('Y-m-d', strtotime($row->waktu));
+                        if (!isset($out_yatim[$username][$tgl])) { $out_yatim[$username][$tgl] = $row; }
+                    }
+                }
             }
         }
     }
-    $izin_map = array(); // [username][tgl] = jenis
+
+    $izin_map = array();
     if (!empty($usernames) && $ci->db->table_exists('pengajuan_izin')) {
         $ci->db->where_in('username', $usernames);
         $ci->db->where('status', 'Disetujui');
@@ -331,42 +368,90 @@ function rekap_absensi_bulan($users, $bulan, $tahun) {
         }
     }
 
+    // Jadwal + shift, hari libur, lembur disetujui (bila tabel sudah ada).
+    $jadwal_map = array(); // [username][tgl] = row shift
+    $punya_jadwal = array();
+    if (!empty($usernames) && $ci->db->table_exists('jadwal_karyawan')) {
+        $ci->db->select('jadwal_karyawan.username, jadwal_karyawan.tanggal, shift_kerja.nama AS nama_shift, shift_kerja.jam_mulai, shift_kerja.jam_selesai, shift_kerja.toleransi_menit');
+        $ci->db->from('jadwal_karyawan');
+        $ci->db->join('shift_kerja', 'shift_kerja.id = jadwal_karyawan.shift_id', 'left');
+        $ci->db->where_in('jadwal_karyawan.username', $usernames);
+        $ci->db->where('jadwal_karyawan.tanggal >=', $awal);
+        $ci->db->where('jadwal_karyawan.tanggal <=', $akhir);
+        foreach ($ci->db->get()->result() as $row) {
+            $jadwal_map[$row->username][$row->tanggal] = $row;
+            $punya_jadwal[$row->username] = true;
+        }
+    }
+    $libur_map = array(); // [tgl] = nama libur
+    if ($ci->db->table_exists('hari_libur')) {
+        $ci->db->where('tanggal >=', $awal);
+        $ci->db->where('tanggal <=', $akhir);
+        foreach ($ci->db->get('hari_libur')->result() as $row) {
+            $libur_map[$row->tanggal] = $row->nama;
+        }
+    }
+    $lembur_map = array(); // [username][tgl] = menit disetujui
+    $lembur_total = array();
+    if (!empty($usernames) && $ci->db->table_exists('lembur')) {
+        $ci->db->where_in('username', $usernames);
+        $ci->db->where('status', 'Disetujui');
+        $ci->db->where('tanggal >=', $awal);
+        $ci->db->where('tanggal <=', $akhir);
+        foreach ($ci->db->get('lembur')->result() as $row) {
+            $lembur_map[$row->username][$row->tanggal] = (isset($lembur_map[$row->username][$row->tanggal]) ? $lembur_map[$row->username][$row->tanggal] : 0) + (int) $row->durasi_menit;
+            $lembur_total[$row->username] = (isset($lembur_total[$row->username]) ? $lembur_total[$row->username] : 0) + (int) $row->durasi_menit;
+        }
+    }
+
     $rows = array();
     $ringkasan = array();
     foreach ($users as $u) {
-        $total = array('hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'tidak_hadir' => 0, 'libur' => 0);
+        $total = array('hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'tidak_hadir' => 0, 'libur' => 0, 'lembur_menit' => isset($lembur_total[$u->username]) ? $lembur_total[$u->username] : 0);
         for ($tgl = $awal; $tgl <= $akhir; $tgl = date('Y-m-d', strtotime($tgl . ' +1 day'))) {
-            $dow = (int) date('N', strtotime($tgl)); // 6=Sabtu, 7=Minggu
+            $dow = (int) date('N', strtotime($tgl));
             $akhir_pekan = ($dow >= 6);
-            $masuk_row = isset($absen_map[$u->username][$tgl]['In']) ? $absen_map[$u->username][$tgl]['In'] : null;
-            $pulang_row = isset($absen_map[$u->username][$tgl]['Out']) ? $absen_map[$u->username][$tgl]['Out'] : null;
+            $nama_libur = isset($libur_map[$tgl]) ? $libur_map[$tgl] : null;
+            $is_libur = $akhir_pekan || $nama_libur !== null;
+            $shift = isset($jadwal_map[$u->username][$tgl]) ? $jadwal_map[$u->username][$tgl] : null;
+            $pasang = isset($pasangan[$u->username][$tgl]) ? $pasangan[$u->username][$tgl] : null;
+            $masuk_row = $pasang ? $pasang['in'] : null;
+            $pulang_row = $pasang ? $pasang['out'] : null;
             $jenis_izin = isset($izin_map[$u->username][$tgl]) ? $izin_map[$u->username][$tgl] : null;
             $sudah_tiba = ($tgl <= $hari_ini);
+            $lembur_hari = isset($lembur_map[$u->username][$tgl]) ? $lembur_map[$u->username][$tgl] : 0;
 
             $durasi = '-';
             if ($masuk_row && $pulang_row) {
                 $menit = (int) round((strtotime($pulang_row->waktu) - strtotime($masuk_row->waktu)) / 60);
-                if ($menit >= 0) {
-                    $durasi = intdiv($menit, 60) . ' jam ' . ($menit % 60) . ' menit';
-                }
+                if ($menit >= 0) { $durasi = format_menit($menit); }
             }
 
             $terlambat = false;
             if ($masuk_row) {
-                $terlambat = (date('H:i:s', strtotime($masuk_row->waktu)) > $jam_masuk);
+                if ($shift) {
+                    $batas = strtotime($tgl . ' ' . $shift->jam_mulai) + ((int) $shift->toleransi_menit * 60);
+                    $terlambat = strtotime($masuk_row->waktu) > $batas;
+                } else {
+                    $terlambat = (date('H:i:s', strtotime($masuk_row->waktu)) > $jam_masuk);
+                }
             }
 
             if ($masuk_row) {
                 $status = $terlambat ? 'Hadir (Terlambat)' : 'Hadir';
-                if (!$pulang_row && $tgl < $hari_ini) { $status .= ', belum absen pulang'; }
+                if ($is_libur) { $status .= ' di Hari Libur'; }
+                if (!$pulang_row && $tgl < $hari_ini) { $status .= ', belum Check Out'; }
                 $total['hadir']++;
                 if ($terlambat) { $total['terlambat']++; }
             } elseif ($jenis_izin) {
                 $status = $jenis_izin . ' (disetujui)';
-                if ($sudah_tiba && !$akhir_pekan) { $total['izin']++; }
-                elseif ($akhir_pekan) { $total['libur']++; }
-            } elseif ($akhir_pekan) {
-                $status = 'Libur';
+                if ($sudah_tiba && !$is_libur) { $total['izin']++; }
+                elseif ($is_libur) { $total['libur']++; }
+            } elseif ($is_libur) {
+                $status = 'Libur' . ($nama_libur ? ' (' . $nama_libur . ')' : '');
+                $total['libur']++;
+            } elseif (!empty($punya_jadwal[$u->username]) && !$shift) {
+                $status = 'Libur (tanpa jadwal)';
                 $total['libur']++;
             } elseif (!$sudah_tiba) {
                 $status = '-';
@@ -374,8 +459,12 @@ function rekap_absensi_bulan($users, $bulan, $tahun) {
                 $status = 'Tidak Hadir';
                 $total['tidak_hadir']++;
             }
-            if ($pulang_row && !$masuk_row) {
-                $status = 'Absen pulang tanpa absen masuk';
+            if (!$masuk_row && isset($out_yatim[$u->username][$tgl])) {
+                $status = 'Check Out tanpa Check In';
+                $pulang_row = $out_yatim[$u->username][$tgl];
+            }
+            if ($lembur_hari > 0) {
+                $status .= ' + Lembur ' . format_menit($lembur_hari);
             }
 
             $keterangan = array();
@@ -388,13 +477,16 @@ function rekap_absensi_bulan($users, $bulan, $tahun) {
                 'nik' => isset($u->nik) ? $u->nik : '-',
                 'nama' => $u->nama_lengkap,
                 'jabatan' => !empty($u->jabatan) ? $u->jabatan : '-',
+                'shift' => $shift ? $shift->nama_shift . ' (' . substr($shift->jam_mulai, 0, 5) . '-' . substr($shift->jam_selesai, 0, 5) . ')' : '-',
                 'masuk' => $masuk_row ? date('H:i', strtotime($masuk_row->waktu)) : '-',
-                'pulang' => $pulang_row ? date('H:i', strtotime($pulang_row->waktu)) : '-',
+                'pulang' => $pulang_row ? date('H:i', strtotime($pulang_row->waktu)) . (date('Y-m-d', strtotime($pulang_row->waktu)) !== $tgl ? ' (+1 hari)' : '') : '-',
                 'durasi' => $durasi,
+                'lembur' => $lembur_hari > 0 ? format_menit($lembur_hari) : '-',
                 'status' => $status,
                 'keterangan' => implode(' / ', $keterangan),
             );
         }
+        $total['lembur'] = format_menit($total['lembur_menit']);
         $ringkasan[$u->username] = array_merge(array('nama' => $u->nama_lengkap), $total);
     }
     return array('rows' => $rows, 'ringkasan' => $ringkasan);

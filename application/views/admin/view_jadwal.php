@@ -1,0 +1,113 @@
+<br />
+<strong><?= e($title) ?></strong><br />
+<hr />
+<?php if ($this->session->flashdata('message')): ?>
+    <?= $this->session->flashdata('message'); ?>
+<?php endif; ?>
+
+<div class="card mb-4">
+    <div class="card-header font-weight-bold">Tetapkan Jadwal (Massal)</div>
+    <div class="card-body">
+        <form method="post" action="<?= site_url('admin/jadwal/save') ?>">
+            <?= csrf_field_html() ?>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label>Karyawan (bisa pilih banyak, tahan Ctrl)</label>
+                    <select name="usernames[]" class="form-control" multiple size="6" required>
+                        <?php foreach ($karyawan as $u): ?>
+                            <option value="<?= e($u->username) ?>"><?= e($u->nama_lengkap) ?> (<?= e($u->username) ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <label>Shift</label>
+                    <select name="shift_id" class="form-control" required>
+                        <?php foreach ($shift as $s): ?>
+                            <option value="<?= (int) $s->id ?>"><?= e($s->nama) ?> (<?= e(substr($s->jam_mulai, 0, 5)) ?>–<?= e(substr($s->jam_selesai, 0, 5)) ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-check mt-3">
+                        <input type="checkbox" class="form-check-input" name="lewati_libur" id="lewati_libur" value="1" checked>
+                        <label class="form-check-label" for="lewati_libur">Lewati Sabtu/Minggu &amp; hari libur</label>
+                    </div>
+                </div>
+                <div class="col-md-2 form-group"><label>Tanggal Mulai</label>
+                    <input type="date" name="tanggal_mulai" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
+                <div class="col-md-2 form-group"><label>Tanggal Selesai</label>
+                    <input type="date" name="tanggal_selesai" class="form-control" required value="<?= date('Y-m-d', strtotime('+6 day')) ?>"></div>
+                <div class="col-md-1 form-group"><label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary btn-block">Simpan</button></div>
+            </div>
+            <small class="text-muted">Jadwal pada tanggal yang sama akan ditimpa. Karyawan tanpa jadwal tetap bisa absen memakai jam masuk bawaan pengaturan.</small>
+        </form>
+    </div>
+</div>
+
+<?php $tukar_pending = array_filter($tukar, function ($t) { return $t->status === 'Pending'; }); ?>
+<?php if (!empty($tukar)): ?>
+<h6 class="font-weight-bold">Pengajuan Tukar Shift <?= !empty($tukar_pending) ? '<span class="badge badge-warning">' . count($tukar_pending) . ' menunggu</span>' : '' ?></h6>
+<div class="table-responsive mb-4">
+<table class="table table-sm table-bordered table-striped">
+    <thead><tr><th>Karyawan</th><th>Tanggal</th><th>Shift Tujuan</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>
+        <?php foreach ($tukar as $row): ?>
+        <tr>
+            <td><?= e(getnama($row->username)) ?> (<?= e($row->username) ?>)</td>
+            <td><?= e($row->tanggal) ?></td>
+            <td><?= e($row->nama_shift_baru) ?></td>
+            <td><?= e($row->alasan) ?></td>
+            <td><?= e($row->status) ?></td>
+            <td>
+                <?php if ($row->status === 'Pending'): ?>
+                    <form method="post" action="<?= site_url('admin/jadwal/approve_tukar/' . (int) $row->id) ?>" style="display:inline">
+                        <?= csrf_field_html() ?><button type="submit" class="btn btn-sm btn-success">Setuju</button>
+                    </form>
+                    <form method="post" action="<?= site_url('admin/jadwal/reject_tukar/' . (int) $row->id) ?>" style="display:inline" onsubmit="return confirm('Tolak pengajuan tukar shift ini?');">
+                        <?= csrf_field_html() ?><button type="submit" class="btn btn-sm btn-danger">Tolak</button>
+                    </form>
+                <?php else: ?>-<?php endif; ?>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+</div>
+<?php endif; ?>
+
+<form action="" method="get" class="form-inline mb-3">
+    <label class="mr-2">Bulan</label>
+    <select name="bulan" class="form-control mr-2">
+        <?php for ($i = 1; $i <= 12; $i++): ?>
+            <option value="<?= $i ?>" <?= $i == $bulan ? 'selected' : '' ?>><?= bulan($i) ?></option>
+        <?php endfor; ?>
+    </select>
+    <label class="mr-2">Tahun</label>
+    <input type="number" name="tahun" class="form-control mr-2" value="<?= e($tahun) ?>" style="width:110px">
+    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Filter</button>
+</form>
+
+<div class="table-responsive">
+<table class="table table-sm table-bordered table-striped" id="dataTable" width="100%">
+    <thead><tr><th>Tanggal</th><th>Hari</th><th>Karyawan</th><th>Shift</th><th>Jam</th><th>Aksi</th></tr></thead>
+    <tbody>
+        <?php foreach ($jadwal as $row): ?>
+        <tr>
+            <td><?= e($row->tanggal) ?></td>
+            <td><?= e(hari((int) date('N', strtotime($row->tanggal)))) ?></td>
+            <td><?= e(getnama($row->username)) ?> (<?= e($row->username) ?>)</td>
+            <td><?= e($row->nama_shift) ?></td>
+            <td><?= e(substr($row->jam_mulai, 0, 5)) ?>–<?= e(substr($row->jam_selesai, 0, 5)) ?></td>
+            <td>
+                <form method="post" action="<?= site_url('admin/jadwal/delete/' . (int) $row->id) ?>" style="display:inline" onsubmit="return confirm('Hapus jadwal ini?');">
+                    <?= csrf_field_html() ?>
+                    <button type="submit" class="btn btn-sm btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button>
+                </form>
+            </td>
+        </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+</div>
+<script type="text/javascript">
+    $(document).ready(function() { $('#dataTable').DataTable({ paging: true, searching: true }); });
+</script>

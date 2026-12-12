@@ -52,6 +52,34 @@
     </a>
 </li>
 
+<li class="nav-item <?= ($content == "view_shift") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('admin/shift'); ?>">
+        <i class="fas fa-fw fa-clock"></i>
+        <span>Shift Kerja</span>
+    </a>
+</li>
+
+<li class="nav-item <?= ($content == "view_jadwal") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('admin/jadwal'); ?>">
+        <i class="fas fa-fw fa-calendar-alt"></i>
+        <span>Jadwal Karyawan</span>
+    </a>
+</li>
+
+<li class="nav-item <?= ($content == "view_hari_libur") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('admin/libur'); ?>">
+        <i class="fas fa-fw fa-calendar-times"></i>
+        <span>Hari Libur</span>
+    </a>
+</li>
+
+<li class="nav-item <?= ($content == "view_lembur") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('admin/lembur'); ?>">
+        <i class="fas fa-fw fa-business-time"></i>
+        <span>Lembur</span>
+    </a>
+</li>
+
 <li class="nav-item <?= ($content == "view_absen") ? "active" : "" ?>">
     <a class="nav-link" href="<?= site_url('admin/absen'); ?>">
         <i class="fas fa-fw fa-fingerprint"></i>

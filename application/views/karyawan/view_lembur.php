@@ -1,0 +1,54 @@
+<br />
+<strong><?= e($title) ?></strong><br />
+<hr />
+<?php if ($this->session->flashdata('message')): ?>
+    <?= $this->session->flashdata('message'); ?>
+<?php endif; ?>
+
+<p class="text-muted">Ajukan lembur di sini, atau biarkan sistem mencatat otomatis saat
+Check Out melewati jam selesai shift / bekerja di hari libur. Lembur masuk total
+rekap setelah disetujui admin.</p>
+
+<div class="card mb-4">
+    <div class="card-header font-weight-bold">Ajukan Lembur</div>
+    <div class="card-body">
+        <form method="post" action="<?= site_url('karyawan/lembur/save') ?>">
+            <?= csrf_field_html() ?>
+            <div class="row">
+                <div class="col-md-3 form-group"><label>Tanggal</label>
+                    <input type="date" name="tanggal" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
+                <div class="col-md-2 form-group"><label>Jam Mulai</label>
+                    <input type="time" name="jam_mulai" class="form-control" required></div>
+                <div class="col-md-2 form-group"><label>Jam Selesai</label>
+                    <input type="time" name="jam_selesai" class="form-control" required></div>
+                <div class="col-md-3 form-group"><label>Alasan</label>
+                    <input type="text" name="alasan" class="form-control" placeholder="Alasan lembur"></div>
+                <div class="col-md-2 form-group"><label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary btn-block">Kirim Pengajuan</button></div>
+            </div>
+            <small class="text-muted">Jam selesai lebih kecil dari jam mulai berarti lembur lewat tengah malam.</small>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-sm table-bordered table-striped">
+    <thead><tr><th>Tanggal</th><th>Jenis</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Alasan</th><th>Status</th></tr></thead>
+    <tbody>
+        <?php if (empty($lembur)): ?>
+            <tr><td colspan="7" class="text-center">Belum ada data lembur.</td></tr>
+        <?php endif; ?>
+        <?php foreach ($lembur as $row): ?>
+        <tr>
+            <td><?= e($row->tanggal) ?></td>
+            <td><?= e($row->jenis) ?></td>
+            <td><?= e(date('d-m-Y H:i', strtotime($row->jam_mulai))) ?></td>
+            <td><?= e(date('d-m-Y H:i', strtotime($row->jam_selesai))) ?></td>
+            <td><?= e(format_menit($row->durasi_menit)) ?></td>
+            <td><?= e($row->alasan) ?></td>
+            <td><?= e($row->status) ?></td>
+        </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
+</div>

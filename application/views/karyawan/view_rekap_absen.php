@@ -38,12 +38,13 @@
                 <th>Terlambat</th>
                 <th>Izin/Cuti/Sakit</th>
                 <th>Tidak Hadir</th>
-                <th>Libur (Sabtu/Minggu)</th>
+                <th>Libur</th>
+                <th>Total Lembur</th>
             </tr>
         </thead>
         <tbody>
             <?php if (empty($rekap_ringkasan)): ?>
-                <tr><td colspan="6" class="text-center">Belum ada data karyawan.</td></tr>
+                <tr><td colspan="7" class="text-center">Belum ada data karyawan.</td></tr>
             <?php endif; ?>
             <?php foreach ($rekap_ringkasan as $r): ?>
                 <tr>
@@ -53,6 +54,7 @@
                     <td><?= (int) $r['izin'] ?></td>
                     <td><?= (int) $r['tidak_hadir'] ?></td>
                     <td><?= (int) $r['libur'] ?></td>
+                    <td><?= e(isset($r['lembur']) ? $r['lembur'] : '-') ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
@@ -70,9 +72,11 @@
                 <th>ID Karyawan</th>
                 <th>Nama Karyawan</th>
                 <th>Jabatan</th>
+                <th>Shift</th>
                 <th>Check In</th>
                 <th>Check Out</th>
                 <th>Durasi Kerja</th>
+                <th>Lembur</th>
                 <th>Status</th>
                 <th>Keterangan</th>
             </tr>
@@ -86,9 +90,11 @@
                     <td><?= e($row['nik']) ?></td>
                     <td><?= e($row['nama']) ?></td>
                     <td><?= e($row['jabatan']) ?></td>
+                    <td><?= e(isset($row['shift']) ? $row['shift'] : '-') ?></td>
                     <td><?= e($row['masuk']) ?></td>
                     <td><?= e($row['pulang']) ?></td>
                     <td><?= e($row['durasi']) ?></td>
+                    <td><?= e(isset($row['lembur']) ? $row['lembur'] : '-') ?></td>
                     <td><?= e($row['status']) ?></td>
                     <td><?= e($row['keterangan']) ?></td>
                 </tr>

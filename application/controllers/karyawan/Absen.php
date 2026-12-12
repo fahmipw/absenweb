@@ -68,9 +68,30 @@ class Absen extends CI_Controller
             return;
         }
 
-        // Sedang izin/cuti/sakit yang disetujui hari ini: absen ditolak.
+        // Pasangan Check In/Out terakhir: Check Out dini hari tetap nyambung
+        // ke Check In shift malam hari sebelumnya.
+        $this->load->model('Model_shift');
+        $now = time();
+        $in_terbuka = $this->cari_in_terbuka($username);
+        $tanggal_kerja = date('Y-m-d');
+        if ($checkinout === 'Out' && $in_terbuka) {
+            $tanggal_kerja = date('Y-m-d', strtotime($in_terbuka->waktu));
+        }
+        if ($checkinout === 'In') {
+            // Check In lewat tengah malam untuk shift malam kemarin.
+            $shift_kemarin = $this->Model_shift->shift_pada($username, date('Y-m-d', strtotime('-1 day')));
+            if ($shift_kemarin && Model_shift::lintas_hari($shift_kemarin)) {
+                list($mulai_kemarin, $selesai_kemarin) = Model_shift::rentang_shift($shift_kemarin, date('Y-m-d', strtotime('-1 day')));
+                if ($now >= $mulai_kemarin && $now <= $selesai_kemarin && !$this->Model_shift->shift_pada($username, $tanggal_kerja)) {
+                    $tanggal_kerja = date('Y-m-d', strtotime('-1 day'));
+                }
+            }
+        }
+        $shift_hari_ini = $this->Model_shift->shift_pada($username, $tanggal_kerja);
+
+        // Sedang izin/cuti/sakit yang disetujui pada tanggal kerja: ditolak.
         $this->load->model('Model_izin');
-        $izin = $this->Model_izin->approved_on($username, date('Y-m-d'));
+        $izin = $this->Model_izin->approved_on($username, $tanggal_kerja);
         if ($izin) {
             $this->output->set_content_type('application/json');
             $this->output->set_status_header(400);
@@ -78,19 +99,19 @@ class Absen extends CI_Controller
             return;
         }
 
-        // Check Out wajib sudah Check In hari ini.
-        if ($checkinout === 'Out') {
-            $sudah_masuk = $this->model_absen->countdataby([
-                'username' => $username,
-                'DATE(waktu)' => date('Y-m-d'),
-                'checkinout' => 'In',
-            ]);
-            if ($sudah_masuk == 0) {
-                $this->output->set_content_type('application/json');
-                $this->output->set_status_header(400);
-                echo json_encode(['status' => 'error', 'message' => 'Anda belum absen masuk hari ini, jadi belum bisa absen pulang.']);
-                return;
-            }
+        // Check Out wajib ada Check In yang belum ditutup (maks 36 jam).
+        if ($checkinout === 'Out' && !$in_terbuka) {
+            $this->output->set_content_type('application/json');
+            $this->output->set_status_header(400);
+            echo json_encode(['status' => 'error', 'message' => 'Anda belum Check In, jadi belum bisa Check Out.']);
+            return;
+        }
+        // Check In ganda: masih ada Check In terbuka / sudah Check In tanggal kerja.
+        if ($checkinout === 'In' && $in_terbuka) {
+            $this->output->set_content_type('application/json');
+            $this->output->set_status_header(400);
+            echo json_encode(['status' => 'error', 'message' => 'Anda sudah Check In dan belum Check Out.']);
+            return;
         }
 
         $this->load->library('user_agent');
@@ -170,25 +191,43 @@ class Absen extends CI_Controller
             'longitude' => $lng,
             'accuracy_gps' => is_numeric($accuracy) ? $accuracy : null,
             'distance_m' => round($distance, 2),
-            'status_absen' => ($checkinout == 'Out') ? 'Check Out' : $this->get_attendance_status(),
+            'status_absen' => ($checkinout == 'Out') ? 'Check Out' : $this->get_attendance_status($shift_hari_ini, $tanggal_kerja),
         );
 
-        $checkexisting = $this->model_absen->countdataby([
-            'username' => $username,
-            'DATE(waktu)' => date('Y-m-d'),
-            'checkinout' => $checkinout,
-        ]);
-        if ($checkexisting > 0) {
-            $this->output->set_content_type('application/json');
-            $this->output->set_status_header(400);
-            echo json_encode(['status' => 'error', 'message' => 'Anda sudah absen ' . ($checkinout === 'Out' ? 'pulang' : 'masuk') . ' hari ini']);
-            return;
+        if ($checkinout === 'In') {
+            $sudah = $this->model_absen->countdataby([
+                'username' => $username,
+                'DATE(waktu)' => $tanggal_kerja,
+                'checkinout' => 'In',
+            ]);
+            // Check In dini hari untuk shift malam kemarin tercatat di tanggal
+            // kalender hari ini, jadi cek juga hari ini.
+            if ($tanggal_kerja !== date('Y-m-d')) {
+                $sudah += $this->model_absen->countdataby([
+                    'username' => $username,
+                    'DATE(waktu)' => date('Y-m-d'),
+                    'checkinout' => 'In',
+                ]);
+            }
+            if ($sudah > 0) {
+                $this->output->set_content_type('application/json');
+                $this->output->set_status_header(400);
+                echo json_encode(['status' => 'error', 'message' => 'Anda sudah Check In hari ini']);
+                return;
+            }
         }
 
         $this->model_absen->insertdata($data);
+
+        $pesan_lembur = '';
+        if ($checkinout === 'Out' && $in_terbuka) {
+            $pesan_lembur = $this->catat_lembur_setelah_checkout($username, $tanggal_kerja, $shift_hari_ini, strtotime($in_terbuka->waktu), $now);
+        }
+
         $this->output->set_content_type('application/json');
         $this->output->set_status_header(200);
-        $message = ($checkinout == 'Out') ? 'Absen pulang berhasil. Hati-hati di jalan!' : 'Absen masuk berhasil tercatat.';
+        $message = ($checkinout == 'Out') ? 'Check Out berhasil. Hati-hati di jalan!' : 'Check In berhasil tercatat.';
+        if ($pesan_lembur !== '') { $message .= ' ' . $pesan_lembur; }
         echo json_encode(['status' => 'success', 'message' => $message]);
     }
 
@@ -215,26 +254,65 @@ class Absen extends CI_Controller
         return strtoupper(trim($code)) === $this->get_daily_barcode_code();
     }
 
-    private function get_attendance_status()
+    // Check In terakhir (maks 36 jam) yang belum ada Check Out sesudahnya.
+    private function cari_in_terbuka($username)
     {
-        $current_time = date('H:i:s');
-        $work_start_time = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
-        
-        if ($current_time <= $work_start_time) {
-            return 'Hadir';
-        } else {
-            $start = strtotime($work_start_time);
-            $now = strtotime($current_time);
-            $diff = $now - $start;
-            
-            $hours = floor($diff / 3600);
-            $minutes = floor(($diff % 3600) / 60);
-            
-            if ($hours > 0) {
-                return 'Hadir & Terlambat (' . $hours . ' Jam ' . $minutes . ' Menit)';
-            } else {
-                return 'Hadir & Terlambat (' . $minutes . ' Menit)';
+        $this->db->where('username', $username);
+        $this->db->where('waktu >=', date('Y-m-d H:i:s', time() - 36 * 3600));
+        $this->db->order_by('waktu', 'asc');
+        $terbuka = null;
+        foreach ($this->db->get('absen')->result() as $row) {
+            if ($row->checkinout === 'In') { $terbuka = $row; }
+            elseif ($row->checkinout === 'Out') { $terbuka = null; }
+        }
+        return $terbuka;
+    }
+
+    // Setelah Check Out: catat kandidat lembur (status Pending, divalidasi
+    // admin). Hari libur -> seluruh durasi kerja jadi lembur hari libur.
+    // Hari biasa -> kelebihan dari jam selesai shift (min. 30 menit).
+    private function catat_lembur_setelah_checkout($username, $tanggal_kerja, $shift, $in_ts, $out_ts)
+    {
+        $libur = $this->Model_shift->libur_pada($tanggal_kerja);
+        $akhir_pekan = ((int) date('N', strtotime($tanggal_kerja)) >= 6);
+        if ($libur || $akhir_pekan) {
+            $nama = $libur ? $libur->nama : 'akhir pekan';
+            $id = $this->Model_shift->catat_lembur_otomatis($username, $tanggal_kerja, $in_ts, $out_ts, 'Hari Libur', 'Bekerja di hari libur (' . $nama . '), tercatat otomatis dari Check In/Out.');
+            return $id ? 'Kerja di hari libur tercatat sebagai lembur dan menunggu persetujuan admin.' : '';
+        }
+        if ($shift) {
+            list($mulai_shift, $selesai_shift) = Model_shift::rentang_shift($shift, $tanggal_kerja);
+            if ($out_ts - $selesai_shift >= 30 * 60) {
+                $id = $this->Model_shift->catat_lembur_otomatis($username, $tanggal_kerja, $selesai_shift, $out_ts, 'Otomatis', 'Check Out melewati jam selesai ' . $shift->nama . ', tercatat otomatis.');
+                return $id ? 'Kelebihan jam kerja tercatat sebagai lembur dan menunggu persetujuan admin.' : '';
             }
         }
+        return '';
+    }
+
+    private function get_attendance_status($shift = null, $tanggal_kerja = null)
+    {
+        $now = time();
+        if ($shift) {
+            list($mulai_shift, $selesai_shift) = Model_shift::rentang_shift($shift, $tanggal_kerja ?: date('Y-m-d'));
+            $batas = $mulai_shift + ((int) $shift->toleransi_menit * 60);
+            if ($now <= $batas) {
+                return 'Hadir';
+            }
+            $diff = $now - $mulai_shift;
+        } else {
+            $work_start_time = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
+            $start = strtotime(date('Y-m-d') . ' ' . $work_start_time);
+            if ($now <= $start) {
+                return 'Hadir';
+            }
+            $diff = $now - $start;
+        }
+        $hours = floor($diff / 3600);
+        $minutes = floor(($diff % 3600) / 60);
+        if ($hours > 0) {
+            return 'Hadir & Terlambat (' . $hours . ' Jam ' . $minutes . ' Menit)';
+        }
+        return 'Hadir & Terlambat (' . $minutes . ' Menit)';
     }
 }
