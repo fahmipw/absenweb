@@ -326,3 +326,13 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 .table td .btn-warning,.table td .btn-danger,.table td .btn-success,.table td .btn-info{width:2rem!important;height:2rem!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center}
 .table td .btn-warning,.table td .btn-danger,.table td .btn-success,.table td .btn-info{width:1.85rem!important;height:1.85rem!important}
 .table td:has(> .btn-warning),.table td:has(> form > .btn-danger){white-space:nowrap;width:1%}
+
+/* Tombol aksi tabel warna lembut pastel */
+.table td .btn-warning{background:#fef3c7!important;border-color:#fde68a!important;color:#b45309!important}
+.table td .btn-warning i{color:#b45309!important}
+.table td .btn-danger{background:#fee2e2!important;border-color:#fecaca!important;color:#dc2626!important}
+.table td .btn-danger i{color:#dc2626!important}
+.table td .btn-success{background:#dcfce7!important;border-color:#bbf7d0!important;color:#16a34a!important}
+.table td .btn-success i{color:#16a34a!important}
+.table td .btn-info{background:#ccfbf1!important;border-color:#99f6e4!important;color:#0f766e!important}
+.table td .btn-info i{color:#0f766e!important}
