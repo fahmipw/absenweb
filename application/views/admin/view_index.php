@@ -16,7 +16,7 @@
         <div class="row align-items-center">
             <div class="col-lg-8">
                 <h3><?= e($sapaan) ?>, <?= e($nama_admin) ?></h3>
-                <div class="hero-sub mb-3"><?= e($tanggal_hari_ini) ?> &middot; <?= e($tanggal_hari_ini_id) ?></div>
+                <div class="hero-sub mb-3"><?= e($tanggal_hari_ini) ?></div>
                 <span class="hero-chip"><i class="fas fa-user-check"></i> <?= (int) $total_hadir_hari_ini ?> hadir hari ini</span>
                 <span class="hero-chip"><i class="fas fa-clock"></i> <?= (int) $terlambat ?> terlambat</span>
                 <span class="hero-chip"><i class="fas fa-calendar-check"></i> <?= (int) $izin_hari_ini ?> izin/cuti/sakit</span>

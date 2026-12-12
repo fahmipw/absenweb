@@ -4,7 +4,7 @@
         <div class="row align-items-center">
             <div class="col-lg-8">
                 <h3><?= e($sapaan) ?>, <?= e($rowuser->nama_lengkap) ?></h3>
-                <div class="hero-sub mb-3"><?= e($tanggal_hari_ini) ?> &middot; <?= e($tanggal_hari_ini_id) ?>
+                <div class="hero-sub mb-3"><?= e($tanggal_hari_ini) ?>
                     &middot; <?= !empty($rowuser->jabatan) ? e($rowuser->jabatan) : '-' ?>
                     &middot; ID <?= e($rowuser->nik) ?></div>
                 <span class="hero-chip"><i class="fas fa-info-circle"></i> <?= e($status_hari_ini) ?></span>
