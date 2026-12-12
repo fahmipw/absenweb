@@ -343,3 +343,9 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 #content{flex:1 0 auto}
 footer.sticky-footer{margin-top:auto;background:#0b5563!important;padding:1rem 0!important}
 footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!important;font-size:.85rem;font-weight:600}
+
+/* Tombol aksi mengikuti palet biru-teal */
+.table td .btn-warning{background:#e0f2f7!important;border-color:#bae6fd!important;color:#0e7490!important}
+.table td .btn-warning i{color:#0e7490!important}
+.table td .btn-danger{background:#0a3d52!important;border-color:#0a3d52!important;color:#fff!important}
+.table td .btn-danger i{color:#fff!important}
