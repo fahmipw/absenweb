@@ -336,3 +336,7 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 .table td .btn-success i{color:#16a34a!important}
 .table td .btn-info{background:#ccfbf1!important;border-color:#99f6e4!important;color:#0f766e!important}
 .table td .btn-info i{color:#0f766e!important}
+
+/* Footer aplikasi biru-teal seperti header */
+.sticky-footer{background:linear-gradient(90deg,#082f49,#0b5563)!important;padding:1rem 0!important}
+.sticky-footer .copyright{color:rgba(255,255,255,.85)!important;font-size:.85rem;font-weight:600}
