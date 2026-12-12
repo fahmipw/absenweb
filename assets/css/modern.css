@@ -1,36 +1,39 @@
 /* ============================================================
-   ABSENSI QR+GPS — Tampilan Modern Terang Minimalis (v1.3.0)
-   Sidebar putih, latar abu sangat muda, aksen teal.
+   ABSENSI QR+GPS — Tampilan Modern Bersih Biru-Teal (v1.3.1)
+   Sidebar biru-teal gelap, latar abu-biru muda, aksen biru-teal.
    Override di atas SB Admin 2 / Bootstrap 4.
    ============================================================ */
 :root{
-  --aksen:#0f766e; --aksen-terang:#14b8a6; --aksen-lembut:#e6f4f1;
-  --teks:#1f2937; --teks-redup:#6b7280; --garis:#e5e9ec; --latar:#f5f7f8;
+  --aksen:#0e7490; --aksen-terang:#14b8a6; --aksen-lembut:#e0f2f7;
+  --biru:#0369a1; --sidebar:#0a3d52; --sidebar-2:#0b5563;
+  --teks:#1e293b; --teks-redup:#64748b; --garis:#dbe7ee; --latar:#eaf2f6;
 }
 html{scroll-behavior:smooth}
 body{font-family:'Nunito',-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--teks);background:var(--latar)}
 #content-wrapper{background:var(--latar)}
-a{color:var(--aksen)} a:hover{color:#0b5e57}
-::selection{background:#99e5da}
+a{color:var(--aksen)} a:hover{color:#155e75}
+::selection{background:#a5e3f5}
 
-/* ---------- Sidebar putih ---------- */
-.sidebar{background:#fff!important;border-right:1px solid var(--garis);box-shadow:none}
-.sidebar .sidebar-brand{height:4.4rem;border-bottom:1px solid var(--garis)}
-.sidebar .sidebar-brand-text,.sidebar .sidebar-brand-icon{color:var(--teks)!important}
-.sidebar hr.sidebar-divider{border-top:1px solid var(--garis)}
-.sidebar .nav-item .nav-link{color:#4b5563!important;font-weight:600;border-radius:.65rem;margin:.15rem .7rem;padding:.72rem .85rem;width:auto}
-.sidebar .nav-item .nav-link i{color:#9ca3af}
-.sidebar .nav-item .nav-link:hover{background:#f3f6f7;color:var(--teks)!important}
-.sidebar .nav-item .nav-link:hover i{color:var(--aksen)}
+/* ---------- Sidebar biru-teal gelap ---------- */
+.sidebar{background:linear-gradient(180deg,var(--sidebar) 0%,var(--sidebar-2) 100%)!important;
+  border-right:none;box-shadow:4px 0 24px -12px rgba(8,47,73,.45)}
+.sidebar .sidebar-brand{height:4.4rem;border-bottom:1px solid rgba(255,255,255,.14)}
+.sidebar .sidebar-brand-text,.sidebar .sidebar-brand-icon{color:#fff!important}
+.sidebar .sidebar-brand span{color:#fff!important}
+.sidebar hr.sidebar-divider{border-top:1px solid rgba(255,255,255,.14)}
+.sidebar .nav-item .nav-link{color:rgba(255,255,255,.82)!important;font-weight:600;border-radius:.65rem;margin:.15rem .7rem;padding:.72rem .85rem;width:auto}
+.sidebar .nav-item .nav-link i{color:rgba(255,255,255,.55)}
+.sidebar .nav-item .nav-link:hover{background:rgba(255,255,255,.10);color:#fff!important}
+.sidebar .nav-item .nav-link:hover i{color:#5eead4}
 .sidebar .nav-item.active>.nav-link,
 .sidebar .nav-item .collapse .nav-link.active{
-  background:var(--aksen-lembut)!important;color:var(--aksen)!important;
-  box-shadow:none!important;font-weight:800}
+  background:rgba(20,184,166,.28)!important;color:#fff!important;
+  box-shadow:inset 3px 0 0 #2dd4bf!important;font-weight:800}
 .sidebar .nav-item.active>.nav-link i,
-.sidebar .nav-item .collapse .nav-link.active i{color:var(--aksen)!important}
-.sidebar .nav-item .nav-link[data-toggle="collapse"]::after{color:#9ca3af}
-.sidebar .nav-item .collapse .nav-link{color:#6b7280!important;font-weight:600}
-.sidebar .nav-item .collapse .nav-link:hover{color:var(--teks)!important}
+.sidebar .nav-item .collapse .nav-link.active i{color:#5eead4!important}
+.sidebar .nav-item .nav-link[data-toggle="collapse"]::after{color:rgba(255,255,255,.55)}
+.sidebar .nav-item .collapse .nav-link{color:rgba(255,255,255,.72)!important;font-weight:600}
+.sidebar .nav-item .collapse .nav-link:hover{color:#fff!important;background:rgba(255,255,255,.08)}
 .sidebar .collapse-inner,.sidebar .collapsing{background:transparent}
 @media(min-width:768px){.sidebar{width:15.5rem!important}.sidebar .nav-item .nav-link{width:auto}}
 
@@ -62,23 +65,23 @@ h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6{color:var(--teks);font-weight:800}
 /* ---------- Tombol & form ---------- */
 .btn{border-radius:.65rem;font-weight:700;border-width:1px}
 .btn-primary{background:var(--aksen);border-color:var(--aksen)}
-.btn-primary:hover,.btn-primary:focus,.btn-primary:active{background:#0b5e57!important;border-color:#0b5e57!important;box-shadow:0 0 0 .2rem rgba(20,184,166,.25)!important}
+.btn-primary:hover,.btn-primary:focus,.btn-primary:active{background:#155e75!important;border-color:#155e75!important;box-shadow:0 0 0 .2rem rgba(14,116,144,.25)!important}
 .btn-success{background:#16a34a;border-color:#16a34a}
 .btn-danger{background:#dc2626;border-color:#dc2626}
 .btn-warning{background:#f59e0b;border-color:#f59e0b;color:#fff}
-.btn-secondary{background:#eef2f3;border-color:var(--garis);color:#374151}
+.btn-secondary{background:#e8f1f5;border-color:var(--garis);color:#374151}
 .btn-secondary:hover{background:#e2e8ea;color:#111827}
 .form-control{border:1px solid #d7dee2;border-radius:.65rem;color:var(--teks);min-height:2.6rem}
-.form-control:focus{border-color:var(--aksen-terang);box-shadow:0 0 0 .2rem rgba(20,184,166,.18)}
+.form-control:focus{border-color:var(--aksen-terang);box-shadow:0 0 0 .2rem rgba(14,116,144,.18)}
 label{font-weight:700;color:#374151}
 .custom-select,select.form-control{border-radius:.65rem}
 
 /* ---------- Tabel & DataTables ---------- */
 .table{color:var(--teks)}
-.table thead th{background:#f8fafb;border-bottom:2px solid var(--garis);border-top:none;
+.table thead th{background:#eef6fa;border-bottom:2px solid var(--garis);border-top:none;
   color:#475569;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 .table td,.table th{border-top:1px solid #eef2f3;padding:.7rem .75rem;vertical-align:middle}
-.table-striped tbody tr:nth-of-type(odd){background:#fbfcfc}
+.table-striped tbody tr:nth-of-type(odd){background:#f4f9fb}
 .table-hover tbody tr:hover{background:var(--aksen-lembut)}
 .table-responsive{border-radius:.75rem}
 .dataTables_wrapper .dataTables_paginate .paginate_button.current,
@@ -109,7 +112,7 @@ footer.sticky-footer{background:transparent!important}
 .status-pill{border-radius:999px!important}
 
 /* ---------- Login ---------- */
-body.bg-gradient-danger,body.login-modern{background:linear-gradient(160deg,#f0fdfa 0%,#f5f7f8 55%,#ecfeff 100%)!important;min-height:100vh}
+body.bg-gradient-danger,body.login-modern{background:linear-gradient(160deg,#082f49 0%,#0a3d52 45%,#0b5563 100%)!important;min-height:100vh}
 .login-modern .card{border-radius:1.4rem!important;overflow:hidden}
 .login-modern .form-control-user{border-radius:.8rem!important;padding:1.15rem 1.1rem;font-size:1rem}
 .login-modern .btn-user{border-radius:.8rem!important;padding:.85rem;font-size:1rem}
@@ -123,7 +126,7 @@ body.bg-gradient-danger,body.login-modern{background:linear-gradient(160deg,#f0f
   .topbar{height:3.9rem}
   /* Sidebar HP: panel geser dari kiri, tidak menumpuk konten */
   #wrapper{overflow-x:hidden}
-  .sidebar{position:fixed!important;z-index:1050;top:0;left:0;height:100vh!important;
+  .sidebar{position:fixed!important;z-index:1030;top:0;left:0;height:100vh!important;
     width:16rem!important;min-height:100vh;overflow-y:auto;
     transform:translateX(-105%);transition:transform .25s ease;
     box-shadow:0 0 40px rgba(16,24,40,.18)}
@@ -147,9 +150,28 @@ body.bg-gradient-danger,body.login-modern{background:linear-gradient(160deg,#f0f
   body.sidebar-toggled .sidebar .nav-item .nav-link{margin:.15rem .5rem;text-align:center}
 }
 .sidebar .sidebar-brand{justify-content:flex-start!important;padding:0 1.15rem}
-.sidebar .sidebar-brand-icon i{color:var(--aksen)}
+.sidebar .sidebar-brand-icon i{color:#5eead4}
 .sidebar .nav-item .collapse .nav-link{margin:.15rem .35rem .15rem .55rem}
 
 footer.sticky-footer{width:100%}
 footer.sticky-footer .copyright{text-align:center!important;white-space:normal;word-break:break-word}
 footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;padding-right:1rem}
+
+/* ---------- Lapisan pop-up: modal paling depan ---------- */
+.modal{z-index:2000!important}
+.modal-backdrop{z-index:1990!important;background:#082f49}
+.modal-backdrop.show{opacity:.55}
+.swal2-container{z-index:2100!important}
+.scroll-to-top{z-index:1020}
+
+/* ---------- Tombol tutup sidebar (khusus HP) ---------- */
+.sidebar-close-btn{display:none}
+@media(max-width:767.98px){
+  .sidebar .sidebar-brand{padding-right:4rem!important;padding-left:.8rem!important}
+  .sidebar .sidebar-brand span{font-size:.92rem!important}
+  .sidebar-close-btn{display:flex;align-items:center;justify-content:center;
+    position:absolute;top:.65rem;right:.65rem;z-index:6;
+    width:2.75rem;height:2.75rem;border:none;border-radius:.8rem;
+    background:rgba(255,255,255,.16);color:#fff;font-size:1.25rem;cursor:pointer}
+  .sidebar-close-btn:active{background:rgba(255,255,255,.32)}
+}

@@ -1,9 +1,9 @@
 <style>
 	.jam-digital { width: 100%; }
 	#jam span { float: left; text-align: center; font-size: 35px; color: white; margin: 0 2.5%; padding: 10px; width: 15%; border-radius: 10px; box-sizing: border-box; }
-	#jam span:nth-child(1) { background: #0f766e; }
-	#jam span:nth-child(2) { background: #14b8a6; }
-	#jam span:nth-child(3) { background: #5eead4; color:#134e4a; }
+	#jam span:nth-child(1) { background: #0369a1; }
+	#jam span:nth-child(2) { background: #0e7490; }
+	#jam span:nth-child(3) { background: #14b8a6; color:#fff; }
 	#jam::after { content: ""; display: block; clear: both; }
 	#unit span { float: left; width: 20%; margin-top: 30px; text-align: center; text-transform: uppercase; letter-spacing: 2px; font-size: 18px; text-shadow: 1px 1px 1px rgba(10, 10, 10, 0.7) }
 	span.turn { animation: turn 0.7s ease; }

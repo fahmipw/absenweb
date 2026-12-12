@@ -7,6 +7,8 @@
     <div class="sidebar-brand-text mx-3xxx"> <sup></sup></div>
 </a>
 
+<button type="button" class="sidebar-close-btn" aria-label="Tutup menu" onclick="document.body.classList.add('sidebar-toggled');var sb=document.querySelector('.sidebar');if(sb)sb.classList.add('toggled');"><i class="fas fa-times" aria-hidden="true"></i></button>
+
 <!-- Divider -->
 <hr class="sidebar-divider my-0">
 
