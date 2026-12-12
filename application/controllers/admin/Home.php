@@ -76,6 +76,73 @@ class Home extends CI_Controller {
             $secret = 'GANTI-DENGAN-SECRET-ACAK-ANDA';
         }
         $data['daily_barcode_code'] = strtoupper(substr(hash('sha256', $secret . date('Y-m-d')), 0, 8));
+
+        // ---- Dashboard v1.4.0: sapaan, ringkasan hari ini, grafik 7 hari,
+        // pengajuan menunggu, aktivitas absen terbaru. ----
+        $data['sapaan'] = sapaan_waktu();
+        $data['nama_admin'] = $data['rowuser'] ? $data['rowuser']->nama_lengkap : 'Administrator';
+        $data['tanggal_hari_ini'] = format_hari_tanggal($today);
+        $data['tanggal_hari_ini_id'] = tgl_id($today);
+        $data['persen_hadir'] = $data['totalkaryawan'] > 0
+            ? (int) round($data['total_hadir_hari_ini'] * 100 / $data['totalkaryawan']) : 0;
+        $data['izin_hari_ini'] = 0;
+        if ($this->db->table_exists('pengajuan_izin')) {
+            $data['izin_hari_ini'] = (int) $this->db->where('status', 'Disetujui')
+                ->where('tanggal_mulai <=', $today)->where('tanggal_selesai >=', $today)
+                ->count_all_results('pengajuan_izin');
+        }
+        $data['pending'] = hitung_pengajuan_pending();
+
+        // Grafik kehadiran 7 hari terakhir (karyawan unik Check In per hari).
+        $grafik_label = array(); $grafik_data = array();
+        $mulai7 = date('Y-m-d', strtotime('-6 day'));
+        $per_hari = array();
+        $this->db->select('DATE(waktu) AS tgl, COUNT(DISTINCT username) AS jml');
+        $this->db->from('absen');
+        $this->db->where('checkinout', 'In');
+        $this->db->where('DATE(waktu) >=', $mulai7);
+        $this->db->group_by('DATE(waktu)');
+        foreach ($this->db->get()->result() as $row) { $per_hari[$row->tgl] = (int) $row->jml; }
+        for ($i = 6; $i >= 0; $i--) {
+            $tgl = date('Y-m-d', strtotime('-' . $i . ' day'));
+            $grafik_label[] = hari((int) date('N', strtotime($tgl))) . ' ' . date('d/m', strtotime($tgl));
+            $grafik_data[] = isset($per_hari[$tgl]) ? $per_hari[$tgl] : 0;
+        }
+        $data['grafik7_label'] = $grafik_label;
+        $data['grafik7_data'] = $grafik_data;
+
+        // Pengajuan menunggu terbaru (izin, lembur, tukar shift).
+        $menunggu = array();
+        if ($this->db->table_exists('pengajuan_izin')) {
+            $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
+            foreach ($this->db->get('pengajuan_izin')->result() as $row) {
+                $menunggu[] = array('jenis' => $row->jenis, 'username' => $row->username,
+                    'tanggal' => $row->tanggal_mulai, 'dibuat' => $row->created_at,
+                    'url' => site_url('admin/izin'));
+            }
+        }
+        if ($this->db->table_exists('lembur')) {
+            $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
+            foreach ($this->db->get('lembur')->result() as $row) {
+                $menunggu[] = array('jenis' => 'Lembur', 'username' => $row->username,
+                    'tanggal' => $row->tanggal, 'dibuat' => $row->created_at,
+                    'url' => site_url('admin/lembur'));
+            }
+        }
+        if ($this->db->table_exists('tukar_shift')) {
+            $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
+            foreach ($this->db->get('tukar_shift')->result() as $row) {
+                $menunggu[] = array('jenis' => 'Tukar Shift', 'username' => $row->username,
+                    'tanggal' => $row->tanggal, 'dibuat' => $row->created_at,
+                    'url' => site_url('admin/jadwal'));
+            }
+        }
+        usort($menunggu, function ($a, $b) { return strcmp((string) $b['dibuat'], (string) $a['dibuat']); });
+        $data['pengajuan_menunggu'] = array_slice($menunggu, 0, 5);
+
+        // Aktivitas absen terbaru.
+        $this->db->order_by('waktu', 'desc')->limit(8);
+        $data['absen_terbaru'] = $this->db->get('absen')->result();
 		$data['content'] = 'view_index';
 		$data['title'] = 'Admin';
 		$this->load->view('admin/template', $data);

@@ -101,7 +101,7 @@
         <?php foreach ($tukar as $row): ?>
         <tr>
             <td><?= e(getnama($row->username)) ?> (<?= e($row->username) ?>)</td>
-            <td><?= e($row->tanggal) ?></td>
+            <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
             <td><?= e($row->nama_shift_baru) ?></td>
             <td><?= e($row->alasan) ?></td>
             <td><?= e($row->status) ?></td>
@@ -140,7 +140,7 @@
     <tbody>
         <?php foreach ($jadwal as $row): ?>
         <tr>
-            <td><?= e($row->tanggal) ?></td>
+            <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
             <td><?= e(hari((int) date('N', strtotime($row->tanggal)))) ?></td>
             <td><?= e(getnama($row->username)) ?> (<?= e($row->username) ?>)</td>
             <td><?= e($row->nama_shift) ?></td>
@@ -173,6 +173,12 @@
         });
     });
 </script>
+<?php $cfg_export = array('perusahaan' => $lembaga, 'judul' => $title, 'periode' => bulan($bulan) . ' ' . $tahun, 'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true), 'ringkasan' => count($jadwal) . ' jadwal karyawan', 'berkas' => 'jadwal-shift-' . $tahun . '-' . sprintf('%02d', $bulan), 'kolom' => ':not(:last-child)'); ?>
 <script type="text/javascript">
-    $(document).ready(function() { $('#dataTable').DataTable({ paging: true, searching: true }); });
+    $(document).ready(function() {
+        $('#dataTable').DataTable({ dom: 'Bfrtip', paging: true, searching: true, bInfo: true,
+            language: window.bahasaDataTable,
+            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>) });
+    });
 </script>
+

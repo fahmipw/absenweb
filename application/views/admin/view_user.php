@@ -14,7 +14,6 @@
                 <th></th>
                 <th>No.</th>
                 <th>Nama Pengguna</th>
-                <th>Password</th>
                 <th>Level</th>
                 <th>ID Karyawan</th>
                 <th>Nama</th>
@@ -41,7 +40,6 @@
                 </td>
                 <td><?php echo $no++; ?></td>
                 <td><?php echo e($rowlogin->username) ?></td>
-                <td>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</td>
                 <td><?php echo e($rowlogin->level) ?></td>
                 <td><?php echo e($rowlogin->nik) ?></td>
                 <td><?php echo e($rowlogin->nama_lengkap) ?></td>
@@ -56,29 +54,22 @@
         ?>
     </table>
 </div>
+<?php $cfg_export = array(
+    'perusahaan' => $lembaga,
+    'judul' => $title,
+    'periode' => 'Data pengguna terdaftar',
+    'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true),
+    'ringkasan' => count($tabellogin) . ' pengguna',
+    'berkas' => 'data-pengguna-' . date('Y-m-d'),
+    'kolom' => ':not(:first-child)',
+); ?>
 <script type="text/javascript">
     $(document).ready(function() {
         $('#dataTable').DataTable({
             fixedColumns: true,
-            dom: 'Bfrtip',
-            paging: true,
-            searching: true,
-            bInfo: true,
-            buttons: [
-                'copy',
-                {
-                    extend: 'excel',
-                    title: <?= json_encode($title . ' | ' . $lembaga) ?>
-                },
-                {
-                    extend: 'pdf',
-                    title: <?= json_encode($title . ' | ' . $lembaga) ?>
-                },
-                {
-                    extend: 'print',
-                    title: <?= json_encode($title . ' | ' . $lembaga) ?>
-                }, 'colvis'
-            ]
+            dom: 'Bfrtip', paging: true, searching: true, bInfo: true,
+            language: window.bahasaDataTable,
+            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>)
         });
     });
 </script>

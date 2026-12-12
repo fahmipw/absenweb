@@ -179,3 +179,61 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 /* Dropdown topbar (menu Administrator) harus di atas kartu dashboard */
 .topbar{position:relative;z-index:1040}
 .dropdown-menu{z-index:2050!important}
+
+/* ---------- v1.4.0: header/topbar biru-teal seperti sidebar ---------- */
+.topbar{background:linear-gradient(90deg,var(--sidebar) 0%,var(--sidebar-2) 100%)!important;
+  border-bottom:none;box-shadow:0 10px 28px -18px rgba(8,47,73,.65)!important}
+.topbar .nav-link,.topbar .nav-link span,.topbar .text-gray-600{color:#fff!important}
+.topbar .nav-link:hover{color:#5eead4!important}
+#sidebarToggleTop{color:#fff!important}
+#sidebarToggleTop:hover{background:rgba(255,255,255,.14)}
+.topbar-divider{border-right:1px solid rgba(255,255,255,.22)}
+.topbar .dropdown-menu .dropdown-item{color:var(--teks)}
+.topbar .dropdown-menu .dropdown-item:hover{color:#155e75}
+.topbar-judul{color:#fff;font-weight:800;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-judul small{display:block;font-weight:600;color:rgba(255,255,255,.72);font-size:.72rem}
+
+/* ---------- Badge notif pengajuan ---------- */
+.badge-notif{display:inline-flex;align-items:center;justify-content:center;float:right;
+  min-width:1.35rem;height:1.35rem;padding:0 .35rem;margin-left:.5rem;border-radius:999px;
+  background:#dc2626;color:#fff;font-size:.72rem;font-weight:900;line-height:1;
+  box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.sidebar .nav-item .collapse .badge-notif{margin-top:.05rem}
+
+/* ---------- Dashboard lebih hidup ---------- */
+.hero-dashboard{border:none!important;color:#fff;overflow:hidden;position:relative;
+  background:linear-gradient(120deg,#082f49 0%,#0a3d52 45%,#0e7490 100%)!important}
+.hero-dashboard::after{content:"";position:absolute;right:-3rem;top:-4rem;width:13rem;height:13rem;
+  border-radius:50%;background:rgba(45,212,191,.20)}
+.hero-dashboard .card-body{position:relative;z-index:1;padding:1.4rem}
+.hero-dashboard h3,.hero-dashboard .h3{color:#fff!important;margin-bottom:.25rem}
+.hero-dashboard .hero-sub{color:rgba(255,255,255,.82);font-weight:600}
+.hero-chip{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;
+  padding:.35rem .8rem;font-size:.82rem;font-weight:700;margin:.15rem .25rem .15rem 0}
+.hero-chip i{color:#5eead4}
+.kartu-stat{border:none!important;color:#fff;overflow:hidden}
+.kartu-stat .card-body{padding:1.05rem 1.1rem}
+.kartu-stat .stat-label{font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.kartu-stat .stat-angka{font-size:1.9rem;font-weight:900;line-height:1.1;color:#fff}
+.kartu-stat .stat-ket{font-size:.8rem;font-weight:600;color:rgba(255,255,255,.85)}
+.kartu-stat .stat-ikon{font-size:2rem;color:rgba(255,255,255,.45)}
+.stat-biru{background:linear-gradient(135deg,#0369a1,#0e7490)!important}
+.stat-teal{background:linear-gradient(135deg,#0f766e,#14b8a6)!important}
+.stat-kuning{background:linear-gradient(135deg,#d97706,#f59e0b)!important}
+.stat-merah{background:linear-gradient(135deg,#b91c1c,#ef4444)!important}
+.stat-ungu{background:linear-gradient(135deg,#6d28d9,#8b5cf6)!important}
+.stat-abu{background:linear-gradient(135deg,#475569,#64748b)!important}
+.progress-kehadiran{height:.65rem;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.progress-kehadiran>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#0e7490,#14b8a6)}
+.list-aktivitas .list-group-item{border:none;border-bottom:1px solid #eef2f3;padding:.65rem .25rem;background:transparent}
+.list-aktivitas .list-group-item:last-child{border-bottom:none}
+.avatar-awal{display:inline-flex;align-items:center;justify-content:center;width:2.2rem;height:2.2rem;
+  border-radius:50%;background:var(--aksen-lembut);color:var(--aksen);font-weight:900;flex:0 0 auto}
+@media(max-width:767.98px){
+  .hero-dashboard .card-body{padding:1.05rem}
+  .kartu-stat .stat-angka{font-size:1.55rem}
+  .topbar-judul{font-size:.9rem;max-width:46vw}
+}
+
+.kartu-stat .card-body{align-items:center}

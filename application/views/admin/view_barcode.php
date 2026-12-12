@@ -18,7 +18,7 @@
     </div>
     <div class="card-body">
         <div class="barcode-container">
-            <div class="instruction"><i class="fas fa-qrcode"></i> Silakan Pindai Kode QR Ini untuk Check In / Pulang</div>
+            <div class="instruction"><i class="fas fa-qrcode"></i> Silakan Pindai Kode QR Ini untuk Check In / Check Out</div>
             <div id="qrcode"></div>
             <div id="dateDisplay"></div>
             <div id="timeDisplay"></div>
@@ -56,7 +56,8 @@
         const day = now.getDate();
         const monthName = months[now.getMonth()];
         const year = now.getFullYear();
-        return `${dayName}, ${day} ${monthName} ${year}`;
+        const dd = String(day).padStart(2, '0'); const mm = String(now.getMonth() + 1).padStart(2, '0');
+        return `${dayName}, ${day} ${monthName} ${year} (${dd}/${mm}/${year})`;
     }
 
     function formatTime() {

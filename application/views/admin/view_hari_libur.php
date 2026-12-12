@@ -42,7 +42,7 @@ Check In di hari libur tercatat sebagai lembur hari libur.</p>
         <?php $no = 1; foreach ($libur as $row): ?>
         <tr>
             <td><?= $no++ ?></td>
-            <td><?= e($row->tanggal) ?></td>
+            <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
             <td><?= e(hari((int) date('N', strtotime($row->tanggal)))) ?></td>
             <td><?= e($row->nama) ?></td>
             <td>

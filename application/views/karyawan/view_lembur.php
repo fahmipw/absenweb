@@ -40,10 +40,10 @@ rekap setelah disetujui admin.</p>
         <?php endif; ?>
         <?php foreach ($lembur as $row): ?>
         <tr>
-            <td><?= e($row->tanggal) ?></td>
+            <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
             <td><?= e($row->jenis) ?></td>
-            <td><?= e(date('d-m-Y H:i', strtotime($row->jam_mulai))) ?></td>
-            <td><?= e(date('d-m-Y H:i', strtotime($row->jam_selesai))) ?></td>
+            <td><?= tgl_id($row->jam_mulai, true) ?></td>
+            <td><?= tgl_id($row->jam_selesai, true) ?></td>
             <td><?= e(format_menit($row->durasi_menit)) ?></td>
             <td><?= e($row->alasan) ?></td>
             <td><?= e($row->status) ?></td>

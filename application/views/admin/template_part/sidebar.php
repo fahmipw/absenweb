@@ -1,3 +1,4 @@
+<?php $pending_notif = hitung_pengajuan_pending(); ?>
 <!-- Sidebar - Brand -->
 <a class="sidebar-brand d-flex align-items-center justify-content-center">
     <div class="sidebar-brand-icon rotate-n-15xxx">
@@ -65,7 +66,7 @@
             <i class="fas fa-fw fa-clock mr-2"></i>Shift Kerja
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_jadwal") ? "active" : "" ?>" href="<?= site_url('admin/jadwal'); ?>">
-            <i class="fas fa-fw fa-calendar-alt mr-2"></i>Jadwal Karyawan
+            <i class="fas fa-fw fa-calendar-alt mr-2"></i>Jadwal Karyawan<?php if ($pending_notif['tukar_shift'] > 0): ?><span class="badge-notif" title="Pengajuan tukar shift menunggu"><?= (int) $pending_notif['tukar_shift'] ?></span><?php endif; ?>
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_hari_libur") ? "active" : "" ?>" href="<?= site_url('admin/libur'); ?>">
             <i class="fas fa-fw fa-calendar-times mr-2"></i>Hari Libur
@@ -77,14 +78,14 @@
 <li class="nav-item <?= in_array($content, $grup_pengajuan) ? "active" : "" ?>">
     <a class="nav-link <?= in_array($content, $grup_pengajuan) ? "" : "collapsed" ?>" href="#grup_pengajuan" data-toggle="collapse" data-target="#grup_pengajuan" aria-expanded="<?= in_array($content, $grup_pengajuan) ? "true" : "false" ?>" aria-controls="grup_pengajuan">
         <i class="fas fa-fw fa-inbox" aria-hidden="true"></i>
-        <span>Pengajuan</span>
+        <span>Pengajuan</span><?php if ($pending_notif['total'] > 0): ?><span class="badge-notif" title="Pengajuan menunggu persetujuan"><?= (int) $pending_notif['total'] ?></span><?php endif; ?>
     </a>
     <div id="grup_pengajuan" class="collapse <?= in_array($content, $grup_pengajuan) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_izin") ? "active" : "" ?>" href="<?= site_url('admin/izin'); ?>">
-            <i class="fas fa-fw fa-calendar-check mr-2"></i>Izin / Cuti / Sakit
+            <i class="fas fa-fw fa-calendar-check mr-2"></i>Izin / Cuti / Sakit<?php if ($pending_notif['izin'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['izin'] ?></span><?php endif; ?>
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_lembur") ? "active" : "" ?>" href="<?= site_url('admin/lembur'); ?>">
-            <i class="fas fa-fw fa-business-time mr-2"></i>Lembur
+            <i class="fas fa-fw fa-business-time mr-2"></i>Lembur<?php if ($pending_notif['lembur'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['lembur'] ?></span><?php endif; ?>
         </a>
     </div>
 </li>

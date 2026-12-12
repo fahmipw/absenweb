@@ -85,7 +85,7 @@
             <?php $no = 1; foreach ($rekap_rows as $row): ?>
                 <tr>
                     <td><?= $no++; ?></td>
-                    <td><?= e($row['tanggal']) ?></td>
+                    <td data-order="<?= e($row['tanggal']) ?>"><?= tgl_id($row['tanggal']) ?></td>
                     <td><?= e($row['hari']) ?></td>
                     <td><?= e($row['nik']) ?></td>
                     <td><?= e($row['nama']) ?></td>
@@ -106,17 +106,10 @@
 <script type="text/javascript">
     $(document).ready(function() {
         $('#dataTable').DataTable({
-            dom: 'Bfrtip',
+            dom: 'frtip',
             paging: true,
             searching: true,
-            bInfo: true,
-            buttons: [
-                'copy',
-                { extend: 'excel', title: <?= json_encode($title . ' | ' . $lembaga) ?> },
-                { extend: 'pdf', title: <?= json_encode($title . ' | ' . $lembaga) ?> },
-                { extend: 'print', title: <?= json_encode($title . ' | ' . $lembaga) ?> },
-                'colvis'
-            ]
+            bInfo: true
         });
     });
 </script>

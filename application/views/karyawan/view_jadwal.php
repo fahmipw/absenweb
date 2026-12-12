@@ -28,7 +28,7 @@
             $is_libur = $dow >= 6 || $nama_libur !== null;
         ?>
         <tr class="<?= $tgl === date('Y-m-d') ? 'table-primary' : '' ?>">
-            <td><?= e($tgl) ?><?= $tgl === date('Y-m-d') ? ' <span class="badge badge-primary">hari ini</span>' : '' ?></td>
+            <td data-order="<?= e($tgl) ?>"><?= tgl_id($tgl) ?><?= $tgl === date('Y-m-d') ? ' <span class="badge badge-primary">hari ini</span>' : '' ?></td>
             <td><?= e(hari($dow)) ?></td>
             <td><?= $j ? e($j->nama_shift) : '-' ?></td>
             <td><?= $j ? e(substr($j->jam_mulai, 0, 5)) . '–' . e(substr($j->jam_selesai, 0, 5)) : '-' ?></td>
@@ -67,7 +67,7 @@
             <tbody>
                 <?php foreach ($tukar as $row): ?>
                 <tr>
-                    <td><?= e($row->tanggal) ?></td>
+                    <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
                     <td><?= e($row->nama_shift_baru) ?></td>
                     <td><?= e($row->alasan) ?></td>
                     <td><?= e($row->status) ?></td>

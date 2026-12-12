@@ -6,7 +6,7 @@
 <?php endif; ?>
 
 <div class="table-responsive">
-<table class="table table-bordered table-striped">
+<table class="table table-bordered table-striped" id="dataTable" width="100%">
     <thead>
         <tr>
             <th>No</th>
@@ -24,7 +24,7 @@
             <td><?= $no++; ?></td>
             <td><?= e($row->username) ?></td>
             <td><?= e($row->jenis) ?></td>
-            <td><?= e($row->tanggal_mulai) ?> s/d <?= e($row->tanggal_selesai) ?></td>
+            <td><?= tgl_id($row->tanggal_mulai) ?> s/d <?= tgl_id($row->tanggal_selesai) ?></td>
             <td><?= e($row->alasan) ?></td>
             <td><?= e($row->status) ?></td>
             <td>
@@ -46,3 +46,11 @@
     </tbody>
 </table>
 </div>
+<?php $cfg_export = array('perusahaan' => $lembaga, 'judul' => $title, 'periode' => 'Seluruh pengajuan izin/cuti/sakit', 'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true), 'ringkasan' => count($izin) . ' pengajuan', 'berkas' => 'data-izin-' . date('Y-m-d'), 'kolom' => ':not(:last-child)'); ?>
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#dataTable').DataTable({ dom: 'Bfrtip', paging: true, searching: true, bInfo: true,
+            language: window.bahasaDataTable,
+            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>) });
+    });
+</script>

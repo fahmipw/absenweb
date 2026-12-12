@@ -23,7 +23,7 @@
         <tr>
             <td><?= $no++; ?></td>
             <td><?= e($row->jenis) ?></td>
-            <td><?= e($row->tanggal_mulai) ?> s/d <?= e($row->tanggal_selesai) ?></td>
+            <td><?= tgl_id($row->tanggal_mulai) ?> s/d <?= tgl_id($row->tanggal_selesai) ?></td>
             <td><?= e($row->alasan) ?></td>
             <td><?= e($row->status) ?></td>
         </tr>

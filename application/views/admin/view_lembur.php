@@ -28,11 +28,11 @@ melewati jam selesai shift (minimal 30 menit), dan kerja di hari libur. Semua be
     <tbody>
         <?php foreach ($lembur as $row): ?>
         <tr>
-            <td><?= e($row->tanggal) ?></td>
+            <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
             <td><?= e(getnama($row->username)) ?> (<?= e($row->username) ?>)</td>
             <td><?= e($row->jenis) ?></td>
-            <td><?= e(date('d-m-Y H:i', strtotime($row->jam_mulai))) ?></td>
-            <td><?= e(date('d-m-Y H:i', strtotime($row->jam_selesai))) ?></td>
+            <td><?= tgl_id($row->jam_mulai, true) ?></td>
+            <td><?= tgl_id($row->jam_selesai, true) ?></td>
             <td><?= e(format_menit($row->durasi_menit)) ?></td>
             <td><?= e($row->alasan) ?></td>
             <td><?= e($row->status) ?></td>
@@ -55,6 +55,12 @@ melewati jam selesai shift (minimal 30 menit), dan kerja di hari libur. Semua be
     </tbody>
 </table>
 </div>
+<?php $cfg_export = array('perusahaan' => $lembaga, 'judul' => $title, 'periode' => 'Seluruh data lembur', 'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true), 'ringkasan' => count($lembur) . ' catatan lembur', 'berkas' => 'data-lembur-' . date('Y-m-d'), 'kolom' => ':not(:last-child)'); ?>
 <script type="text/javascript">
-    $(document).ready(function() { $('#dataTable').DataTable({ paging: true, searching: true }); });
+    $(document).ready(function() {
+        $('#dataTable').DataTable({ dom: 'Bfrtip', paging: true, searching: true, bInfo: true,
+            language: window.bahasaDataTable,
+            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>) });
+    });
 </script>
+

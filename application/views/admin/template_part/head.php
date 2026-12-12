@@ -40,6 +40,7 @@
 <script src="<?= asset_url(); ?>vendor/datatables/buttons.html5.min.js"></script>
 <script src="<?= asset_url(); ?>vendor/datatables/buttons.print.min.js"></script>
 <script src="<?= asset_url(); ?>vendor/datatables/buttons.colVis.min.js"></script>
+<script src="<?= asset_url(); ?>js/export-laporan.js?v=1.4.0"></script>
 
 <!-- Fullcalendar6 -->
 <script src='<?= asset_url(); ?>vendor/fullcalendar/index.global.js'></script>
@@ -193,4 +194,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<link href="<?= asset_url(); ?>css/modern.css?v=1.3.2" rel="stylesheet">
+<link href="<?= asset_url(); ?>css/modern.css?v=1.4.0" rel="stylesheet">

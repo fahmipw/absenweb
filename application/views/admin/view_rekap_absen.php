@@ -96,7 +96,7 @@
             <?php $no = 1; foreach ($rekap_rows as $row): ?>
                 <tr>
                     <td><?= $no++; ?></td>
-                    <td><?= e($row['tanggal']) ?></td>
+                    <td data-order="<?= e($row['tanggal']) ?>"><?= tgl_id($row['tanggal']) ?></td>
                     <td><?= e($row['hari']) ?></td>
                     <td><?= e($row['nik']) ?></td>
                     <td><?= e($row['nama']) ?></td>
@@ -114,6 +114,21 @@
     </table>
 </div>
 
+<?php
+    $total_hadir = $total_terlambat = $total_izin = $total_tidak = 0;
+    foreach ($rekap_ringkasan as $r) {
+        $total_hadir += (int) $r['hadir']; $total_terlambat += (int) $r['terlambat'];
+        $total_izin += (int) $r['izin']; $total_tidak += (int) $r['tidak_hadir'];
+    }
+    $cfg_export = array(
+        'perusahaan' => $lembaga,
+        'judul' => $title,
+        'periode' => bulan($bulan) . ' ' . $tahun . ' (01/' . sprintf('%02d', $bulan) . '/' . $tahun . ' s/d ' . date('d/m/Y', strtotime($tahun . '-' . $bulan . '-01 +1 month -1 day')) . ')',
+        'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true),
+        'ringkasan' => count($rekap_ringkasan) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat ' . $total_terlambat . ' kali, izin/cuti/sakit ' . $total_izin . ' hari, tidak hadir ' . $total_tidak . ' hari',
+        'berkas' => 'rekap-absensi-' . $tahun . '-' . sprintf('%02d', $bulan),
+    );
+?>
 <script type="text/javascript">
     $(document).ready(function() {
         $('#dataTable').DataTable({
@@ -121,13 +136,8 @@
             paging: true,
             searching: true,
             bInfo: true,
-            buttons: [
-                'copy',
-                { extend: 'excel', title: <?= json_encode($title . ' | ' . $lembaga) ?> },
-                { extend: 'pdf', title: <?= json_encode($title . ' | ' . $lembaga) ?> },
-                { extend: 'print', title: <?= json_encode($title . ' | ' . $lembaga) ?> },
-                'colvis'
-            ]
+            language: window.bahasaDataTable,
+            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>)
         });
     });
 </script>

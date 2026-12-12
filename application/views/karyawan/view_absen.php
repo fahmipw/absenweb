@@ -158,7 +158,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                     <td><?= e($rowabsen->id_absen) ?> </td>
                     <td><?= e(getnama($rowabsen->username)) ?> </td>
                     <td><?= e(getjabatan($rowabsen->username)) ?> </td>
-                    <td><?= e($rowabsen->waktu) ?> </td>
+                    <td data-order="<?= e($rowabsen->waktu) ?>"><?= tgl_id($rowabsen->waktu, true) ?></td>
                     <td><?= $rowabsen->checkinout === 'In' ? 'Check In' : ($rowabsen->checkinout === 'Out' ? 'Check Out' : e($rowabsen->checkinout)) ?></td>
                     <td><small><?= htmlspecialchars($rowabsen->device_info) ?></small></td>
                     <td>
@@ -179,11 +179,10 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
     $(document).ready(function() {
         $('#dataTable').DataTable({
             fixedColumns: { left: 0, right: 0 },
-            dom: 'Bfrtip',
+            dom: 'frtip',
             paging: true,
             searching: true,
-            bInfo: true,
-            buttons: ['copy', { extend: 'excel', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, { extend: 'pdf', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, { extend: 'print', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, 'colvis']
+            bInfo: true
         });
     });
 </script>

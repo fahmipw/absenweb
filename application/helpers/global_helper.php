@@ -12,6 +12,50 @@ function csrf_field_html() {
         . '" value="' . html_escape($ci->security->get_csrf_hash()) . '">';
 }
 
+
+// Format tanggal Indonesia dd/mm/yyyy (opsional + jam HH:mm).
+// Nilai kosong/tidak valid ditampilkan sebagai '-'.
+function tgl_id($nilai, $dengan_jam = false) {
+    if ($nilai === null || trim((string) $nilai) === '' || strpos((string) $nilai, '0000-00-00') === 0) {
+        return '-';
+    }
+    $ts = strtotime((string) $nilai);
+    if ($ts === false) { return '-'; }
+    return date($dengan_jam ? 'd/m/Y H:i' : 'd/m/Y', $ts);
+}
+
+// Sapaan menurut jam server (WIB mengikuti timezone aplikasi).
+function sapaan_waktu() {
+    $jam = (int) date('G');
+    if ($jam < 11) { return 'Selamat pagi'; }
+    if ($jam < 15) { return 'Selamat siang'; }
+    if ($jam < 19) { return 'Selamat sore'; }
+    return 'Selamat malam';
+}
+
+// Jumlah pengajuan menunggu persetujuan admin, per jenis + total.
+// Aman bila tabel belum ada (instalasi lama).
+function hitung_pengajuan_pending() {
+    $ci = &get_instance();
+    $hasil = array('izin' => 0, 'lembur' => 0, 'tukar_shift' => 0, 'total' => 0);
+    $peta = array('izin' => 'pengajuan_izin', 'lembur' => 'lembur', 'tukar_shift' => 'tukar_shift');
+    foreach ($peta as $kunci => $tabel) {
+        if ($ci->db->table_exists($tabel)) {
+            $hasil[$kunci] = (int) $ci->db->where('status', 'Pending')->count_all_results($tabel);
+        }
+    }
+    $hasil['total'] = $hasil['izin'] + $hasil['lembur'] + $hasil['tukar_shift'];
+    return $hasil;
+}
+
+// Nama perusahaan dari config (untuk kop laporan/export).
+function nama_perusahaan() {
+    $ci = &get_instance();
+    $ci->config->load('absensi', TRUE);
+    $nama = $ci->config->item('absensi_company_name', 'absensi');
+    return !empty($nama) ? $nama : 'Nama Perusahaan Anda';
+}
+
 function getnama($username) {
     $ci = &get_instance();
     $query = $ci->db->query("SELECT nama_lengkap FROM login WHERE username = ?", array($username));

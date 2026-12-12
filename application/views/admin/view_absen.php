@@ -120,7 +120,7 @@
                     <td><?= e($rowabsen->id_absen) ?> </td>
                     <td><?= e(getnama($rowabsen->username)) ?> </td>
                     <td><?= e(getjabatan($rowabsen->username)) ?> </td>
-                    <td><?= e($rowabsen->waktu) ?> </td>
+                    <td data-order="<?= e($rowabsen->waktu) ?>"><?= tgl_id($rowabsen->waktu, true) ?></td>
                     <td><?= $rowabsen->checkinout === 'In' ? 'Check In' : ($rowabsen->checkinout === 'Out' ? 'Check Out' : e($rowabsen->checkinout)) ?></td>
                     <td><?= !empty($rowabsen->barcode_code) ? $rowabsen->barcode_code : '-' ?></td>
                     <td><?= !empty($rowabsen->status_absen) ? '<span class="status-pill success">' . e($rowabsen->status_absen) . '</span>' : '-' ?></td>
@@ -137,9 +137,23 @@
     </table>
 </div>
 
+<?php $cfg_export = array(
+    'perusahaan' => $lembaga,
+    'judul' => $title,
+    'periode' => 'Seluruh data absensi tercatat',
+    'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true),
+    'ringkasan' => count($tabelabsen) . ' catatan absensi',
+    'berkas' => 'data-absen-' . date('Y-m-d'),
+    'kolom' => ':not(:last-child)',
+); ?>
 <script type="text/javascript">
     $(document).ready(function() {
-        $('#dataTable').DataTable({ fixedColumns: { left: 0, right: 0 }, dom: 'Bfrtip', paging: true, searching: true, bInfo: true, buttons: ['copy', { extend: 'excel', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, { extend: 'pdf', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, { extend: 'print', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, 'colvis'] });
+        $('#dataTable').DataTable({
+            fixedColumns: { left: 0, right: 0 },
+            dom: 'Bfrtip', paging: true, searching: true, bInfo: true,
+            language: window.bahasaDataTable,
+            buttons: window.tombolExportLaporan(<?= json_encode($cfg_export) ?>)
+        });
     });
 </script>
 
