@@ -12,12 +12,20 @@
             <?= csrf_field_html() ?>
             <div class="row">
                 <div class="col-md-4 form-group">
-                    <label>Karyawan (bisa pilih banyak, tahan Ctrl)</label>
-                    <select name="usernames[]" class="form-control" multiple size="6" required>
+                    <label>Karyawan (centang yang dipilih)</label>
+                    <input type="text" class="form-control mb-2 cari-karyawan" data-target="daftar-jadwal" placeholder="Cari nama karyawan...">
+                    <div class="border rounded p-2" id="daftar-jadwal" style="max-height:180px; overflow-y:auto;">
+                        <div class="form-check border-bottom pb-1 mb-1">
+                            <input type="checkbox" class="form-check-input pilih-semua" data-target="daftar-jadwal" id="semua-jadwal">
+                            <label class="form-check-label font-weight-bold" for="semua-jadwal">Pilih semua</label>
+                        </div>
                         <?php foreach ($karyawan as $u): ?>
-                            <option value="<?= e($u->username) ?>"><?= e($u->nama_lengkap) ?> (<?= e($u->username) ?>)</option>
+                            <div class="form-check item-karyawan">
+                                <input type="checkbox" class="form-check-input" name="usernames[]" value="<?= e($u->username) ?>" id="karyawan-jadwal-<?= e($u->username) ?>">
+                                <label class="form-check-label" for="karyawan-jadwal-<?= e($u->username) ?>"><?= e($u->nama_lengkap) ?> (<?= e($u->username) ?>)</label>
+                            </div>
                         <?php endforeach; ?>
-                    </select>
+                    </div>
                 </div>
                 <div class="col-md-3 form-group">
                     <label>Shift</label>
@@ -50,12 +58,20 @@
             <?= csrf_field_html() ?>
             <div class="row">
                 <div class="col-md-4 form-group">
-                    <label>Karyawan (bisa pilih banyak, tahan Ctrl)</label>
-                    <select name="usernames[]" class="form-control" multiple size="6" required>
+                    <label>Karyawan (centang yang dipilih)</label>
+                    <input type="text" class="form-control mb-2 cari-karyawan" data-target="daftar-hapus" placeholder="Cari nama karyawan...">
+                    <div class="border rounded p-2" id="daftar-hapus" style="max-height:180px; overflow-y:auto;">
+                        <div class="form-check border-bottom pb-1 mb-1">
+                            <input type="checkbox" class="form-check-input pilih-semua" data-target="daftar-hapus" id="semua-hapus">
+                            <label class="form-check-label font-weight-bold" for="semua-hapus">Pilih semua</label>
+                        </div>
                         <?php foreach ($karyawan as $u): ?>
-                            <option value="<?= e($u->username) ?>"><?= e($u->nama_lengkap) ?> (<?= e($u->username) ?>)</option>
+                            <div class="form-check item-karyawan">
+                                <input type="checkbox" class="form-check-input" name="usernames[]" value="<?= e($u->username) ?>" id="karyawan-hapus-<?= e($u->username) ?>">
+                                <label class="form-check-label" for="karyawan-hapus-<?= e($u->username) ?>"><?= e($u->nama_lengkap) ?> (<?= e($u->username) ?>)</label>
+                            </div>
                         <?php endforeach; ?>
-                    </select>
+                    </div>
                 </div>
                 <div class="col-md-3 form-group">
                     <div class="form-check mt-4">
@@ -140,6 +156,23 @@
     </tbody>
 </table>
 </div>
+<script type="text/javascript">
+    document.querySelectorAll('.pilih-semua').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+            document.querySelectorAll('#' + cb.dataset.target + ' input[name="usernames[]"]').forEach(function (item) {
+                if (item.closest('.item-karyawan').style.display !== 'none') { item.checked = cb.checked; }
+            });
+        });
+    });
+    document.querySelectorAll('.cari-karyawan').forEach(function (input) {
+        input.addEventListener('input', function () {
+            var kata = input.value.toLowerCase();
+            document.querySelectorAll('#' + input.dataset.target + ' .item-karyawan').forEach(function (item) {
+                item.style.display = item.textContent.toLowerCase().indexOf(kata) !== -1 ? '' : 'none';
+            });
+        });
+    });
+</script>
 <script type="text/javascript">
     $(document).ready(function() { $('#dataTable').DataTable({ paging: true, searching: true }); });
 </script>
