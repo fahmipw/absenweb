@@ -1,0 +1,8 @@
+# Folder upload tanda tangan: hanya gambar, jangan pernah eksekusi skrip.
+php_admin_flag engine off
+RemoveHandler .php .phtml .php3 .php4 .php5 .phps .cgi .pl .asp .aspx .shtml
+RemoveType .php .phtml .php3 .php4 .php5 .phps .cgi .pl .asp .aspx .shtml
+<FilesMatch "\.(php|phtml|php3|php4|php5|phps|cgi|pl|asp|aspx|shtml|htaccess)$">
+    Require all denied
+</FilesMatch>
+Options -ExecCGI -Indexes

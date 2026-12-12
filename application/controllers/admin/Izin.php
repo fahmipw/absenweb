@@ -31,6 +31,10 @@ class Izin extends CI_Controller
 
     public function approve($id)
     {
+        if (strtoupper($this->input->method()) !== 'POST') {
+            show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405);
+            return;
+        }
         $row = $this->Model_izin->selectdata($id);
         if ($row) {
             $this->Model_izin->updatedata(array('status' => 'Disetujui', 'updated_at' => date('Y-m-d H:i:s')), $id);
@@ -42,6 +46,10 @@ class Izin extends CI_Controller
 
     public function reject($id)
     {
+        if (strtoupper($this->input->method()) !== 'POST') {
+            show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405);
+            return;
+        }
         $row = $this->Model_izin->selectdata($id);
         if ($row) {
             $this->Model_izin->updatedata(array('status' => 'Ditolak', 'updated_at' => date('Y-m-d H:i:s')), $id);

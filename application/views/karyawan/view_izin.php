@@ -1,5 +1,5 @@
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <hr />
 <?php if($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>
@@ -22,10 +22,10 @@
         <?php $no=1; foreach ($izin as $row): ?>
         <tr>
             <td><?= $no++; ?></td>
-            <td><?= $row->jenis; ?></td>
-            <td><?= $row->tanggal_mulai; ?> s/d <?= $row->tanggal_selesai; ?></td>
-            <td><?= $row->alasan; ?></td>
-            <td><?= $row->status; ?></td>
+            <td><?= e($row->jenis) ?></td>
+            <td><?= e($row->tanggal_mulai) ?> s/d <?= e($row->tanggal_selesai) ?></td>
+            <td><?= e($row->alasan) ?></td>
+            <td><?= e($row->status) ?></td>
         </tr>
         <?php endforeach; ?>
     </tbody>

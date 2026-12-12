@@ -13,7 +13,7 @@
 <li class="nav-item <?= ($content == "view_index") ? "active" : "" ?>">
     <a class="nav-link" href="<?= site_url('karyawan/home'); ?>">
         <i class="fas fa-fw fa-tachometer-alt"></i>
-        <span>Home</span>
+        <span>Beranda</span>
     </a>
 </li>
 

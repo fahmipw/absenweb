@@ -31,16 +31,19 @@ class Absen extends CI_Controller
 
     public function rekap()
     {
-        $data['bulan'] = isset($_GET['bulan']) ? $_GET['bulan'] : date('m');
-        $data['tahun'] = isset($_GET['tahun']) ? $_GET['tahun'] : date('Y');
+        $data['bulan'] = isset($_GET['bulan']) && $_GET['bulan'] !== '' ? max(1, min(12, (int) $_GET['bulan'])) : (int) date('m');
+        $data['tahun'] = isset($_GET['tahun']) && $_GET['tahun'] !== '' ? max(2000, min(2100, (int) $_GET['tahun'])) : (int) date('Y');
         $data['username'] = $this->session->userdata('username');
 
         $this->load->model('model_login');
         $data['tabellogin'] = $this->model_login->getdataby([
             'username' => $data['username'],
         ]);
+        $rekap = rekap_absensi_bulan($data['tabellogin'], $data['bulan'], $data['tahun']);
+        $data['rekap_rows'] = $rekap['rows'];
+        $data['rekap_ringkasan'] = $rekap['ringkasan'];
         $data['content'] = 'view_rekap_absen';
-        $data['title'] = 'Rekap Absen';
+        $data['title'] = 'Rekap Absensi Saya';
         $this->load->view('karyawan/template', $data);
     }
 
@@ -56,6 +59,39 @@ class Absen extends CI_Controller
 
         $this->load->model('model_absen');
         $this->model_absen->ensure_absen_columns();
+
+        // Validasi logika absen: hanya In/Out yang diterima.
+        if (!in_array($checkinout, array('In', 'Out'), true)) {
+            $this->output->set_content_type('application/json');
+            $this->output->set_status_header(400);
+            echo json_encode(['status' => 'error', 'message' => 'Pilihan absen tidak valid. Pilih Absen Masuk atau Absen Pulang!']);
+            return;
+        }
+
+        // Sedang izin/cuti/sakit yang disetujui hari ini: absen ditolak.
+        $this->load->model('Model_izin');
+        $izin = $this->Model_izin->approved_on($username, date('Y-m-d'));
+        if ($izin) {
+            $this->output->set_content_type('application/json');
+            $this->output->set_status_header(400);
+            echo json_encode(['status' => 'error', 'message' => 'Anda sedang ' . $izin->jenis . ' yang disetujui hari ini, jadi tidak perlu absen. Hubungi admin bila ada kekeliruan.']);
+            return;
+        }
+
+        // Absen Pulang wajib sudah Absen Masuk hari ini.
+        if ($checkinout === 'Out') {
+            $sudah_masuk = $this->model_absen->countdataby([
+                'username' => $username,
+                'DATE(waktu)' => date('Y-m-d'),
+                'checkinout' => 'In',
+            ]);
+            if ($sudah_masuk == 0) {
+                $this->output->set_content_type('application/json');
+                $this->output->set_status_header(400);
+                echo json_encode(['status' => 'error', 'message' => 'Anda belum absen masuk hari ini, jadi belum bisa absen pulang.']);
+                return;
+            }
+        }
 
         $this->load->library('user_agent');
         $device_info = $this->agent->agent_string();
@@ -145,24 +181,22 @@ class Absen extends CI_Controller
         if ($checkexisting > 0) {
             $this->output->set_content_type('application/json');
             $this->output->set_status_header(400);
-            echo json_encode(['status' => 'error', 'message' => 'Anda sudah absen Check-' . $checkinout . ' hari ini']);
+            echo json_encode(['status' => 'error', 'message' => 'Anda sudah absen ' . ($checkinout === 'Out' ? 'pulang' : 'masuk') . ' hari ini']);
             return;
         }
 
         $this->model_absen->insertdata($data);
         $this->output->set_content_type('application/json');
         $this->output->set_status_header(200);
-        $message = ($checkinout == 'Out') ? 'Pulang' : 'Absen berhasil disubmit';
+        $message = ($checkinout == 'Out') ? 'Absen pulang berhasil. Hati-hati di jalan!' : 'Absen masuk berhasil tercatat.';
         echo json_encode(['status' => 'success', 'message' => $message]);
     }
 
+    // Karyawan tidak boleh menghapus catatan absensi (milik sendiri apalagi
+    // orang lain). Koreksi absensi dilakukan admin.
     public function delete()
     {
-        $id = $this->uri->segment(4);
-        $this->load->model('model_absen');
-        $this->model_absen->deletedata($id);
-
-        redirect(site_url('karyawan/absen'));
+        show_error('Karyawan tidak dapat menghapus data absensi. Hubungi admin bila ada koreksi.', 403);
     }
 
     private function get_daily_barcode_code()

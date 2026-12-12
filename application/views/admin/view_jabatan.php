@@ -1,5 +1,5 @@
 <br />
-<strong><?= $title ?></strong><br /><br />
+<strong><?= e($title) ?></strong><br /><br />
 <?php if($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>
     <?php $this->session->unset_userdata('message'); ?>
@@ -14,10 +14,13 @@
         <?php $no = 1; foreach ($jabatan as $row) : ?>
             <tr>
                 <td><?= $no++ ?></td>
-                <td><?= $row->nama_jabatan ?></td>
+                <td><?= e($row->nama_jabatan) ?></td>
                 <td>
                     <a class="btn btn-warning" href="<?= site_url('admin/jabatan/edit/'.$row->id) ?>"><i class="fas fa-pen"></i></a>
-                    <a class="btn btn-danger" onclick="Swal.fire({title: 'Hapus?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya'}).then((result) => { if (result.isConfirmed) window.location.href = '<?= site_url('admin/jabatan/delete/'.$row->id) ?>'; })"><i class="fas fa-trash text-white"></i></a>
+                    <form method="post" action="<?= site_url('admin/jabatan/delete/'.$row->id) ?>" style="display:inline" onsubmit="return confirm('Hapus jabatan ini?');">
+                        <?= csrf_field_html() ?>
+                        <button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button>
+                    </form>
                 </td>
             </tr>
         <?php endforeach ?>

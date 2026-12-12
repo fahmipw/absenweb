@@ -34,22 +34,23 @@
 </script>
 
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <br />
 <?php if($this->session->flashdata('user_message')): ?>
     <?= $this->session->flashdata('user_message'); ?>
     <?php $this->session->unset_userdata('user_message'); ?>
 <?php endif; ?>
-<form id="form1" name="form1" method="post" action="<?= site_url('admin/user/update/' . $rowuser->username); ?>" enctype="multipart/form-data">
+<form id="form1" name="form1" method="post" action="<?= site_url('admin/user/update/' . urlencode($rowuser->username)); ?>" enctype="multipart/form-data">
+<?= csrf_field_html() ?>
 
     <div class="form-group">
         <label for="nik">ID Karyawan </label>
-        <input type="text" id="nik" class="form-control" required value="<?= $rowuser->nik ?>" readonly />
+        <input type="text" id="nik" class="form-control" required value="<?= e($rowuser->nik) ?>" readonly />
     </div>
     
     <div class="form-group">
         <label for="nama_lengkap">Nama Lengkap</label>
-        <input type="text" name="nama_lengkap" id="nama_lengkap" class="form-control" required value="<?= $rowuser->nama_lengkap ?>" onkeyup="setUsername();" />
+        <input type="text" name="nama_lengkap" id="nama_lengkap" class="form-control" required value="<?= e($rowuser->nama_lengkap) ?>" onkeyup="setUsername();" />
     </div>
 
     <div class="form-group">
@@ -57,7 +58,7 @@
         <select name="jkel" id="jkel" class="form-control" required>
             <option value="">Pilih Jenis Kelamin</option>
             <?php foreach ($arr_jkel as $item) : ?>
-                <option value="<?= $item ?>" <?= $rowuser->jkel == $item ? "selected" : "" ?>><?= $item ?></option>
+                <option value="<?= e($item) ?>" <?= $rowuser->jkel == $item ? "selected" : "" ?>><?= e($item) ?></option>
             <?php endforeach ?>
         </select>
     </div>
@@ -67,19 +68,19 @@
         <select name="jabatan" id="jabatan" class="form-control" required>
             <option value="">Pilih Jabatan</option>
             <?php foreach ($arr_jabatan as $item) : ?>
-                <option value="<?= $item->nama_jabatan ?>" <?= $rowuser->jabatan == $item->nama_jabatan ? "selected" : "" ?>><?= $item->nama_jabatan ?></option>
+                <option value="<?= e($item->nama_jabatan) ?>" <?= $rowuser->jabatan == $item->nama_jabatan ? "selected" : "" ?>><?= e($item->nama_jabatan) ?></option>
             <?php endforeach ?>
         </select>
     </div>
 
     <div class="form-group">
         <label for="username">Username</label>
-        <input type="text" name="username" id="username" class="form-control" required readonly value="<?= $rowuser->username ?>" />
+        <input type="text" name="username" id="username" class="form-control" required readonly value="<?= e($rowuser->username) ?>" />
     </div>
 
     <div class="form-group">
         <label for="password">Password</label>
-        <input type="password" name="password" id="password" class="form-control" required value="<?= $rowuser->password ?>" />
+        <input type="password" name="password" id="password" class="form-control" required value="<?= e($rowuser->password) ?>" />
     </div>
 
     <div class="form-group">
@@ -87,31 +88,31 @@
         <select name="level" id="level" class="form-control" required>
             <option value="">Pilih Level</option>
             <?php foreach ($arr_level as $item) : ?>
-                <option value="<?= $item ?>" <?= $rowuser->level == $item ? "selected" : "" ?>><?= $item ?></option>
+                <option value="<?= e($item) ?>" <?= $rowuser->level == $item ? "selected" : "" ?>><?= e($item) ?></option>
             <?php endforeach ?>
         </select>
     </div>
 
     <div class="form-group">
         <label for="alamat">Alamat </label>
-        <textarea name="alamat" id="alamat" class="form-control" required><?= $rowuser->alamat ?></textarea>
+        <textarea name="alamat" id="alamat" class="form-control" required><?= e($rowuser->alamat) ?></textarea>
     </div>
 
     <div class="form-group">
     <label for="telepon">Nomor Telepon </label>
-    <input type="text" name="telepon" id="telepon" class="form-control" required onchange="formatPhoneNumber();" placeholder="Input menggunakan angka" value="<?= $rowuser->telepon ?>" />
+    <input type="text" name="telepon" id="telepon" class="form-control" required onchange="formatPhoneNumber();" placeholder="Input menggunakan angka" value="<?= e($rowuser->telepon) ?>" />
 </div>
 
 
     <div class="form-group">
         <label for="email">Email </label>
-        <input type="email" name="email" id="email" class="form-control" required value="<?= $rowuser->email ?>" />
+        <input type="email" name="email" id="email" class="form-control" required value="<?= e($rowuser->email) ?>" />
     </div>
 
     <div class="form-group" hidden>
         <label for="ttd">TTD </label>
         <input type="file" name="ttd" id="ttd" class="form-control" />
-        <img src="<?= asset_url(); ?>upload/ttd/<?= $rowuser->ttd ?>" alt="" width="200px">
+        <img src="<?= asset_url(); ?>upload/ttd/<?= e(basename((string) $rowuser->ttd)) ?>" alt="" width="200px">
     </div>
 
     <div class="form-group">

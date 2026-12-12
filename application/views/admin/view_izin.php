@@ -1,5 +1,5 @@
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <hr />
 <?php if($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>
@@ -10,7 +10,7 @@
     <thead>
         <tr>
             <th>No</th>
-            <th>Username</th>
+            <th>Nama Pengguna</th>
             <th>Jenis</th>
             <th>Tanggal</th>
             <th>Alasan</th>
@@ -22,15 +22,21 @@
         <?php $no=1; foreach ($izin as $row): ?>
         <tr>
             <td><?= $no++; ?></td>
-            <td><?= $row->username; ?></td>
-            <td><?= $row->jenis; ?></td>
-            <td><?= $row->tanggal_mulai; ?> s/d <?= $row->tanggal_selesai; ?></td>
-            <td><?= $row->alasan; ?></td>
-            <td><?= $row->status; ?></td>
+            <td><?= e($row->username) ?></td>
+            <td><?= e($row->jenis) ?></td>
+            <td><?= e($row->tanggal_mulai) ?> s/d <?= e($row->tanggal_selesai) ?></td>
+            <td><?= e($row->alasan) ?></td>
+            <td><?= e($row->status) ?></td>
             <td>
                 <?php if ($row->status == 'Pending'): ?>
-                    <a class="btn btn-sm btn-success" href="<?= site_url('admin/izin/approve/'.$row->id_izin); ?>">Setuju</a>
-                    <a class="btn btn-sm btn-danger" href="<?= site_url('admin/izin/reject/'.$row->id_izin); ?>">Tolak</a>
+                    <form method="post" action="<?= site_url('admin/izin/approve/'.$row->id_izin); ?>" style="display:inline">
+                        <?= csrf_field_html() ?>
+                        <button type="submit" class="btn btn-sm btn-success">Setuju</button>
+                    </form>
+                    <form method="post" action="<?= site_url('admin/izin/reject/'.$row->id_izin); ?>" style="display:inline" onsubmit="return confirm('Tolak pengajuan ini?');">
+                        <?= csrf_field_html() ?>
+                        <button type="submit" class="btn btn-sm btn-danger">Tolak</button>
+                    </form>
                 <?php else: ?>
                     -
                 <?php endif; ?>

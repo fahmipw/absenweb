@@ -31,7 +31,7 @@ class Jabatan extends CI_Controller
     {
         $data = ['nama_jabatan' => $this->input->post('nama_jabatan')];
         $this->model_jabatan->insertdata($data);
-        $this->session->set_flashdata('message', '<script>Swal.fire("Success", "Data Berhasil ditambah", "success");</script>');
+        $this->session->set_flashdata('message', '<script>Swal.fire("Berhasil", "Data berhasil ditambah", "success");</script>');
         redirect(site_url('admin/jabatan'));
     }
 
@@ -49,15 +49,19 @@ class Jabatan extends CI_Controller
         $id = $this->uri->segment(4);
         $data = ['nama_jabatan' => $this->input->post('nama_jabatan')];
         $this->model_jabatan->updatedata($data, $id);
-        $this->session->set_flashdata('message', '<script>Swal.fire("Success", "Data Berhasil diubah", "success");</script>');
+        $this->session->set_flashdata('message', '<script>Swal.fire("Berhasil", "Data berhasil diubah", "success");</script>');
         redirect(site_url('admin/jabatan'));
     }
 
     public function delete()
     {
+        if (strtoupper($this->input->method()) !== 'POST') {
+            show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405);
+            return;
+        }
         $id = $this->uri->segment(4);
         $this->model_jabatan->deletedata($id);
-        $this->session->set_flashdata('message', '<script>Swal.fire("Success", "Data berhasil dihapus", "success");</script>');
+        $this->session->set_flashdata('message', '<script>Swal.fire("Berhasil", "Data berhasil dihapus", "success");</script>');
         redirect(site_url('admin/jabatan'));
     }
 }

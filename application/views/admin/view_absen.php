@@ -16,7 +16,7 @@
 	#barcodeScannerPreview video { width: 100%; height: auto; display: block; }
 </style>
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <hr />
 <?php if($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>
@@ -38,6 +38,7 @@
             </div>
             <div class="modal-body">
                 <form method="POST" action="<?= site_url('admin/absen/save') ?>" id="formTambahAbsen">
+<?= csrf_field_html() ?>
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-12">
@@ -47,17 +48,17 @@
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="username">Nama Karyawan</label>
-                                    <input type="text" class="form-control" name="username" required value="<?= $this->session->userdata('username'); ?>" readonly>
+                                    <input type="text" class="form-control" name="username" required value="<?= e($this->session->userdata('username')) ?>" readonly>
                                 </div>
                             </div>
                             <div class="col-md-12">
                                 <?php $arr_io = ['In','Out']; ?>
                                 <div class="form-group">
-                                    <label for="checkinout">Check In/Out</label>
+                                    <label for="checkinout">Jenis Absen</label>
                                     <select class="form-control" name="checkinout" id="checkinout" required>
-                                        <option value="">Pilih In/Out</option>
+                                        <option value="">Pilih Jenis Absen</option>
                                         <?php foreach ($arr_io as $item) : ?>
-                                            <option value="<?= $item ?>"><?= $item ?></option>
+                                            <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Absen Masuk' : ($item === 'Out' ? 'Absen Pulang' : e($item)) ?></option>
                                         <?php endforeach ?>
                                     </select>
                                 </div>
@@ -70,15 +71,15 @@
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label for="barcode_code">Kode Barcode</label>
-                                    <input type="text" class="form-control" name="barcode_code" id="barcode_code" placeholder="Scan atau masukkan kode barcode harian" autocomplete="off" required>
+                                    <label for="barcode_code">Kode QR</label>
+                                    <input type="text" class="form-control" name="barcode_code" id="barcode_code" placeholder="Pindai atau masukkan kode QR harian" autocomplete="off" required>
                                     <div id="barcodeScannerPreview" class="mt-2"></div>
                                     <div class="d-flex flex-wrap gap-2 mt-2">
                                         <button type="button" class="btn btn-outline-primary btn-sm" id="startCameraScan"><i class="fas fa-camera"></i> Pakai Kamera</button>
                                         <button type="button" class="btn btn-outline-secondary btn-sm" id="stopCameraScan" style="display:none;"><i class="fas fa-stop"></i> Stop Kamera</button>
                                     </div>
-                                    <small id="scanStatus" class="form-text text-muted">Klik tombol di atas untuk memulai pemindaian barcode dari kamera.</small>
-                                    <small class="form-text text-muted">Gunakan kode barcode yang ditampilkan pada monitor admin.</small>
+                                    <small id="scanStatus" class="form-text text-muted">Klik tombol di atas untuk memulai pemindaian kode QR dari kamera.</small>
+                                    <small class="form-text text-muted">Gunakan kode QR yang ditampilkan pada monitor admin.</small>
                                 </div>
                             </div>
                         </div>
@@ -86,8 +87,8 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="submit" class="btn btn-primary" form="formTambahAbsen"><i class="fas fa-fingerprint"></i> Submit</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                <button type="submit" class="btn btn-primary" form="formTambahAbsen"><i class="fas fa-fingerprint"></i> Kirim</button>
             </div>
         </div>
     </div>
@@ -103,29 +104,32 @@
                 <th>Nama Karyawan</th>
                 <th>Jabatan</th>
                 <th>Waktu Absen</th>
-                <th>Check In/Out</th>
-                <th>Barcode</th>
+                <th>Masuk/Pulang</th>
+                <th>Kode QR</th>
                 <th>Status</th>
                 <th>Keterangan</th>
-                <th hidden></th>
+                <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
             <?php $page = isset($_GET['page']) ? $_GET['page'] : 0;
             $no = $page + 1;
             foreach ($tabelabsen as $rowabsen) { ?>
-                <tr title="<?= $rowabsen->id_absen; ?>">
+                <tr title="<?= e($rowabsen->id_absen) ?>">
                     <td><?= $no++; ?></td>
-                    <td><?= $rowabsen->id_absen; ?> </td>
-                    <td><?= getnama($rowabsen->username); ?> </td>
-                    <td><?= getjabatan($rowabsen->username); ?> </td>
-                    <td><?= $rowabsen->waktu; ?> </td>
-                    <td><?= $rowabsen->checkinout; ?> </td>
+                    <td><?= e($rowabsen->id_absen) ?> </td>
+                    <td><?= e(getnama($rowabsen->username)) ?> </td>
+                    <td><?= e(getjabatan($rowabsen->username)) ?> </td>
+                    <td><?= e($rowabsen->waktu) ?> </td>
+                    <td><?= $rowabsen->checkinout === 'In' ? 'Masuk' : ($rowabsen->checkinout === 'Out' ? 'Pulang' : e($rowabsen->checkinout)) ?></td>
                     <td><?= !empty($rowabsen->barcode_code) ? $rowabsen->barcode_code : '-' ?></td>
-                    <td><?= !empty($rowabsen->status_absen) ? '<span class="status-pill success">' . $rowabsen->status_absen . '</span>' : '-' ?></td>
-                    <td><?= $rowabsen->keterangan; ?> </td>
-                    <td hidden>
-                        <a onclick="Swal.fire({title: 'Anda yakin hapus <?= $rowabsen->id_absen; ?>?', text: 'Data tidak bisa dikembalikan!', icon: 'warning', showCancelButton: true, confirmButtonColor: '#ffc107', cancelButtonColor: '#d33', confirmButtonText: 'Ya, hapus!', buttonsStyling: true, customClass: {confirmButton: 'text-white', cancelButton: 'text-white'}}).then((result) => { if (result.isConfirmed) { Swal.fire('Terhapus!', 'Data berhasil dihapus.', 'success'); setTimeout(() => { window.location.href = '<?= site_url('admin/absen/delete/'.$rowabsen->id_absen) ?>'; }, 1000); } })" class="btn btn-danger"><i class="fa fa-trash text-white" aria-hidden="true"></i></a>
+                    <td><?= !empty($rowabsen->status_absen) ? '<span class="status-pill success">' . e($rowabsen->status_absen) . '</span>' : '-' ?></td>
+                    <td><?= e($rowabsen->keterangan) ?> </td>
+                    <td>
+                        <form method="post" action="<?= site_url('admin/absen/delete/'.urlencode($rowabsen->id_absen)) ?>" onsubmit="return confirm('Hapus data absen ini? Data tidak bisa dikembalikan.');">
+                            <?= csrf_field_html() ?>
+                            <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="fa fa-trash text-white" aria-hidden="true"></i></button>
+                        </form>
                     </td>
                 </tr>
             <?php } ?>
@@ -135,7 +139,7 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
-        $('#dataTable').DataTable({ fixedColumns: { left: 0, right: 0 }, dom: 'Bfrtip', paging: true, searching: true, bInfo: true, buttons: ['copy', { extend: 'excel', title: '<?= $title ?> | <?= $lembaga ?>' }, { extend: 'pdf', title: '<?= $title ?> | <?= $lembaga ?>' }, { extend: 'print', title: '<?= $title ?> | <?= $lembaga ?>' }, 'colvis'] });
+        $('#dataTable').DataTable({ fixedColumns: { left: 0, right: 0 }, dom: 'Bfrtip', paging: true, searching: true, bInfo: true, buttons: ['copy', { extend: 'excel', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, { extend: 'pdf', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, { extend: 'print', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, 'colvis'] });
     });
 </script>
 
@@ -197,7 +201,7 @@
                         if (barcodeInput) {
                             barcodeInput.value = code.data.toUpperCase();
                         }
-                        updateStatus('Barcode berhasil terbaca. Silakan lanjutkan atau kirim absensi.', false);
+                        updateStatus('Kode QR berhasil terbaca. Silakan lanjutkan atau kirim absensi.', false);
                         stopScanner();
                         if (form) {
                             setTimeout(function () {

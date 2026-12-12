@@ -31,7 +31,7 @@ class User extends CI_Controller
         $this->load->model('model_login');
         $data['tabellogin'] = $this->model_login->getdata();
 		$data['content'] = 'view_detail_user';
-		$data['title'] = 'Detail User';
+		$data['title'] = 'Detail Pengguna';
 		$this->load->view('admin/template', $data);
     }
 
@@ -48,7 +48,7 @@ class User extends CI_Controller
             'Perempuan'
         ];
         $data['content'] = 'view_add_user';
-        $data['title'] = 'Add Data User';
+        $data['title'] = 'Tambah Pengguna';
         $this->load->view('admin/template', $data);
     }
 
@@ -77,7 +77,7 @@ class User extends CI_Controller
 		$this->load->model('model_login');
 		$this->model_login->insertdata($data);
 		$this->session->set_flashdata('user_message', '
-				<script>Swal.fire("Success", "Data Berhasil diinput", "success");</script>
+				<script>Swal.fire("Berhasil", "Data berhasil disimpan", "success");</script>
 				');
 		redirect(site_url('admin/user'));
 	}
@@ -98,7 +98,7 @@ class User extends CI_Controller
         $this->load->model('model_login');
         $data['rowuser'] = $this->model_login->selectdata($id);
         $data['content'] = 'view_edit_user';
-        $data['title'] = 'Edit User';
+        $data['title'] = 'Ubah Pengguna';
         $this->load->view('admin/template', $data);
     }
 
@@ -131,18 +131,22 @@ class User extends CI_Controller
 
         $this->model_login->updatedata($data, $id);
         $this->session->set_flashdata('user_message', '
-				<script>Swal.fire("Success", "Data Berhasil diubah", "success");</script>
+				<script>Swal.fire("Berhasil", "Data berhasil diubah", "success");</script>
 				');
         redirect(site_url('admin/user'));
     }
 
 	public function delete()
 	{
+		if (strtoupper($this->input->method()) !== 'POST') {
+			show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405);
+			return;
+		}
 		$id = $this->uri->segment(4);
 		$this->load->model('model_login');
 		$this->model_login->deletedata($id);
 
-		$this->session->set_flashdata('user_message', '<script>Swal.fire("Success", "Data berhasil dihapus", "success");</script>');
+		$this->session->set_flashdata('user_message', '<script>Swal.fire("Berhasil", "Data berhasil dihapus", "success");</script>');
 		redirect(site_url('admin/user'));
 	}
 }

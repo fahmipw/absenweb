@@ -13,7 +13,7 @@ $ci = &get_instance();
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 	<meta name="description" content="">
 	<meta name="author" content="">
-	<title><?= $judul ?></title>
+	<title><?= e($judul) ?></title>
 
 	<!-- Custom styles for this template-->
 	<link href="<?php echo asset_url(); ?>css/cetak.css" rel="stylesheet">

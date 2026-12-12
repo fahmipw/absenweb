@@ -1,11 +1,12 @@
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <hr />
 <?php if($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>
 <?php endif; ?>
 
 <form method="POST" action="<?= site_url('karyawan/izin/save'); ?>">
+<?= csrf_field_html() ?>
     <div class="form-group">
         <label>Jenis</label>
         <select name="jenis" class="form-control" required>

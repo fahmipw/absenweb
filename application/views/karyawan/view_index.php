@@ -5,11 +5,11 @@
                 <div class="row no-gutters align-items-center">
                     <div class="col">
                         <div class="h4 mb-2 font-weight-bold text-success">
-                            Selamat Datang, <?= $rowuser->nama_lengkap ?>
+                            Selamat Datang, <?= e($rowuser->nama_lengkap) ?>
                         </div>
                         <div class="text-muted">
                             <strong>Jabatan:</strong> <?= !empty($rowuser->jabatan) ? $rowuser->jabatan : '-' ?><br>
-                            <strong>ID Karyawan:</strong> <?= $rowuser->nik ?>
+                            <strong>ID Karyawan:</strong> <?= e($rowuser->nik) ?>
                         </div>
                     </div>
                     <div class="col-auto">
@@ -50,7 +50,7 @@
                         <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                             Check-In Hari ini
                         </div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800"><?= current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'In'))) == '' ? 'Belum Absen Check-In' : date('H:i', strtotime(current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'In'))))); ?></div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800"><?= current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'In'))) == '' ? 'Belum Absen Masuk' : date('H:i', strtotime(current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'In'))))); ?></div>
                     </div>
                     <div class="col-auto">
                         <i class="fas fa-sign-in-alt fa-2x text-gray-300"></i>
@@ -67,7 +67,7 @@
                         <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                             Check-Out Hari ini
                         </div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800"><?= current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'Out'))) == '' ? 'Belum Absen Check-Out' : date('H:i', strtotime(current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'Out'))))); ?></div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800"><?= current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'Out'))) == '' ? 'Belum Absen Pulang' : date('H:i', strtotime(current(explode('|', checkabsensi($this->session->userdata('username'), date('Y-m-d'), 'Out'))))); ?></div>
                     </div>
                     <div class="col-auto">
                         <i class="fas fa-sign-out-alt fa-2x text-gray-300"></i>

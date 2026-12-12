@@ -98,12 +98,14 @@ class Model_login extends CI_Model
     public function uploadfile()
     {
         $config['upload_path']          = 'assets/upload/ttd/';
-        $config['allowed_types']        = '*';
-        $config['file_name']            = uniqid();
-        $config['overwrite']            = true;
-        // $config['max_size']             = 1024; // 1MB
-        // $config['max_width']            = 1024;
-        // $config['max_height']           = 768;
+        // Tanda tangan hanya boleh gambar; file lain (mis. .php) ditolak.
+        $config['allowed_types']        = 'jpg|jpeg|png';
+        $config['file_name']            = 'ttd_' . str_replace('.', '', uniqid('', TRUE));
+        $config['overwrite']            = false;
+        $config['max_size']             = 1024; // 1MB
+        $config['max_width']            = 2048;
+        $config['max_height']           = 2048;
+        $config['detect_mime']          = true;
 
         $this->load->library('upload', $config);
 

@@ -23,7 +23,7 @@ class Home extends CI_Controller
 	public function login()
 	{
 		$data['content'] = 'view_login';
-		$data['title'] = 'Login';
+		$data['title'] = 'Masuk';
 		$this->load->view('template_login', $data); 
 	}
 	
@@ -39,6 +39,7 @@ class Home extends CI_Controller
 		if ($rowlogin) {
 			$folder = ($rowlogin->level == "superadmin") ? "admin" : $rowlogin->level;
 			if ($this->model_login->verify_password($rowlogin->username, (string) $this->input->post('password'), $rowlogin->password)) {
+				$this->session->sess_regenerate(TRUE);
 				$this->session->unset_userdata('message');
 				$data = array(
                     'username' => $rowlogin->username,

@@ -1,11 +1,12 @@
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <br />
 <?php if($this->session->flashdata('message')): ?>
     <?= $this->session->flashdata('message'); ?>
     <?php $this->session->set_flashdata('message', ''); ?>
 <?php endif; ?>
 <form id="form1" name="form1" method="post" action="<?php echo site_url('admin/home/update_password'); ?>">
+<?= csrf_field_html() ?>
     <table class="table">
         <tr>
             <td width="147">Username</td>

@@ -30,9 +30,24 @@ class Absen extends CI_Controller
     {
         $data['bulan'] = isset($_GET['bulan']) && $_GET['bulan'] !== '' ? (int) $_GET['bulan'] : (int) date('m');
         $data['tahun'] = isset($_GET['tahun']) && $_GET['tahun'] !== '' ? (int) $_GET['tahun'] : (int) date('Y');
+        $data['bulan'] = max(1, min(12, $data['bulan']));
+        $data['tahun'] = max(2000, min(2100, $data['tahun']));
         $data['username'] = isset($_GET['username']) ? trim($_GET['username']) : '';
         $this->load->model('model_login');
-        $data['tabellogin'] = $this->model_login->getdata();
+        // Rekap hanya untuk karyawan; akun admin/superadmin tidak dihitung.
+        $semua = $this->model_login->getdata();
+        $data['tabellogin'] = array_values(array_filter($semua, function ($u) {
+            return !in_array(strtolower((string) $u->level), array('admin', 'superadmin'), true);
+        }));
+        $dipilih = $data['tabellogin'];
+        if ($data['username'] !== '') {
+            $dipilih = array_values(array_filter($dipilih, function ($u) use ($data) {
+                return $u->username === $data['username'];
+            }));
+        }
+        $rekap = rekap_absensi_bulan($dipilih, $data['bulan'], $data['tahun']);
+        $data['rekap_rows'] = $rekap['rows'];
+        $data['rekap_ringkasan'] = $rekap['ringkasan'];
         $data['content'] = 'view_rekap_absen';
         $data['title'] = 'Rekap Laporan Absensi Karyawan';
         $this->load->view('admin/template', $data);
@@ -53,8 +68,26 @@ class Absen extends CI_Controller
         $this->load->model('model_absen');
         $this->model_absen->ensure_absen_columns();
 
+        if (!in_array($checkinout, array('In', 'Out'), true)) {
+            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Pilihan absen tidak valid. Pilih Absen Masuk atau Absen Pulang!", "error");</script>');
+            redirect(site_url('admin/absen'));
+            return;
+        }
+        if ($checkinout === 'Out') {
+            $sudah_masuk = $this->model_absen->countdataby([
+                'username' => $username,
+                'DATE(waktu)' => date('Y-m-d'),
+                'checkinout' => 'In',
+            ]);
+            if ($sudah_masuk == 0) {
+                $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Belum ada absen masuk hari ini, jadi belum bisa absen pulang.", "error");</script>');
+                redirect(site_url('admin/absen'));
+                return;
+            }
+        }
+
         if (empty($barcode_code) || !$this->is_valid_barcode($barcode_code)) {
-            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Kode barcode tidak valid", "error");</script>');
+            $this->session->set_flashdata('message', '<script>Swal.fire("Gagal", "Kode QR tidak valid", "error");</script>');
             redirect(site_url('admin/absen'));
             return;
         }
@@ -75,23 +108,27 @@ class Absen extends CI_Controller
             'checkinout' => $checkinout,
         ]);
         if ($checkexisting > 0) {
-            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Anda sudah absen Check-' . $checkinout . ' hari ini", "error");</script>');
+            $this->session->set_flashdata('message', '<script>Swal.fire("Error", "Anda sudah absen ' . ($checkinout === 'Out' ? 'pulang' : 'masuk') . ' hari ini", "error");</script>');
             redirect(site_url('admin/absen'));
             return;
         }
 
         $this->model_absen->insertdata($data);
-        $this->session->set_flashdata('message', '<script>Swal.fire("Success", "Absen berhasil disubmit", "success");</script>');
+        $this->session->set_flashdata('message', '<script>Swal.fire("Berhasil", "Absen berhasil tercatat", "success");</script>');
         redirect(site_url('admin/absen'));
     }
 
     public function delete()
     {
+        if (strtoupper($this->input->method()) !== 'POST') {
+            show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405);
+            return;
+        }
         $id = $this->uri->segment(4);
         $this->load->model('model_absen');
         $this->model_absen->deletedata($id);
 
-        $this->session->set_flashdata('message', '<script>Swal.fire("Success", "Data berhasil dihapus", "success");</script>');
+        $this->session->set_flashdata('message', '<script>Swal.fire("Berhasil", "Data berhasil dihapus", "success");</script>');
         redirect(site_url('admin/absen'));
     }
 

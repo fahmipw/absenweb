@@ -13,7 +13,7 @@
 <li class="nav-item  <?= ($content == "view_index") ? "active" : "" ?>">
     <a class="nav-link" href="<?php echo site_url('home'); ?>">
         <i class="fas fa-fw fa-tachometer-alt"></i>
-        <span>Home</span>
+        <span>Beranda</span>
     </a>
 </li>
 

@@ -95,6 +95,7 @@
             <div class="card-body">
                 <div id="attendanceMap" style="height:220px;border:1px solid #ddd;border-radius:8px;"></div>
             <form method="post" action="<?= site_url('admin/home/update_lokasi_absensi'); ?>" class="mt-3">
+<?= csrf_field_html() ?>
                 <div class="form-row">
                     <div class="form-group col-md-4">
                         <label for="office_lat">Latitude</label>

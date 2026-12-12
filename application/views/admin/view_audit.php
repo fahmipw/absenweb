@@ -1,5 +1,5 @@
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <hr />
 <div class="table-responsive">
 <table class="table table-bordered table-striped">
@@ -17,11 +17,11 @@
         <?php $no=1; foreach ($audit as $row): ?>
         <tr>
             <td><?= $no++; ?></td>
-            <td><?= $row->created_at; ?></td>
-            <td><?= $row->username; ?></td>
-            <td><?= $row->action; ?></td>
-            <td><?= $row->detail; ?></td>
-            <td><?= $row->ip_address; ?></td>
+            <td><?= e($row->created_at) ?></td>
+            <td><?= e($row->username) ?></td>
+            <td><?= e($row->action) ?></td>
+            <td><?= e($row->detail) ?></td>
+            <td><?= e($row->ip_address) ?></td>
         </tr>
         <?php endforeach; ?>
     </tbody>

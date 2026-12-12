@@ -4,7 +4,7 @@
 <meta name="description" content="">
 <meta name="author" content="">
 
-<title><?= $judul ?></title>
+<title><?= e($judul) ?></title>
 
 <!-- Bootstrap core CSS-->
 <link href="<?= asset_url(); ?>vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">

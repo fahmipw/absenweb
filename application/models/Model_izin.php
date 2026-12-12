@@ -63,6 +63,16 @@ class Model_izin extends CI_Model
         $this->db->update('pengajuan_izin', $data);
     }
 
+    // Baris izin berstatus Disetujui yang mencakup tanggal $tgl (Y-m-d), atau null.
+    public function approved_on($username, $tgl)
+    {
+        $this->db->where('username', $username);
+        $this->db->where('status', 'Disetujui');
+        $this->db->where('tanggal_mulai <=', $tgl);
+        $this->db->where('tanggal_selesai >=', $tgl);
+        return $this->db->get('pengajuan_izin')->row();
+    }
+
     public function deletedata($id)
     {
         $this->db->where('id_izin', $id);

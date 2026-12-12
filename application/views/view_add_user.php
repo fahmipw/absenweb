@@ -34,6 +34,7 @@
 <strong>Tambah Data User</strong><br />
 <br />
 <form id="form1" name="form1" method="post" action="<?php echo site_url('admin/user/save'); ?>" enctype="multipart/form-data">
+<?= csrf_field_html() ?>
 
     <div class="form-group">
         <label for="nik">ID Karyawan </label>
@@ -50,7 +51,7 @@
         <select name="jkel" id="jkel" class="form-control" required>
             <option value="">Pilih Jenis Kelamin</option>
             <?php foreach ($arr_jkel as $item) : ?>
-                <option value="<?= $item ?>"><?= $item ?></option>
+                <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Absen Masuk' : ($item === 'Out' ? 'Absen Pulang' : e($item)) ?></option>
             <?php endforeach ?>
         </select>
     </div>
@@ -60,7 +61,7 @@
         <select name="jabatan" id="jabatan" class="form-control" required>
             <option value="">Pilih Jabatan</option>
             <?php foreach ($arr_jabatan as $item) : ?>
-                <option value="<?= $item->nama_jabatan ?>"><?= $item->nama_jabatan ?></option>
+                <option value="<?= e($item->nama_jabatan) ?>"><?= e($item->nama_jabatan) ?></option>
             <?php endforeach ?>
         </select>
     </div>
@@ -80,7 +81,7 @@
         <select name="level" id="level" class="form-control" required>
             <option value="">Pilih Level</option>
             <?php foreach ($arr_level as $item) : ?>
-                <option value="<?= $item ?>"><?= $item ?></option>
+                <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Absen Masuk' : ($item === 'Out' ? 'Absen Pulang' : e($item)) ?></option>
             <?php endforeach ?>
         </select>
     </div>

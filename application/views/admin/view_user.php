@@ -1,11 +1,11 @@
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <br />
 <?php if($this->session->flashdata('user_message')): ?>
     <?= $this->session->flashdata('user_message'); ?>
     <?php $this->session->unset_userdata('user_message'); ?>
 <?php endif; ?>
-<a class="btn btn-primary" href="<?php echo site_url('admin/user/add'); ?>"><i class="fas fa-plus"></i> Tambah User</a>
+<a class="btn btn-primary" href="<?php echo site_url('admin/user/add'); ?>"><i class="fas fa-plus"></i> Tambah Pengguna</a>
 <hr>
 <div class="table-responsive">
     <table id="dataTable" width="100%" cellspacing="0" class="table table-bordered table-striped table-sm nw">
@@ -13,7 +13,7 @@
             <tr>
                 <th></th>
                 <th>No.</th>
-                <th>Username</th>
+                <th>Nama Pengguna</th>
                 <th>Password</th>
                 <th>Level</th>
                 <th>ID Karyawan</th>
@@ -33,20 +33,23 @@
                 <td>
                     <div class="d-flex">
                         <a class="btn btn-warning mr-1" href="<?php echo site_url('admin/user/edit/' . urlencode($rowlogin->username)); ?>"><i class="fas fa-pen"></i></a>
-                        <a onclick="Swal.fire({title: 'Hapus data?', text: 'Data tidak bisa dikembalikan!', icon: 'warning', showCancelButton: true, confirmButtonColor: '#ffc107', cancelButtonColor: '#d33', confirmButtonText: 'Ya, hapus!', buttonsStyling: true, customClass: {confirmButton: 'text-white', cancelButton: 'text-white'}}).then((result) => { if (result.isConfirmed) { Swal.fire('Terhapus!', 'Data berhasil dihapus.', 'success'); setTimeout(() => { window.location.href = '<?php echo site_url('admin/user/delete/' . urlencode($rowlogin->username)); ?>'; }, 1000); } })" class="btn btn-danger"><i class="fas fa-trash text-white"></i></a>
+                        <form method="post" action="<?php echo site_url('admin/user/delete/' . urlencode($rowlogin->username)); ?>" onsubmit="return confirm('Hapus data pengguna ini? Data tidak bisa dikembalikan.');">
+                            <?= csrf_field_html() ?>
+                            <button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button>
+                        </form>
                     </div>
                 </td>
                 <td><?php echo $no++; ?></td>
-                <td><?php echo $rowlogin->username; ?></td>
+                <td><?php echo e($rowlogin->username) ?></td>
                 <td>&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</td>
-                <td><?php echo $rowlogin->level; ?></td>
-                <td><?php echo $rowlogin->nik; ?></td>
-                <td><?php echo $rowlogin->nama_lengkap; ?></td>
-                <td><?php echo $rowlogin->jabatan; ?></td>
-                <td><?php echo $rowlogin->jkel; ?></td>
-                <td><?php echo $rowlogin->alamat; ?></td>
-                <td><?php echo $rowlogin->telepon; ?></td>
-                <td><?php echo $rowlogin->email; ?></td>
+                <td><?php echo e($rowlogin->level) ?></td>
+                <td><?php echo e($rowlogin->nik) ?></td>
+                <td><?php echo e($rowlogin->nama_lengkap) ?></td>
+                <td><?php echo e($rowlogin->jabatan) ?></td>
+                <td><?php echo e($rowlogin->jkel) ?></td>
+                <td><?php echo e($rowlogin->alamat) ?></td>
+                <td><?php echo e($rowlogin->telepon) ?></td>
+                <td><?php echo e($rowlogin->email) ?></td>
             </tr>
         <?php
         }
@@ -65,15 +68,15 @@
                 'copy',
                 {
                     extend: 'excel',
-                    title: '<?= $title ?> | <?= $lembaga?>'
+                    title: <?= json_encode($title . ' | ' . $lembaga) ?>
                 },
                 {
                     extend: 'pdf',
-                    title: '<?= $title ?> | <?= $lembaga?>'
+                    title: <?= json_encode($title . ' | ' . $lembaga) ?>
                 },
                 {
                     extend: 'print',
-                    title: '<?= $title ?> | <?= $lembaga?>'
+                    title: <?= json_encode($title . ' | ' . $lembaga) ?>
                 }, 'colvis'
             ]
         });

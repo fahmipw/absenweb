@@ -43,6 +43,18 @@ class Izin extends CI_Controller
             redirect(site_url('karyawan/izin/add'));
             return;
         }
+        if (!in_array($jenis, array('Izin', 'Cuti', 'Sakit'), true)) {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger">Jenis pengajuan tidak valid.</div>');
+            redirect(site_url('karyawan/izin/add'));
+            return;
+        }
+        $tgl_mulai = DateTime::createFromFormat('Y-m-d', $mulai);
+        $tgl_selesai = DateTime::createFromFormat('Y-m-d', $selesai);
+        if (!$tgl_mulai || !$tgl_selesai || $tgl_selesai < $tgl_mulai) {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger">Tanggal tidak valid: tanggal selesai tidak boleh sebelum tanggal mulai.</div>');
+            redirect(site_url('karyawan/izin/add'));
+            return;
+        }
 
         $data = array(
             'id_izin' => uniqid('IZN'),

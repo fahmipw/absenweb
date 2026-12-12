@@ -13,14 +13,14 @@
 <li class="nav-item <?= ($content == "view_index") ? "active" : "" ?>">
     <a class="nav-link" href="<?= site_url('admin/home'); ?>">
         <i class="fas fa-fw fa-tachometer-alt"></i>
-        <span>Home</span>
+        <span>Beranda</span>
     </a>
 </li>
 
 <li class="nav-item <?= ($content == "view_user") ? "active" : "" ?>">
     <a class="nav-link" href="<?= site_url('admin/user'); ?>">
         <i class="fas fa-fw fa-user-circle"></i>
-        <span>Management User</span>
+        <span>Kelola Pengguna</span>
     </a>
 </li>
 
@@ -34,7 +34,7 @@
 <li class="nav-item <?= ($content == "view_barcode") ? "active" : "" ?>">
     <a class="nav-link" href="<?= site_url('admin/barcode'); ?>">
         <i class="fas fa-fw fa-qrcode"></i>
-        <span>Barcode Absensi</span>
+        <span>QR Absensi</span>
     </a>
 </li>
 
@@ -49,6 +49,13 @@
     <a class="nav-link" href="<?= site_url('admin/audit'); ?>">
         <i class="fas fa-fw fa-clipboard-list"></i>
         <span>Audit Log</span>
+    </a>
+</li>
+
+<li class="nav-item <?= ($content == "view_absen") ? "active" : "" ?>">
+    <a class="nav-link" href="<?= site_url('admin/absen'); ?>">
+        <i class="fas fa-fw fa-fingerprint"></i>
+        <span>Data Absen</span>
     </a>
 </li>
 

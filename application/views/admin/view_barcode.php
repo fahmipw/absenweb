@@ -13,12 +13,12 @@
 
 <div class="card shadow mb-4">
     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-        <h6 class="m-0 font-weight-bold text-primary"><?= $title ?></h6>
+        <h6 class="m-0 font-weight-bold text-primary"><?= e($title) ?></h6>
         <button class="btn btn-sm btn-primary" id="btnFullscreen"><i class="fas fa-expand"></i> Layar Penuh</button>
     </div>
     <div class="card-body">
         <div class="barcode-container">
-            <div class="instruction"><i class="fas fa-qrcode"></i> Silakan Scan Barcode Ini untuk Absen Check In / Out</div>
+            <div class="instruction"><i class="fas fa-qrcode"></i> Silakan Pindai Kode QR Ini untuk Absen Masuk / Pulang</div>
             <div id="qrcode"></div>
             <div id="dateDisplay"></div>
             <div id="timeDisplay"></div>
@@ -33,7 +33,7 @@
         <ol class="mb-0">
             <li>Login sebagai karyawan sebelum melakukan absensi.</li>
             <li>Izin lokasi (GPS) wajib aktif; tanpa lokasi absen ditolak.</li>
-            <li>Pilih <strong>Check In (In)</strong> atau <strong>Check Out (Out)</strong>.</li>
+            <li>Pilih <strong>Absen Masuk</strong> atau <strong>Absen Pulang</strong>.</li>
             <li>Scan barcode harian yang ditampilkan pada halaman ini (kode berubah setiap hari).</li>
             <li>Karyawan harus berada dalam radius <strong><?= (int)$office_radius; ?> meter</strong> dari lokasi pusat absensi.</li>
             <li>Absen In dan Out hanya dapat dilakukan <strong>1 kali per hari</strong> (tidak boleh duplikat).</li>

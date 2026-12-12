@@ -23,7 +23,7 @@
 	@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 </style>
 <br />
-<strong><?= $title ?></strong><br />
+<strong><?= e($title) ?></strong><br />
 <hr />
 <div id="liveMessage" style="display: none;"></div>
 
@@ -64,6 +64,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
             </div>
             <div class="modal-body">
                 <form method="POST" action="<?= site_url('karyawan/absen/save') ?>" id="formTambahAbsen">
+<?= csrf_field_html() ?>
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-12">
@@ -75,17 +76,17 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="username">Nama Karyawan</label>
-                                    <input type="text" class="form-control" name="username" required value="<?= $this->session->userdata('username'); ?>" readonly>
+                                    <input type="text" class="form-control" name="username" required value="<?= e($this->session->userdata('username')) ?>" readonly>
                                 </div>
                             </div>
                             <div class="col-md-12">
                                 <?php $arr_io = ['In','Out']; ?>
                                 <div class="form-group">
-                                    <label for="checkinout">Check In/Out</label>
+                                    <label for="checkinout">Jenis Absen</label>
                                     <select class="form-control" name="checkinout" id="checkinout" required>
-                                        <option value="">Pilih In/Out</option>
+                                        <option value="">Pilih Jenis Absen</option>
                                         <?php foreach ($arr_io as $item) : ?>
-                                            <option value="<?= $item ?>"><?= $item ?></option>
+                                            <option value="<?= e($item) ?>"><?= $item === 'In' ? 'Absen Masuk' : ($item === 'Out' ? 'Absen Pulang' : e($item)) ?></option>
                                         <?php endforeach ?>
                                     </select>
                                 </div>
@@ -98,7 +99,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                             </div>
                             <div class="col-md-12" style="display:none;">
                                 <div class="form-group">
-                                    <label for="barcode_code">Kode Barcode</label>
+                                    <label for="barcode_code">Kode QR</label>
                                     <input type="text" class="form-control" name="barcode_code" id="barcode_code" value="" autocomplete="off" required>
                                     <input type="hidden" name="latitude" id="latitude">
                                     <input type="hidden" name="longitude" id="longitude">
@@ -107,7 +108,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                             </div>
                             <div class="col-md-12">
                                  <div class="form-group">
-                                    <label>Scan Barcode Kamera</label>
+                                    <label>Pindai QR dengan Kamera</label>
                                     <div id="barcodeScannerPreview" class="mt-2">
                                         <div id="scannerLoadingOverlay">
                                             <div class="spinner"></div>
@@ -126,7 +127,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -142,36 +143,32 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                  <th>Nama Karyawan</th>
                  <th>Jabatan</th>
                  <th>Waktu Absen</th>
-                 <th>Check In/Out</th>
-                 <th>Device</th>
+                 <th>Masuk/Pulang</th>
+                 <th>Perangkat</th>
                  <th>Status</th>
                  <th>Keterangan</th>
-                 <th hidden></th>
             </tr>
         </thead>
         <tbody>
             <?php $page = isset($_GET['page']) ? $_GET['page'] : 0;
             $no = $page + 1;
             foreach ($tabelabsen as $rowabsen) { ?>
-                <tr title="<?= $rowabsen->id_absen; ?>">
+                <tr title="<?= e($rowabsen->id_absen) ?>">
                     <td><?= $no++; ?></td>
-                    <td><?= $rowabsen->id_absen; ?> </td>
-                    <td><?= getnama($rowabsen->username); ?> </td>
-                    <td><?= getjabatan($rowabsen->username); ?> </td>
-                    <td><?= $rowabsen->waktu; ?> </td>
-                    <td><?= $rowabsen->checkinout; ?> </td>
+                    <td><?= e($rowabsen->id_absen) ?> </td>
+                    <td><?= e(getnama($rowabsen->username)) ?> </td>
+                    <td><?= e(getjabatan($rowabsen->username)) ?> </td>
+                    <td><?= e($rowabsen->waktu) ?> </td>
+                    <td><?= $rowabsen->checkinout === 'In' ? 'Masuk' : ($rowabsen->checkinout === 'Out' ? 'Pulang' : e($rowabsen->checkinout)) ?></td>
                     <td><small><?= htmlspecialchars($rowabsen->device_info) ?></small></td>
                     <td>
                         <?php if ($rowabsen->checkinout == 'Out') { ?>
                             <span class="status-pill primary">Pulang</span>
                         <?php } else { ?>
-                            <?= !empty($rowabsen->status_absen) ? '<span class="status-pill success">' . $rowabsen->status_absen . '</span>' : '-' ?>
+                            <?= !empty($rowabsen->status_absen) ? '<span class="status-pill success">' . e($rowabsen->status_absen) . '</span>' : '-' ?>
                         <?php } ?>
                     </td>
-                    <td><?= $rowabsen->keterangan; ?> </td>
-                    <td hidden>
-                        <a href="<?= site_url('karyawan/absen/delete/'.$rowabsen->id_absen) ?>" class="btn btn-danger" onclick="return confirm('Anda yakin hapus <?= $rowabsen->id_absen; ?>?');"><i class="fa fa-trash" aria-hidden="true"></i></a>
-                    </td>
+                    <td><?= e($rowabsen->keterangan) ?> </td>
                 </tr>
             <?php } ?>
         </tbody>
@@ -186,7 +183,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
             paging: true,
             searching: true,
             bInfo: true,
-            buttons: ['copy', { extend: 'excel', title: '<?= $title ?> | <?= $lembaga ?>' }, { extend: 'pdf', title: '<?= $title ?> | <?= $lembaga ?>' }, { extend: 'print', title: '<?= $title ?> | <?= $lembaga ?>' }, 'colvis']
+            buttons: ['copy', { extend: 'excel', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, { extend: 'pdf', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, { extend: 'print', title: <?= json_encode($title . ' | ' . $lembaga) ?> }, 'colvis']
         });
     });
 </script>
@@ -256,7 +253,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                     Swal.fire({
                         icon: 'warning',
                         title: 'Perhatian',
-                        text: 'Pilih Check In/Out terlebih dahulu!',
+                        text: 'Pilih Jenis Absen terlebih dahulu!',
                         confirmButtonText: 'OK'
                     });
                     return;
@@ -296,7 +293,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                                 barcodeInput.value = decodedText.toUpperCase();
                             }
                             
-                            updateStatus('Barcode terbaca!', false);
+                            updateStatus('Kode QR terbaca!', false);
                             $('#tambahAbsen').modal('hide');
                             document.getElementById('loadingOverlay').style.display = 'flex';
                             
