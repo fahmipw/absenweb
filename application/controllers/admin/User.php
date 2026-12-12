@@ -36,9 +36,9 @@ class User extends CI_Controller
 
     private function user_order_map()
     {
-        return array(2 => 'username', 3 => 'level', 4 => 'nik',
-            5 => 'nama_lengkap', 6 => 'jabatan', 7 => 'jkel',
-            8 => 'alamat', 9 => 'telepon', 10 => 'email');
+        return array(1 => 'username', 2 => 'level', 3 => 'nik',
+            4 => 'nama_lengkap', 5 => 'jabatan', 6 => 'jkel',
+            7 => 'alamat', 8 => 'telepon', 9 => 'email');
     }
 
     public function datatable()
@@ -56,15 +56,15 @@ class User extends CI_Controller
         $data = array();
         foreach ($rows as $i => $row) {
             $data[] = array(
+                $req['start'] + $i + 1,
+                e($row->username), e($row->level), e($row->nik),
+                e($row->nama_lengkap), e($row->jabatan), e($row->jkel),
+                e($row->alamat), e($row->telepon), e($row->email),
                 '<div class="d-flex">'
                     . '<a class="btn btn-warning mr-1" href="' . site_url('admin/user/edit/' . urlencode($row->username)) . '"><i class="fas fa-pen"></i></a>'
                     . '<form method="post" action="' . site_url('admin/user/delete/' . urlencode($row->username)) . '" onsubmit="return confirm(\'Hapus data pengguna ini? Data tidak bisa dikembalikan.\');">'
                     . csrf_field_html()
                     . '<button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button></form></div>',
-                $req['start'] + $i + 1,
-                e($row->username), e($row->level), e($row->nik),
-                e($row->nama_lengkap), e($row->jabatan), e($row->jkel),
-                e($row->alamat), e($row->telepon), e($row->email),
             );
         }
         dt_respond($req, $total, $filtered, $data);
