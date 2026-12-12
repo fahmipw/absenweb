@@ -18,39 +18,6 @@
     </div>
 </section>
 
-<!-- Cara absen -->
-<section class="mb-2">
-    <h2 class="judul-seksi text-center">Cara Absen</h2>
-    <p class="sub-seksi text-center">Tiga langkah, selesai dalam hitungan detik.</p>
-    <div class="row">
-        <div class="col-md-4 mb-4">
-            <div class="card langkah">
-                <div class="nomor-langkah">1</div>
-                <h5>Login</h5>
-                <p>Masuk dengan akun karyawan yang diberikan admin.</p>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card langkah">
-                <div class="nomor-langkah">2</div>
-                <h5>Scan QR</h5>
-                <p>Arahkan kamera HP ke QR Code absensi hari ini.</p>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card langkah">
-                <div class="nomor-langkah">3</div>
-                <h5>Check In / Check Out</h5>
-                <p>Lokasi GPS terverifikasi, kehadiran langsung tercatat.</p>
-            </div>
-        </div>
-    </div>
-    <div class="text-center mt-2">
-        <a class="btn hero-cta" href="<?= site_url('home/login'); ?>">
-            <i class="fas fa-sign-in-alt mr-2"></i>Mulai Absen Sekarang
-        </a>
-    </div>
-</section>
 
 <script>
 (function () {

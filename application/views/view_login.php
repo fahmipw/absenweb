@@ -11,7 +11,6 @@
 						<div class="text-center px-5">
 							<div style="font-size:4.5rem;color:#5eead4"><i class="fas fa-qrcode"></i></div>
 							<div class="login-brand mt-3" style="color:#fff"><?= e(brand_name()) ?></div>
-							<p class="mt-2 mb-0" style="color:rgba(255,255,255,.78)">Check In / Check Out dengan QR Code harian<br>dan validasi lokasi GPS.</p>
 						</div>
 					</div>
 					<div class="col-lg-6">
