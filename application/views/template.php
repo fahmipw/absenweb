@@ -1,7 +1,7 @@
 <?php include("title.php"); ?>
 
 <!DOCTYPE html>
-<html lang="en" style="zoom: 100%;">
+<html lang="id">
 
 <head>
 
@@ -11,95 +11,30 @@
 
 <body id="page-top">
 
-    <!-- Page Wrapper -->
-    <div id="wrapper">
-
-        <!-- Sidebar -->
-        <ul class="navbar-nav sidebar sidebar-light accordion" id="accordionSidebar">
-
-            <?php include("sidebar.php"); ?>
-
-        </ul>
-        <!-- End of Sidebar -->
-
-        <!-- Content Wrapper -->
-        <div id="content-wrapper" class="d-flex flex-column">
-
-            <!-- Main Content -->
-            <div id="content">
-
-                <!-- Topbar -->
-                <nav class="navbar navbar-expand navbar-light bg-<?= $warna_tema_topbar; ?> topbar mb-4 static-top shadow">
-
-                    <!-- Sidebar Toggle (Topbar) -->
-                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-                        <i class="fa fa-bars"></i>
-                    </button>
-
-                    <!-- Topbar Search -->
-
-                    <!-- Topbar Navbar -->
-                    <ul class="navbar-nav ml-auto">
-
-                        <!-- Nav Item - Search Dropdown (Visible Only XS) -->
-                        <li class="nav-item dropdown no-arrow d-sm-none">
-                            <a class="nav-link dropdown-toggle" href="#" id="searchDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i class="fas fa-qrcode fa-lg"></i>
-                            </a>
-                            <!-- Dropdown - Messages -->
-                            <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in" aria-labelledby="searchDropdown">
-                                <center><?= $tagline ;?></center>
-                            </div>
-                        </li>
-
-                        <!-- Nav Item - Alerts -->
-
-                        <!-- Nav Item - Messages -->
-
-                        <div class="topbar-divider d-none d-sm-block"></div>
-
-                        <!-- Nav Item - User Information -->
-
-                    </ul>
-
-                </nav>
-                <!-- End of Topbar -->
-
-                <!-- Begin Page Content -->
-                <div class="container-fluid">
-
-                    <?php include($content . ".php"); ?>
-
-                </div>
-                <!-- /.container-fluid -->
-
-            </div>
-            <!-- End of Main Content -->
-
-            <!-- Footer -->
-            <footer class="sticky-footer bg-white">
-                <div class="container my-auto">
-                    <div class="copyright text-center my-auto">
-                        <span><?= str_replace(' | ', ' | <br class="d-md-none">', $judul); ?></span>
-                    </div>
-                </div>
-            </footer>
-            <!-- End of Footer -->
-
+    <!-- Header landing publik -->
+    <header class="landing-header">
+        <div class="landing-wrap d-flex align-items-center justify-content-between py-3">
+            <a class="landing-brand" href="<?= site_url('home'); ?>">
+                <i class="fas fa-qrcode"></i> ABSENSI <span class="brand-ringan">QR+GPS</span>
+            </a>
+            <a class="btn landing-login-btn" href="<?= site_url('home/login'); ?>">
+                <i class="fas fa-sign-in-alt mr-1"></i> Login
+            </a>
         </div>
-        <!-- End of Content Wrapper -->
+    </header>
 
-    </div>
-    <!-- End of Page Wrapper -->
+    <main class="landing-wrap py-4 py-md-5">
 
-    <!-- Scroll to Top Button-->
-    <a class="scroll-to-top rounded" href="#page-top">
-        <i class="fas fa-angle-up"></i>
-    </a>
+        <?php include($content . ".php"); ?>
 
-    <!-- Custom scripts for all pages-->
-    <script src="<?= asset_url(); ?>js/sb-admin-2.min.js"></script>
-    <script>if(window.innerWidth<768){document.body.classList.add("sidebar-toggled");var sb=document.querySelector(".sidebar");if(sb)sb.classList.add("toggled");}</script>
+    </main>
+
+    <footer class="landing-footer">
+        <div class="landing-wrap py-4 text-center">
+            <div class="font-weight-bold text-white"><?= e($judul); ?></div>
+            <small>Absensi karyawan dengan QR Code harian dan validasi GPS.</small>
+        </div>
+    </footer>
 
 <?php $this->session->unset_userdata('message'); ?>
 </body>

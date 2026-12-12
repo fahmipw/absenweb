@@ -245,3 +245,60 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 .sidebar .nav-link[data-toggle="collapse"]::after{align-self:center;margin-top:0!important}
 .sidebar .nav-item .nav-link[data-toggle="collapse"]{display:flex!important;align-items:center!important}
 .sidebar .nav-item .nav-link[data-toggle="collapse"]::after{float:none!important;align-self:center!important;line-height:1!important;margin-top:0!important;padding:0!important;height:auto!important}
+
+/* ---------- Landing publik (sebelum login) ---------- */
+.landing-header{background:linear-gradient(90deg,var(--sidebar),var(--sidebar-2));color:#fff;
+  box-shadow:0 10px 30px -18px rgba(8,47,73,.65)}
+.landing-brand{color:#fff!important;font-weight:900;letter-spacing:.4px;font-size:1.12rem;text-decoration:none!important}
+.landing-brand i{color:#5eead4}
+.landing-brand .brand-ringan{font-weight:400}
+.landing-login-btn{background:#14b8a6;border:none;color:#fff;font-weight:800;border-radius:999px;
+  padding:.55rem 1.5rem;box-shadow:0 8px 20px -10px rgba(20,184,166,.8)}
+.landing-login-btn:hover{background:#0d9488;color:#fff}
+.hero-landing{position:relative;overflow:hidden;color:#fff;border-radius:1.4rem;
+  background:linear-gradient(120deg,#082f49 0%,#0a3d52 45%,#0e7490 100%);
+  box-shadow:0 24px 48px -24px rgba(8,47,73,.55)}
+.hero-landing::after{content:"";position:absolute;right:-5rem;top:-6rem;width:20rem;height:20rem;
+  border-radius:50%;background:rgba(45,212,191,.18)}
+.hero-landing::before{content:"";position:absolute;left:-4rem;bottom:-7rem;width:15rem;height:15rem;
+  border-radius:50%;background:rgba(56,189,248,.16)}
+.hero-landing .hero-isi{position:relative;z-index:1;padding:2.6rem}
+.hero-perusahaan{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;padding:.3rem 1rem;font-weight:700;font-size:.85rem;margin-bottom:1rem}
+.hero-landing h1{color:#fff!important;font-weight:900;font-size:2.4rem;line-height:1.15;margin-bottom:.8rem}
+.hero-landing .hero-sub{color:rgba(255,255,255,.85);font-size:1.05rem;max-width:34rem;margin-bottom:1.6rem}
+.hero-jam{font-weight:900;font-size:2rem;line-height:1}
+.hero-tanggal{color:rgba(255,255,255,.8);font-weight:600}
+.hero-cta{background:#14b8a6;border:none;color:#fff;font-weight:900;border-radius:999px;
+  padding:.85rem 2.4rem;font-size:1.05rem;box-shadow:0 14px 28px -12px rgba(20,184,166,.9)}
+.hero-cta:hover{background:#0d9488;color:#fff}
+.kartu-absen-mini{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.25);
+  border-radius:1.1rem;padding:1.4rem;backdrop-filter:blur(4px)}
+.kartu-absen-mini .qr-besar{font-size:4.2rem;color:#fff;line-height:1}
+.chip-status{display:inline-flex;align-items:center;gap:.4rem;background:rgba(20,184,166,.25);
+  border:1px solid rgba(94,234,212,.55);color:#ccfbf1;border-radius:999px;
+  padding:.3rem .9rem;font-weight:800;font-size:.82rem}
+.judul-seksi{font-weight:900;color:var(--teks);margin-bottom:.3rem}
+.sub-seksi{color:var(--teks-redup);font-weight:600;margin-bottom:1.4rem}
+.kartu-fitur{height:100%;padding:1.5rem;transition:transform .15s ease,box-shadow .15s ease}
+.kartu-fitur:hover{transform:translateY(-3px)}
+.ikon-fitur{width:3.2rem;height:3.2rem;border-radius:1rem;display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;color:#fff;margin-bottom:1rem;background:linear-gradient(135deg,#0e7490,#14b8a6)}
+.kartu-fitur h5{font-weight:900}
+.kartu-fitur p{color:var(--teks-redup);font-weight:600;margin-bottom:0}
+.langkah{height:100%;padding:1.5rem;text-align:center}
+.nomor-langkah{width:2.6rem;height:2.6rem;margin:0 auto 1rem;border-radius:50%;
+  background:linear-gradient(135deg,#0e7490,#14b8a6);color:#fff;font-weight:900;font-size:1.15rem;
+  display:flex;align-items:center;justify-content:center}
+.langkah h5{font-weight:900}
+.langkah p{color:var(--teks-redup);font-weight:600;margin-bottom:0}
+.landing-footer{background:linear-gradient(90deg,var(--sidebar),var(--sidebar-2));color:rgba(255,255,255,.85)}
+@media(max-width:767.98px){
+  .hero-landing .hero-isi{padding:1.7rem 1.3rem}
+  .hero-landing h1{font-size:1.75rem}
+  .hero-jam{font-size:1.6rem}
+  .hero-cta{width:100%}
+}
+/* Pembungkus landing (hindari .container 800px dari CSS autocomplete lama) */
+.landing-wrap{width:100%;max-width:1140px;margin-left:auto;margin-right:auto;
+  padding-left:1rem;padding-right:1rem}
