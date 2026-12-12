@@ -43,6 +43,38 @@
     </div>
 </div>
 
+<div class="card mb-4">
+    <div class="card-header font-weight-bold">Hapus Jadwal (Massal)</div>
+    <div class="card-body">
+        <form method="post" action="<?= site_url('admin/jadwal/delete_massal') ?>" onsubmit="return confirm('Hapus jadwal karyawan terpilih pada rentang tanggal ini?');">
+            <?= csrf_field_html() ?>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label>Karyawan (bisa pilih banyak, tahan Ctrl)</label>
+                    <select name="usernames[]" class="form-control" multiple size="6" required>
+                        <?php foreach ($karyawan as $u): ?>
+                            <option value="<?= e($u->username) ?>"><?= e($u->nama_lengkap) ?> (<?= e($u->username) ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-3 form-group">
+                    <div class="form-check mt-4">
+                        <input type="checkbox" class="form-check-input" name="hanya_libur" id="hanya_libur" value="1" checked>
+                        <label class="form-check-label" for="hanya_libur">Hanya Sabtu/Minggu &amp; hari libur</label>
+                    </div>
+                    <small class="text-muted d-block mt-2">Centang untuk membatalkan jadwal akhir pekan/libur saja; jadwal hari biasa tidak ikut terhapus.</small>
+                </div>
+                <div class="col-md-2 form-group"><label>Tanggal Mulai</label>
+                    <input type="date" name="tanggal_mulai" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
+                <div class="col-md-2 form-group"><label>Tanggal Selesai</label>
+                    <input type="date" name="tanggal_selesai" class="form-control" required value="<?= date('Y-m-d', strtotime('+30 day')) ?>"></div>
+                <div class="col-md-1 form-group"><label>&nbsp;</label>
+                    <button type="submit" class="btn btn-danger btn-block">Hapus</button></div>
+            </div>
+        </form>
+    </div>
+</div>
+
 <?php $tukar_pending = array_filter($tukar, function ($t) { return $t->status === 'Pending'; }); ?>
 <?php if (!empty($tukar)): ?>
 <h6 class="font-weight-bold">Pengajuan Tukar Shift <?= !empty($tukar_pending) ? '<span class="badge badge-warning">' . count($tukar_pending) . ' menunggu</span>' : '' ?></h6>

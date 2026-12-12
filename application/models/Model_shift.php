@@ -163,6 +163,24 @@ class Model_shift extends CI_Model
         $this->db->delete('jadwal_karyawan');
     }
 
+    // Hapus jadwal massal: karyawan terpilih x rentang tanggal.
+    // Bila $hanya_libur, hanya tanggal Sabtu/Minggu & hari libur kalender
+    // yang dihapus (mis. membatalkan jadwal akhir pekan yang terlanjur dibuat).
+    public function delete_jadwal_massal($usernames, $mulai, $selesai, $hanya_libur = false)
+    {
+        $this->db->where_in('username', $usernames);
+        $this->db->where('tanggal >=', $mulai);
+        $this->db->where('tanggal <=', $selesai);
+        if ($hanya_libur) {
+            $this->db->group_start();
+            $this->db->where('DAYOFWEEK(tanggal) IN (1, 7)', null, false);
+            $this->db->or_where('tanggal IN (SELECT tanggal FROM hari_libur)', null, false);
+            $this->db->group_end();
+        }
+        $this->db->delete('jadwal_karyawan');
+        return $this->db->affected_rows();
+    }
+
     // ---------- Hari libur ----------
     public function get_libur($awal = null, $akhir = null)
     {

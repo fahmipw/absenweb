@@ -80,6 +80,38 @@ class Jadwal extends CI_Controller
         redirect(site_url('admin/jadwal'));
     }
 
+    // Hapus massal: karyawan terpilih x rentang tanggal, opsional hanya
+    // Sabtu/Minggu & hari libur (membatalkan jadwal akhir pekan).
+    public function delete_massal()
+    {
+        if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
+        $usernames = $this->input->post('usernames');
+        $mulai = trim((string) $this->input->post('tanggal_mulai'));
+        $selesai = trim((string) $this->input->post('tanggal_selesai'));
+        $hanya_libur = (bool) $this->input->post('hanya_libur');
+
+        $valid_user = array();
+        foreach ($this->karyawan() as $u) { $valid_user[$u->username] = true; }
+        $dipilih = array();
+        if (is_array($usernames)) {
+            foreach ($usernames as $username) {
+                if (isset($valid_user[$username])) { $dipilih[] = $username; }
+            }
+        }
+        $tgl_mulai = DateTime::createFromFormat('Y-m-d', $mulai);
+        $tgl_selesai = DateTime::createFromFormat('Y-m-d', $selesai);
+        if (empty($dipilih) || !$tgl_mulai || !$tgl_selesai || $tgl_selesai < $tgl_mulai
+            || $tgl_mulai->diff($tgl_selesai)->days > 366) {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger">Data hapus jadwal tidak valid. Pilih karyawan dan rentang tanggal maksimal 366 hari.</div>');
+            redirect(site_url('admin/jadwal'));
+            return;
+        }
+        $jumlah = $this->Model_shift->delete_jadwal_massal($dipilih, $mulai, $selesai, $hanya_libur);
+        $this->Model_audit->log($this->session->userdata('username'), 'Hapus Jadwal Massal', $jumlah . ' jadwal, ' . count($dipilih) . ' karyawan, ' . $mulai . ' s/d ' . $selesai . ($hanya_libur ? ', hanya akhir pekan/libur' : ''));
+        $this->session->set_flashdata('message', '<div class="alert alert-success">' . $jumlah . ' jadwal berhasil dihapus.</div>');
+        redirect(site_url('admin/jadwal'));
+    }
+
     public function delete($id)
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
