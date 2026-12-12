@@ -193,4 +193,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<link href="<?= asset_url(); ?>css/modern.css" rel="stylesheet">
+<link href="<?= asset_url(); ?>css/modern.css?v=1.3.2" rel="stylesheet">
