@@ -349,3 +349,6 @@ footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!
 .table td .btn-warning i{color:#0e7490!important}
 .table td .btn-danger{background:#0a3d52!important;border-color:#0a3d52!important;color:#fff!important}
 .table td .btn-danger i{color:#fff!important}
+
+/* Nama brand di header mobile */
+.topbar-brand-mobile{color:#fff;font-weight:800;font-size:1rem;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}

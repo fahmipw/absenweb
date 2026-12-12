@@ -21,7 +21,7 @@
 <!-- Custom styles for this template-->
 <link href="<?= asset_url(); ?>css/sb-admin-2.css" rel="stylesheet">
 
-<link href="<?= asset_url(); ?>css/modern.css?v=1.5.16" rel="stylesheet">
+<link href="<?= asset_url(); ?>css/modern.css?v=1.5.17" rel="stylesheet">
 
 <!-- Bootstrap core JavaScript-->
 <script src="<?= asset_url(); ?>vendor/jquery/jquery.js"></script>
