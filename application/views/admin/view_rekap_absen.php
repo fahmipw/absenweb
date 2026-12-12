@@ -102,7 +102,7 @@
         $total_hadir += (int) $r['hadir']; $total_terlambat += (int) $r['terlambat'];
         $total_izin += (int) $r['izin']; $total_tidak += (int) $r['tidak_hadir'];
     }
-    $cfg_export = array(
+    $cfg_export = array('brand' => brand_name(), 
         'perusahaan' => $lembaga,
         'judul' => $title,
         'periode' => bulan($bulan) . ' ' . $tahun . ' (01/' . sprintf('%02d', $bulan) . '/' . $tahun . ' s/d ' . date('d/m/Y', strtotime($tahun . '-' . $bulan . '-01 +1 month -1 day')) . ')',

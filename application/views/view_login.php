@@ -10,14 +10,14 @@
 					<div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center" style="background:linear-gradient(165deg,#082f49 0%,#0a3d52 55%,#0b5563 100%);min-height:520px">
 						<div class="text-center px-5">
 							<div style="font-size:4.5rem;color:#5eead4"><i class="fas fa-qrcode"></i></div>
-							<div class="login-brand mt-3" style="color:#fff">ABSENSI QR+GPS</div>
+							<div class="login-brand mt-3" style="color:#fff"><?= e(brand_name()) ?></div>
 							<p class="mt-2 mb-0" style="color:rgba(255,255,255,.78)">Check In / Check Out dengan QR Code harian<br>dan validasi lokasi GPS.</p>
 						</div>
 					</div>
 					<div class="col-lg-6">
 						<div class="p-4 p-md-5">
 							<div class="text-center">
-								<div class="login-brand mb-1"><i class="fas fa-qrcode"></i> ABSENSI QR+GPS<small><?= e($lembaga) ?></small></div><h1 class="h5 text-gray-900 mb-4 mt-3">Selamat Datang!</h1>
+								<div class="login-brand mb-1"><i class="fas fa-qrcode"></i> <?= e(brand_name()) ?><small><?= e($lembaga) ?></small></div><h1 class="h5 text-gray-900 mb-4 mt-3">Selamat Datang!</h1>
 							</div>
 							<?php if($this->session->flashdata('message')): ?>
 								<?= $this->session->flashdata('message'); ?>

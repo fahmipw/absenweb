@@ -2,7 +2,7 @@
 <a class="sidebar-brand d-flex align-items-center justify-content-center">
     <div class="sidebar-brand-icon rotate-n-15xxx">
         <!-- <i class="fas fa-laugh-wink"></i> -->
-        <span style="color:#1f2937; font-weight:800; font-size:1.05rem; letter-spacing:.5px; white-space:nowrap;"><i class="fas fa-qrcode"></i> ABSENSI <span style="font-weight:400;">QR+GPS</span></span>
+        <span style="color:#1f2937; font-weight:800; font-size:1.05rem; letter-spacing:.5px; white-space:nowrap;"><i class="fas fa-qrcode"></i> <?= brand_name_html() ?></span>
     </div>
     <div class="sidebar-brand-text mx-3xxx"> <sup></sup></div>
 </a>

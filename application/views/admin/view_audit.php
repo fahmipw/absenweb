@@ -16,7 +16,7 @@
     <tbody></tbody>
 </table>
 </div>
-<?php $cfg_export = array('perusahaan' => $lembaga, 'judul' => $title, 'periode' => 'Seluruh catatan audit', 'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true), 'ringkasan' => '', 'berkas' => 'audit-log-' . date('Y-m-d'), 'kolom' => ':visible'); ?>
+<?php $cfg_export = array('brand' => brand_name(), 'perusahaan' => $lembaga, 'judul' => $title, 'periode' => 'Seluruh catatan audit', 'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true), 'ringkasan' => '', 'berkas' => 'audit-log-' . date('Y-m-d'), 'kolom' => ':visible'); ?>
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {

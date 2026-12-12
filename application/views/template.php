@@ -15,7 +15,7 @@
     <header class="landing-header">
         <div class="landing-wrap d-flex align-items-center justify-content-between py-3">
             <a class="landing-brand" href="<?= site_url('home'); ?>">
-                <i class="fas fa-qrcode"></i> ABSENSI <span class="brand-ringan">QR+GPS</span>
+                <i class="fas fa-qrcode"></i> <?= brand_name_html() ?>
             </a>
             <a class="btn landing-login-btn" href="<?= site_url('home/login'); ?>">
                 <i class="fas fa-sign-in-alt mr-1"></i> Login

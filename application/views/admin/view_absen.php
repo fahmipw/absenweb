@@ -115,7 +115,7 @@
     </table>
 </div>
 
-<?php $cfg_export = array(
+<?php $cfg_export = array('brand' => brand_name(), 
     'perusahaan' => $lembaga,
     'judul' => $title,
     'periode' => 'Seluruh data absensi tercatat',

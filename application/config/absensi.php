@@ -9,6 +9,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | Lihat PANDUAN-INSTALASI.md untuk penjelasan lengkapnya.
 */
 
+// Nama brand aplikasi (tampil di sidebar, halaman depan, login,
+// dan footer dokumen hasil export). Ganti sesuai keinginan Anda.
+$config['absensi_brand_name'] = 'ABSENSI QR+GPS';
+
 // Nama perusahaan/lembaga Anda (tampil di judul & laporan).
 $config['absensi_company_name'] = 'Nama Perusahaan Anda';
 

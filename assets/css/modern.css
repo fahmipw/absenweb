@@ -302,3 +302,8 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 /* Pembungkus landing (hindari .container 800px dari CSS autocomplete lama) */
 .landing-wrap{width:100%;max-width:1140px;margin-left:auto;margin-right:auto;
   padding-left:1rem;padding-right:1rem}
+
+/* Dropdown "Tampilkan N" DataTables: angka tidak tertimpa panah */
+.dataTables_length label{display:inline-flex;align-items:center;gap:.45rem}
+.dataTables_length select{width:auto!important;min-width:4.6rem;padding:.3rem 1.7rem .3rem .6rem!important;
+  background-position:right .55rem center!important;background-size:.65rem!important}

@@ -62,7 +62,8 @@ Buka `application/config/absensi.php` dan sesuaikan **semua** nilai:
 
 | Pengaturan | Keterangan |
 |---|---|
-| `absensi_company_name` | Nama perusahaan/lembaga Anda (tampil di judul & laporan). |
+| `absensi_brand_name` | Nama brand aplikasi (tampil di sidebar, halaman depan, halaman login, dan footer dokumen hasil export). Bawaan `ABSENSI QR+GPS` — ganti sesuai keinginan Anda, contoh `ABSENSI KANTOR KITA`. Cukup ubah satu baris ini, semua tempat ikut berubah. |
+| `absensi_company_name` | Nama perusahaan/lembaga Anda (tampil di judul halaman, header, dan kop laporan hasil export). Contoh `PT Contoh Sejahtera`. |
 | `absensi_office_lat` / `absensi_office_lng` | Koordinat kantor. Ambil dari Google Maps: klik kanan titik kantor → salin koordinatnya. Contoh bawaan adalah Monas, Jakarta — **wajib diganti**. |
 | `absensi_max_radius_m` | Radius maksimum absensi dari kantor, dalam meter (bawaan 100). Perbesar bila GPS karyawan sering meleset, mis. 150–200. |
 | `absensi_work_start` | Jam masuk kerja, format `HH:MM:SS`. Check-in setelah jam ini dicatat terlambat. |

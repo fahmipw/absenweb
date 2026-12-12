@@ -21,7 +21,8 @@ window.tombolExportLaporan = function (cfg) {
     ];
     if (ringkasan) { kopBaris.push('Ringkasan: ' + ringkasan); }
     var kopTeks = kopBaris.join('\n');
-    var kakiTeks = 'Dokumen ini dihasilkan otomatis oleh aplikasi Absensi QR+GPS ' +
+    var brand = cfg.brand || 'ABSENSI QR+GPS';
+    var kakiTeks = 'Dokumen ini dihasilkan otomatis oleh aplikasi ' + brand + ' ' +
         perusahaan + ' pada ' + tanggalCetak + '.';
 
     var opsiEkspor = { columns: kolom };
