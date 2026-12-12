@@ -17,84 +17,90 @@
     </a>
 </li>
 
-<li class="nav-item <?= ($content == "view_user") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/user'); ?>">
-        <i class="fas fa-fw fa-user-circle"></i>
-        <span>Kelola Pengguna</span>
+<?php $grup_kepegawaian = array("view_user", "view_jabatan"); ?>
+<li class="nav-item <?= in_array($content, $grup_kepegawaian) ? "active" : "" ?>">
+    <a class="nav-link" href="#grup_kepegawaian" data-toggle="collapse" data-target="#grup_kepegawaian" aria-expanded="<?= in_array($content, $grup_kepegawaian) ? "true" : "false" ?>" aria-controls="grup_kepegawaian">
+        <i class="fas fa-fw fa-users" aria-hidden="true"></i>
+        <span>Kepegawaian</span>
+        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
+    <div id="grup_kepegawaian" class="collapse <?= in_array($content, $grup_kepegawaian) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_user") ? "active" : "" ?>" href="<?= site_url('admin/user'); ?>">
+            <i class="fas fa-fw fa-user-circle mr-2"></i>Kelola Pengguna
+        </a>
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_jabatan") ? "active" : "" ?>" href="<?= site_url('admin/jabatan'); ?>">
+            <i class="fas fa-fw fa-briefcase mr-2"></i>Jabatan
+        </a>
+    </div>
 </li>
 
-<li class="nav-item <?= ($content == "view_jabatan") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/jabatan'); ?>">
-        <i class="fas fa-fw fa-briefcase"></i>
-        <span>Jabatan</span>
+<?php $grup_absensi = array("view_barcode", "view_absen", "view_rekap_absen"); ?>
+<li class="nav-item <?= in_array($content, $grup_absensi) ? "active" : "" ?>">
+    <a class="nav-link" href="#grup_absensi" data-toggle="collapse" data-target="#grup_absensi" aria-expanded="<?= in_array($content, $grup_absensi) ? "true" : "false" ?>" aria-controls="grup_absensi">
+        <i class="fas fa-fw fa-fingerprint" aria-hidden="true"></i>
+        <span>Absensi</span>
+        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
+    <div id="grup_absensi" class="collapse <?= in_array($content, $grup_absensi) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_barcode") ? "active" : "" ?>" href="<?= site_url('admin/barcode'); ?>">
+            <i class="fas fa-fw fa-qrcode mr-2"></i>QR Absensi
+        </a>
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_absen") ? "active" : "" ?>" href="<?= site_url('admin/absen'); ?>">
+            <i class="fas fa-fw fa-clipboard-list mr-2"></i>Data Absen
+        </a>
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_rekap_absen") ? "active" : "" ?>" href="<?= site_url('admin/absen/rekap'); ?>">
+            <i class="fas fa-fw fa-file-alt mr-2"></i>Rekap Laporan Absensi
+        </a>
+    </div>
 </li>
 
-<li class="nav-item <?= ($content == "view_barcode") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/barcode'); ?>">
-        <i class="fas fa-fw fa-qrcode"></i>
-        <span>QR Absensi</span>
+<?php $grup_jadwal = array("view_shift", "view_jadwal", "view_hari_libur"); ?>
+<li class="nav-item <?= in_array($content, $grup_jadwal) ? "active" : "" ?>">
+    <a class="nav-link" href="#grup_jadwal" data-toggle="collapse" data-target="#grup_jadwal" aria-expanded="<?= in_array($content, $grup_jadwal) ? "true" : "false" ?>" aria-controls="grup_jadwal">
+        <i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i>
+        <span>Jadwal &amp; Hari Libur</span>
+        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
+    <div id="grup_jadwal" class="collapse <?= in_array($content, $grup_jadwal) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_shift") ? "active" : "" ?>" href="<?= site_url('admin/shift'); ?>">
+            <i class="fas fa-fw fa-clock mr-2"></i>Shift Kerja
+        </a>
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_jadwal") ? "active" : "" ?>" href="<?= site_url('admin/jadwal'); ?>">
+            <i class="fas fa-fw fa-calendar-alt mr-2"></i>Jadwal Karyawan
+        </a>
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_hari_libur") ? "active" : "" ?>" href="<?= site_url('admin/libur'); ?>">
+            <i class="fas fa-fw fa-calendar-times mr-2"></i>Hari Libur
+        </a>
+    </div>
 </li>
 
-<li class="nav-item <?= ($content == "view_izin") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/izin'); ?>">
-        <i class="fas fa-fw fa-calendar-check"></i>
-        <span>Izin / Cuti / Sakit</span>
+<?php $grup_pengajuan = array("view_izin", "view_lembur"); ?>
+<li class="nav-item <?= in_array($content, $grup_pengajuan) ? "active" : "" ?>">
+    <a class="nav-link" href="#grup_pengajuan" data-toggle="collapse" data-target="#grup_pengajuan" aria-expanded="<?= in_array($content, $grup_pengajuan) ? "true" : "false" ?>" aria-controls="grup_pengajuan">
+        <i class="fas fa-fw fa-inbox" aria-hidden="true"></i>
+        <span>Pengajuan</span>
+        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
+    <div id="grup_pengajuan" class="collapse <?= in_array($content, $grup_pengajuan) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_izin") ? "active" : "" ?>" href="<?= site_url('admin/izin'); ?>">
+            <i class="fas fa-fw fa-calendar-check mr-2"></i>Izin / Cuti / Sakit
+        </a>
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_lembur") ? "active" : "" ?>" href="<?= site_url('admin/lembur'); ?>">
+            <i class="fas fa-fw fa-business-time mr-2"></i>Lembur
+        </a>
+    </div>
 </li>
 
-<li class="nav-item <?= ($content == "view_audit") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/audit'); ?>">
-        <i class="fas fa-fw fa-clipboard-list"></i>
-        <span>Audit Log</span>
+<?php $grup_sistem = array("view_audit"); ?>
+<li class="nav-item <?= in_array($content, $grup_sistem) ? "active" : "" ?>">
+    <a class="nav-link" href="#grup_sistem" data-toggle="collapse" data-target="#grup_sistem" aria-expanded="<?= in_array($content, $grup_sistem) ? "true" : "false" ?>" aria-controls="grup_sistem">
+        <i class="fas fa-fw fa-cog" aria-hidden="true"></i>
+        <span>Sistem</span>
+        <i class="fas fa-chevron-down ml-auto"></i>
     </a>
+    <div id="grup_sistem" class="collapse <?= in_array($content, $grup_sistem) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_audit") ? "active" : "" ?>" href="<?= site_url('admin/audit'); ?>">
+            <i class="fas fa-fw fa-clipboard-list mr-2"></i>Audit Log
+        </a>
+    </div>
 </li>
-
-<li class="nav-item <?= ($content == "view_shift") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/shift'); ?>">
-        <i class="fas fa-fw fa-clock"></i>
-        <span>Shift Kerja</span>
-    </a>
-</li>
-
-<li class="nav-item <?= ($content == "view_jadwal") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/jadwal'); ?>">
-        <i class="fas fa-fw fa-calendar-alt"></i>
-        <span>Jadwal Karyawan</span>
-    </a>
-</li>
-
-<li class="nav-item <?= ($content == "view_hari_libur") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/libur'); ?>">
-        <i class="fas fa-fw fa-calendar-times"></i>
-        <span>Hari Libur</span>
-    </a>
-</li>
-
-<li class="nav-item <?= ($content == "view_lembur") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/lembur'); ?>">
-        <i class="fas fa-fw fa-business-time"></i>
-        <span>Lembur</span>
-    </a>
-</li>
-
-<li class="nav-item <?= ($content == "view_absen") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/absen'); ?>">
-        <i class="fas fa-fw fa-fingerprint"></i>
-        <span>Data Absen</span>
-    </a>
-</li>
-
-<li class="nav-item <?= ($content == "view_rekap_absen") ? "active" : "" ?>">
-    <a class="nav-link" href="<?= site_url('admin/absen/rekap'); ?>">
-        <i class="fas fa-fw fa-file-alt"></i>
-        <span>Rekap Laporan Absensi</span>
-    </a>
-</li>
-
-<?php
-$arr_biaya = ['view_biaya'];
-// Menu Absensi dihilangkan untuk admin
-?>
