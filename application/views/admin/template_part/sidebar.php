@@ -47,7 +47,7 @@
             <i class="fas fa-fw fa-clipboard-list mr-2"></i>Data Absen
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_rekap_absen") ? "active" : "" ?>" href="<?= site_url('admin/absen/rekap'); ?>">
-            <i class="fas fa-fw fa-file-alt mr-2"></i>Rekap Laporan Absensi
+            <i class="fas fa-fw fa-file-alt mr-2"></i>Rekap Laporan
         </a>
     </div>
 </li>
