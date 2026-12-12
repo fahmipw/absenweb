@@ -239,3 +239,6 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 }
 
 .kartu-stat .card-body{align-items:center}
+
+/* Siku kategori selalu menghadap kanan, tidak berputar saat terbuka */
+.sidebar .nav-link[data-toggle="collapse"]::after{transform:rotate(-90deg)!important}
