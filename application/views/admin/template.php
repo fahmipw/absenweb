@@ -153,6 +153,7 @@ $ci = &get_instance();
         }
     </script>
 
+<?php $this->session->unset_userdata('message'); ?>
 </body>
 
 </html>

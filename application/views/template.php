@@ -100,6 +100,7 @@
     <!-- Custom scripts for all pages-->
     <script src="<?= asset_url(); ?>js/sb-admin-2.min.js"></script>
 
+<?php $this->session->unset_userdata('message'); ?>
 </body>
 
 </html>
