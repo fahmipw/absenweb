@@ -16,7 +16,7 @@
 <li class="nav-item <?= ($content == "view_index") ? "active" : "" ?>">
     <a class="nav-link" href="<?= site_url('admin/home'); ?>">
         <i class="fas fa-fw fa-tachometer-alt"></i>
-        <span>Beranda</span>
+        <span>Dashboard</span>
     </a>
 </li>
 

@@ -111,7 +111,7 @@
 </div>
 
 <div class="row">
-    <div class="col-lg-6 mb-4">
+    <div class="col-lg-12 mb-4">
         <div class="card shadow mb-4">
             <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-bar mr-1"></i> Kehadiran 7 Hari Terakhir</h6></div>
             <div class="card-body">
@@ -145,20 +145,6 @@
                     <?php endforeach; ?>
                 </ul>
                 <?php endif; ?>
-            </div>
-        </div>
-    </div>
-<div class="col-lg-6 mb-4">
-        <div class="card shadow mb-4">
-            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-sliders-h mr-1"></i> Pengaturan Aplikasi</h6></div>
-            <div class="card-body">
-                <p class="small text-muted mb-3">Nama perusahaan &amp; brand, kop surat + logo, lokasi &amp; radius absensi, dan jam mulai kerja diatur di satu tempat: menu <strong>Sistem &gt; Pengaturan</strong>.</p>
-                <ul class="list-group list-aktivitas mb-3">
-                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Perusahaan</span><strong><?= e(nama_perusahaan()) ?></strong></li>
-                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Brand</span><strong><?= e(brand_name()) ?></strong></li>
-                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Radius absensi</span><strong><?= (int) $office_radius ?> meter</strong></li>
-                </ul>
-                <a class="btn btn-sm btn-primary" href="<?= site_url('admin/pengaturan'); ?>"><i class="fas fa-cog mr-1"></i> Buka Pengaturan</a>
             </div>
         </div>
     </div>

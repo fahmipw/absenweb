@@ -53,7 +53,7 @@ class Home extends CI_Controller {
             ? $rekap['ringkasan'][$username]
             : array('hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'tidak_hadir' => 0, 'libur' => 0, 'lembur' => '0 menit');
 		$data['content'] = 'view_index';
-		$data['title'] = 'Karyawan';
+		$data['title'] = 'Dashboard';
 		$this->load->view('karyawan/template', $data);
 	}
 

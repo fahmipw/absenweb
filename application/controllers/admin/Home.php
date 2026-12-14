@@ -149,7 +149,7 @@ class Home extends CI_Controller {
         $this->db->order_by('waktu', 'desc')->limit(8);
         $data['absen_terbaru'] = $this->db->get('absen')->result();
 		$data['content'] = 'view_index';
-		$data['title'] = 'Admin';
+		$data['title'] = 'Dashboard';
 		$this->load->view('admin/template', $data);
 	}
 

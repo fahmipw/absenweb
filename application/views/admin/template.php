@@ -40,7 +40,7 @@ $ci = &get_instance();
                     </button>
                     <span class="topbar-brand-mobile d-md-none"><?= brand_name_html() ?></span>
 
-                    <div class="topbar-judul d-none d-sm-block"><?= e(isset($title) ? $title : 'Beranda') ?><small><?= e($lembaga) ?> &middot; <?= e(format_hari_tanggal(date('Y-m-d'))) ?></small></div>
+                    <div class="topbar-judul d-none d-sm-block"><?= e(isset($title) ? $title : 'Dashboard') ?><small><?= e($lembaga) ?> &middot; <?= e(format_hari_tanggal(date('Y-m-d'))) ?></small></div>
 
                     <!-- Topbar Search -->
 
