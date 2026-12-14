@@ -1,6 +1,7 @@
 /* ============================================================
    ABSENSI QR+GPS — Export laporan informatif (khusus admin)
-   Kop surat gaya surat resmi: logo di tengah di atas, teks rata tengah
+   Kop surat gaya surat resmi: logo sejajar di kiri nama perusahaan,
+   teks rata tengah
    bertingkat (baris atas kecil, nama perusahaan BESAR tebal,
    alamat, email), garis tebal +
    tipis di bawah kop, lalu judul laporan, periode, tanggal cetak,
@@ -86,7 +87,8 @@ window.tombolExportLaporan = function (cfg) {
             pageSize: 'A4',
             exportOptions: opsiEkspor,
             customize: function (doc) {
-                // Kop surat resmi: logo tengah di atas, teks rata tengah
+                // Kop surat resmi: logo sejajar di kiri nama perusahaan,
+                // teks lain rata tengah
                 // bertingkat, garis tebal + tipis, lalu info laporan.
                 var idxJudul = -1, idxPesan = -1;
                 for (var k = 0; k < doc.content.length; k++) {
@@ -98,17 +100,27 @@ window.tombolExportLaporan = function (cfg) {
                     kopData.kopAtasBaris.forEach(function (b) {
                         teksKop.push({ text: b, fontSize: 11, alignment: 'center' });
                     });
-                    teksKop.push({ text: kopData.perusahaanKop, fontSize: 16, bold: true, alignment: 'center', margin: [0, 1, 0, 1] });
+                    var namaKop = { text: kopData.perusahaanKop, fontSize: 16, bold: true, alignment: 'center', margin: [0, 1, 0, 1] };
+                    if (logo) {
+                        // Satu baris: (logo) NAMA PERUSAHAAN, grupnya
+                        // tetap di tengah halaman.
+                        teksKop.push({
+                            columns: [
+                                { text: '', width: '*' },
+                                { image: logo, width: 44, height: 44, fit: [44, 44] },
+                                { text: kopData.perusahaanKop, fontSize: 16, bold: true, width: 'auto', margin: [8, 13, 0, 0] },
+                                { text: '', width: '*' }
+                            ],
+                            columnGap: 0
+                        });
+                    } else {
+                        teksKop.push(namaKop);
+                    }
                     kopData.alamatBaris.forEach(function (b) {
                         teksKop.push({ text: b, fontSize: 10, alignment: 'center' });
                     });
                     if (kopData.emailBaris) { teksKop.push({ text: kopData.emailBaris, fontSize: 10, alignment: 'center' }); }
-                    var blokKop = logo ? {
-                        stack: [
-                            { image: logo, width: 72, height: 72, fit: [72, 72], alignment: 'center', margin: [0, 0, 0, 4] },
-                            { stack: teksKop }
-                        ]
-                    } : { stack: teksKop };
+                    var blokKop = { stack: teksKop };
                     var garisKop = {
                         canvas: [
                             { type: 'line', x1: 0, y1: 0, x2: 762, y2: 0, lineWidth: 2.5, lineColor: '#000000' },
@@ -167,10 +179,10 @@ window.tombolExportLaporan = function (cfg) {
                 var gaya = doc.createElement('style');
                 gaya.textContent =
                     'body{font-family:Arial,sans-serif;color:#000}' +
-                    '.kop-surat{display:flex;flex-direction:column;align-items:center}' +
-                    '.kop-surat .kop-logo{text-align:center;margin-bottom:4px}' +
-                    '.kop-surat .kop-logo img{width:88px;height:88px;object-fit:contain}' +
-                    '.kop-surat .kop-teks{flex:1;text-align:center}' +
+                    '.kop-surat{text-align:center}' +
+                    '.kop-nama-baris{display:flex;align-items:center;justify-content:center;gap:12px}' +
+                    '.kop-nama-baris img{width:56px;height:56px;object-fit:contain}' +
+                    '.kop-surat .kop-teks{text-align:center}' +
                     '.kop-atas{font-size:15px;line-height:1.25}' +
                     '.kop-perusahaan{font-size:22px;font-weight:800;line-height:1.2;margin:1px 0}' +
                     '.kop-alamat,.kop-email{font-size:13px;line-height:1.3}' +
@@ -193,19 +205,22 @@ window.tombolExportLaporan = function (cfg) {
                     return e;
                 }
                 var kop = el('div', 'kop-surat');
-                var wadahLogo = el('div', 'kop-logo');
+                var teks = el('div', 'kop-teks');
+                kopData.kopAtasBaris.forEach(function (b) { teks.appendChild(el('div', 'kop-atas', b)); });
                 if (logo) {
+                    // Satu baris: (logo) NAMA PERUSAHAAN.
+                    var barisNama = el('div', 'kop-nama-baris');
                     var img = doc.createElement('img');
                     img.src = logo;
                     img.alt = 'Logo perusahaan';
-                    wadahLogo.appendChild(img);
+                    barisNama.appendChild(img);
+                    barisNama.appendChild(el('span', 'kop-perusahaan', kopData.perusahaanKop));
+                    teks.appendChild(barisNama);
+                } else {
+                    teks.appendChild(el('div', 'kop-perusahaan', kopData.perusahaanKop));
                 }
-                var teks = el('div', 'kop-teks');
-                kopData.kopAtasBaris.forEach(function (b) { teks.appendChild(el('div', 'kop-atas', b)); });
-                teks.appendChild(el('div', 'kop-perusahaan', kopData.perusahaanKop));
                 kopData.alamatBaris.forEach(function (b) { teks.appendChild(el('div', 'kop-alamat', b)); });
                 if (kopData.emailBaris) { teks.appendChild(el('div', 'kop-email', kopData.emailBaris)); }
-                if (logo) { kop.appendChild(wadahLogo); }
                 kop.appendChild(teks);
                 var garis = el('div', 'kop-garis');
                 var info = el('div', 'info-laporan');
@@ -365,7 +380,7 @@ window.tombolExportServer = function (cfg, sumber) {
 /* ============================================================
    Excel (.xlsx) berlogo kop surat.
    DataTables Buttons bawaan tidak bisa menyematkan gambar, jadi
-   berkas dibuat sendiri dengan JSZip: logo di tengah di atas kop,
+   berkas dibuat sendiri dengan JSZip: logo sejajar di kiri nama perusahaan,
 nama perusahaan + alamat + keterangan filter di bawahnya,
    lalu tabel. Hanya dipakai bila logo perusahaan terisi.
    ============================================================ */
@@ -398,8 +413,8 @@ window.buatExcelKop = function (dt, cfg) {
     var jmlKolom = Math.max(headers.length, 4);
     var kolomTerakhir = hurufKolom(jmlKolom - 1);
 
-    // Baris kop surat resmi: logo di tengah di atas (baris kosong
-    // pemisah), teks rata tengah (merge semua kolom),
+    // Baris kop surat resmi: logo sejajar di kiri nama perusahaan,
+    // teks rata tengah (merge semua kolom),
     // garis ganda (tebal+tipis = border double)
     // di bawah kop, lalu info laporan rata tengah, tabel, kaki.
     var kop = cfg.kop || {};
@@ -412,15 +427,15 @@ window.buatExcelKop = function (dt, cfg) {
     }
     var cocokLogo = /^data:image\/(png|jpeg|gif);base64,(.+)$/.exec(cfg.logo || '');
     var r = 1;
-    if (cocokLogo) {
-        // Ruang untuk logo di tengah di atas teks kop (±95px).
-        for (var sp = 0; sp < 4; sp++) {
-            barisXml.push('<row r="' + r + '" ht="18" customHeight="1"/>');
-            r++;
-        }
-    }
     (kop.kopAtasBaris || []).forEach(function (b) { barisXml.push(barisKop(r++, b, 5)); });
-    barisXml.push(barisKop(r++, kop.perusahaanKop || cfg.perusahaan, 1));
+    var rNama = r;
+    var xmlNama = barisKop(r++, kop.perusahaanKop || cfg.perusahaan, 1);
+    if (cocokLogo) {
+        // Baris nama lebih tinggi agar logo sejajar di kirinya muat.
+        xmlNama = xmlNama.replace('<row r="' + rNama + '">',
+            '<row r="' + rNama + '" ht="42" customHeight="1">');
+    }
+    barisXml.push(xmlNama);
     (kop.alamatBaris || []).forEach(function (b) { barisXml.push(barisKop(r++, b, 2)); });
     if (kop.emailBaris) { barisXml.push(barisKop(r++, kop.emailBaris, 2)); }
     // Baris terakhir kop diberi garis bawah ganda (tebal+tipis).
@@ -454,10 +469,12 @@ window.buatExcelKop = function (dt, cfg) {
         rows.forEach(function (row) { maks = Math.max(maks, String(row[i] || '').length); });
         return Math.min(42, Math.max(10, maks + 2));
     });
-    // Posisi logo: tengah horizontal dari total lebar kolom.
+    // Posisi logo: sejajar di kiri nama perusahaan yang rata tengah.
+    // Lebar teks nama diperkirakan dari jumlah huruf (font 16 tebal).
     var lebarPx = lebar.map(function (w) { return w * 7 + 5; });
     var totalPx = lebarPx.reduce(function (a, b) { return a + b; }, 0);
-    var mulaiLogoPx = Math.max(0, Math.round(totalPx / 2 - 60));
+    var lebarNamaPx = String(kop.perusahaanKop || cfg.perusahaan || '').length * 12;
+    var mulaiLogoPx = Math.max(0, Math.round(totalPx / 2 - lebarNamaPx / 2 - 56 - 10));
     var kolomLogo = 0, sisaLogoPx = mulaiLogoPx;
     while (kolomLogo < lebarPx.length - 1 && sisaLogoPx >= lebarPx[kolomLogo]) {
         sisaLogoPx -= lebarPx[kolomLogo];
@@ -517,12 +534,12 @@ window.buatExcelKop = function (dt, cfg) {
         'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
         '<xdr:oneCellAnchor><xdr:from><xdr:col>' + kolomLogo + '</xdr:col><xdr:colOff>' + (sisaLogoPx * 9525) + '</xdr:colOff>' +
-        '<xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
-        '<xdr:ext cx="' + (120 * 9525) + '" cy="' + (95 * 9525) + '"/>' +
+        '<xdr:row>' + (rNama - 1) + '</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
+        '<xdr:ext cx="' + (56 * 9525) + '" cy="' + (56 * 9525) + '"/>' +
         '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo Perusahaan"/>' +
         '<xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
         '<xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
-        '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + (120 * 9525) + '" cy="' + (95 * 9525) + '"/></a:xfrm>' +
+        '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + (56 * 9525) + '" cy="' + (56 * 9525) + '"/></a:xfrm>' +
         '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>' +
         '<xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
 
