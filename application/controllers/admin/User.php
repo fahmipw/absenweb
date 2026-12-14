@@ -117,21 +117,36 @@ class User extends CI_Controller
 	public function save()
     {
         $this->load->model('model_login');
+        $username = trim((string) $this->input->post('username'));
+        $email = trim((string) $this->input->post('email'));
+        $level = trim((string) $this->input->post('level'));
+        if ($username === '' || $email === '' || trim((string) $this->input->post('nama_lengkap')) === ''
+            || (string) $this->input->post('password') === '' || !in_array($level, array('admin', 'karyawan'), true)
+            || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Username, nama, email valid, password, dan level wajib diisi dengan benar.", "error");</script>');
+            redirect(site_url('admin/user/add'));
+            return;
+        }
+        if ($this->model_login->selectdata($username) || $this->model_login->selectdataby(array('email' => $email))) {
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Username atau email sudah dipakai pengguna lain.", "error");</script>');
+            redirect(site_url('admin/user/add'));
+            return;
+        }
         $jabatan = $this->input->post('jabatan');
         $prefix = strtoupper(substr($jabatan, 0, 4));
         $nik = $prefix . rand(10000, 99999);
 
 		$data = array(
-            'username' => $this->input->post('username'),
+            'username' => $username,
             'password' => password_hash((string) $this->input->post('password'), PASSWORD_DEFAULT),
-            'level' => $this->input->post('level'),
+            'level' => $level,
             'nama_lengkap' => $this->input->post('nama_lengkap'),
             'alamat' => $this->input->post('alamat'),
             'telepon' => $this->input->post('telepon'),
             'jkel' => $this->input->post('jkel'),
             'jabatan' => $jabatan,
             'nik' => $nik,
-            'email' => $this->input->post('email'),
+            'email' => $email,
             'ttd' => (!empty($_FILES["ttd"]["name"])) ? $this->model_login->uploadfile() : "",
             'waktu' => date('Y-m-d H:i:s'),
 		);
@@ -169,10 +184,20 @@ class User extends CI_Controller
         $this->load->model('model_login');
         $id = $this->uri->segment(4);
         $oldUser = $this->model_login->selectdata($id);
+        $email = trim((string) $this->input->post('email'));
+        $level = trim((string) $this->input->post('level'));
+        $pemilik_email = $this->model_login->selectdataby(array('email' => $email));
+        if (!$oldUser || $email === '' || trim((string) $this->input->post('nama_lengkap')) === ''
+            || !in_array($level, array('admin', 'karyawan'), true) || !filter_var($email, FILTER_VALIDATE_EMAIL)
+            || ($pemilik_email && $pemilik_email->username !== $id)) {
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Data tidak valid atau email sudah dipakai pengguna lain.", "error");</script>');
+            redirect(site_url('admin/user/edit/' . urlencode($id)));
+            return;
+        }
         $nik = $oldUser ? $oldUser->nik : $this->input->post('nik');
 
         $data = array(
-            'level' => $this->input->post('level'),
+            'level' => $level,
             'nama_lengkap' => $this->input->post('nama_lengkap'),
             'alamat' => $this->input->post('alamat'),
             'telepon' => $this->input->post('telepon'),

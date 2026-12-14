@@ -1,3 +1,7 @@
+<?php if($this->session->flashdata('user_message')): ?>
+    <?= $this->session->flashdata('user_message'); ?>
+    <?php $this->session->unset_userdata('user_message'); ?>
+<?php endif; ?>
 <script>
     function setUsername() {
         var namauser = document.getElementById('nama_lengkap').value;

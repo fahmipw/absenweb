@@ -7,7 +7,7 @@ absensi, persetujuan pengajuan izin, dan audit log.
 
 ## Kebutuhan
 
-- PHP 7.4 – 8.1 (ekstensi: mysqli, mbstring, gd, zip, xml, curl)
+- PHP 7.4 – 8.3 (ekstensi: mysqli, mbstring, gd, zip, xml, curl)
 - MySQL 5.7+ / MariaDB 10.4+
 - Web server Apache dengan `mod_rewrite` aktif (Laragon/XAMPP/hosting cPanel)
 - **HTTPS wajib** untuk pemakaian nyata: browser hanya mengizinkan kamera

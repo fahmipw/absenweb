@@ -228,11 +228,13 @@ class Home extends CI_Controller {
         // Tulis ulang config TANPA menghapus pengaturan lain
         // (nama perusahaan, jam masuk, secret).
         $company = $this->config->item('absensi_company_name', 'absensi') ?: 'Nama Perusahaan Anda';
+        $brand = $this->config->item('absensi_brand_name', 'absensi') ?: 'ABSENSI QR+GPS';
         $work_start = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
         $config_path = APPPATH . 'config/absensi.php';
         $content = "<?php\n";
         $content .= "defined('BASEPATH') OR exit('No direct script access allowed');\n\n";
         $content .= "// Pengaturan aplikasi absensi. Lihat PANDUAN-INSTALASI.md.\n";
+        $content .= "\$config['absensi_brand_name'] = " . var_export($brand, true) . ";\n";
         $content .= "\$config['absensi_company_name'] = " . var_export($company, true) . ";\n";
         $content .= "\$config['absensi_office_lat'] = " . var_export((float) $lat, true) . ";\n";
         $content .= "\$config['absensi_office_lng'] = " . var_export((float) $lng, true) . ";\n";
