@@ -184,7 +184,7 @@
         });
     });
 </script>
-<?php $cfg_export = array('brand' => brand_name(), 'perusahaan' => $lembaga, 'judul' => $title, 'periode' => bulan($bulan) . ' ' . $tahun, 'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true), 'ringkasan' => '', 'berkas' => 'jadwal-shift-' . $tahun . '-' . sprintf('%02d', $bulan), 'kolom' => ':not(:last-child)'); ?>
+<?php $cfg_export = cfg_export_laporan($title, bulan($bulan) . ' ' . $tahun, 'jadwal-shift-' . $tahun . '-' . sprintf('%02d', $bulan), 'Filter periode: ' . bulan($bulan) . ' ' . $tahun, '', ':not(:last-child)'); ?>
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {

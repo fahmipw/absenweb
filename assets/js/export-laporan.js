@@ -1,7 +1,9 @@
 /* ============================================================
    ABSENSI QR+GPS — Export laporan informatif (khusus admin)
-   Kop: nama perusahaan, judul laporan, periode, tanggal cetak,
-   ringkasan total. Footer: keterangan sumber dokumen.
+   Kop surat: logo perusahaan (kiri), nama perusahaan, alamat,
+   judul laporan, periode, tanggal cetak, keterangan filter aktif
+   (termasuk nama karyawan bila difilter), ringkasan total.
+   Footer: keterangan sumber dokumen.
    Dipakai DataTables Buttons: Copy, Excel, PDF, Print.
    ============================================================ */
 window.tombolExportLaporan = function (cfg) {
@@ -13,12 +15,19 @@ window.tombolExportLaporan = function (cfg) {
     var ringkasan = cfg.ringkasan || '';
     var berkas = cfg.berkas || 'laporan-absensi';
     var kolom = cfg.kolom || ':visible';
+    var alamat = cfg.alamat || '';
+    var logo = cfg.logo || '';
+    var filter = cfg.filter || [];
+    if (typeof filter === 'string') { filter = filter ? [filter] : []; }
 
-    var kopBaris = [
-        judul,
-        'Periode: ' + periode,
-        'Tanggal cetak: ' + tanggalCetak
-    ];
+    // Baris kop di bawah nama perusahaan (title): alamat lebih dulu,
+    // lalu judul/periode/tanggal, keterangan filter, ringkasan.
+    var kopBaris = [];
+    if (alamat) { kopBaris.push(alamat); }
+    kopBaris.push(judul);
+    kopBaris.push('Periode: ' + periode);
+    kopBaris.push('Tanggal cetak: ' + tanggalCetak);
+    filter.forEach(function (f) { if (f) { kopBaris.push(f); } });
     if (ringkasan) { kopBaris.push('Ringkasan: ' + ringkasan); }
     var kopTeks = kopBaris.join('\n');
     var brand = cfg.brand || 'ABSENSI QR+GPS';
@@ -36,7 +45,17 @@ window.tombolExportLaporan = function (cfg) {
             messageBottom: kakiTeks,
             exportOptions: opsiEkspor
         },
-        {
+        logo ? {
+            // Excel berlogo: dibuat sendiri (Buttons bawaan tidak bisa
+            // menyematkan gambar). Logo di kiri kop, teks kop di kanannya.
+            text: 'Excel',
+            action: function (e, dt) {
+                window.buatExcelKop(dt, {
+                    perusahaan: perusahaan, kopBaris: kopBaris, kakiTeks: kakiTeks,
+                    berkas: berkas, kolom: kolom, logo: logo, filter: filter
+                });
+            }
+        } : {
             extend: 'excel',
             text: 'Excel',
             title: perusahaan,
@@ -62,8 +81,29 @@ window.tombolExportLaporan = function (cfg) {
             pageSize: 'A4',
             exportOptions: opsiEkspor,
             customize: function (doc) {
-                doc.styles.title = { fontSize: 16, bold: true, color: '#0a3d52', alignment: 'center' };
-                doc.styles.message = { fontSize: 10, color: '#334155', alignment: 'center' };
+                doc.styles.title = { fontSize: 16, bold: true, color: '#0a3d52', alignment: logo ? 'left' : 'center' };
+                doc.styles.message = { fontSize: 10, color: '#334155', alignment: logo ? 'left' : 'center' };
+                if (logo) {
+                    // Kop: logo di kiri, nama perusahaan + alamat + info
+                    // laporan (title & message) di kanannya.
+                    var idxJudul = -1, idxPesan = -1;
+                    for (var k = 0; k < doc.content.length; k++) {
+                        if (doc.content[k].style === 'title') { idxJudul = k; }
+                        if (doc.content[k].style === 'message' && idxPesan < 0) { idxPesan = k; }
+                    }
+                    if (idxJudul >= 0) {
+                        var teksKop = [doc.content[idxJudul]];
+                        if (idxPesan > idxJudul) { teksKop.push(doc.content[idxPesan]); }
+                        doc.content.splice(idxJudul, teksKop.length, {
+                            columns: [
+                                { image: logo, width: 64, height: 64, fit: [64, 64] },
+                                { stack: teksKop, width: '*' }
+                            ],
+                            columnGap: 12,
+                            margin: [0, 0, 0, 10]
+                        });
+                    }
+                }
                 // Kepala tabel biru-teal mengikuti tema aplikasi.
                 var tabel = null;
                 for (var i = 0; i < doc.content.length; i++) {
@@ -100,12 +140,33 @@ window.tombolExportLaporan = function (cfg) {
                 var gaya = doc.createElement('style');
                 gaya.textContent =
                     'body{font-family:Arial,sans-serif;color:#1e293b}' +
-                    'h1{font-size:18px;text-align:center;color:#0a3d52;margin-bottom:2px}' +
-                    'div{text-align:center;color:#334155;font-size:12px;white-space:pre-line}' +
+                    'h1{font-size:18px;text-align:' + (logo ? 'left' : 'center') + ';color:#0a3d52;margin:0 0 2px}' +
+                    'div{text-align:' + (logo ? 'left' : 'center') + ';color:#334155;font-size:12px;white-space:pre-line}' +
+                    '.kop-surat{display:flex;align-items:flex-start;gap:14px;border-bottom:2px solid #0e7490;padding-bottom:10px;margin-bottom:4px}' +
+                    '.kop-surat img{width:72px;height:72px;object-fit:contain}' +
                     'table{border-collapse:collapse;width:100%;font-size:11px;margin-top:12px}' +
                     'th{background:#0e7490!important;color:#fff!important;padding:6px;text-align:left}' +
                     'td{padding:5px 6px;border-bottom:1px solid #dbe7ee}';
                 doc.head.appendChild(gaya);
+                if (logo) {
+                    // Kop: logo di kiri, nama perusahaan + alamat + info
+                    // laporan di kanannya, garis bawah kop surat.
+                    var h1 = doc.querySelector('h1');
+                    var pesan = h1 ? h1.nextElementSibling : null;
+                    if (h1) {
+                        var kop = doc.createElement('div');
+                        kop.className = 'kop-surat';
+                        var img = doc.createElement('img');
+                        img.src = logo;
+                        img.alt = 'Logo perusahaan';
+                        var teks = doc.createElement('div');
+                        h1.parentNode.insertBefore(kop, h1);
+                        teks.appendChild(h1);
+                        if (pesan) { teks.appendChild(pesan); }
+                        kop.appendChild(img);
+                        kop.appendChild(teks);
+                    }
+                }
             }
         },
         { extend: 'colvis', text: 'Kolom' }
@@ -190,8 +251,15 @@ window.tombolExportServer = function (cfg, sumber) {
                         if (dt.column(kolomUtama).visible()) { terlihat.push(i); }
                     });
                     if (!terlihat.length) { terlihat = ':visible'; }
+                    var filterExport = (cfg.filter || []).slice();
+                    if (dt.search()) {
+                        // Filter lewat kotak pencarian (mis. nama karyawan)
+                        // ikut dicatat di keterangan bawah kop.
+                        filterExport.push('Pencarian: "' + dt.search() + '"');
+                    }
                     var cfgExport = $.extend({}, cfg, {
                         kolom: terlihat,
+                        filter: filterExport,
                         ringkasan: json.ringkasan || cfg.ringkasan
                     });
                     var $tabel = $('<table style="display:none"></table>');
@@ -237,4 +305,188 @@ window.tombolExportServer = function (cfg, sumber) {
     });
     tombol.push({ extend: 'colvis', text: 'Kolom' });
     return tombol;
+};
+
+/* ============================================================
+   Excel (.xlsx) berlogo kop surat.
+   DataTables Buttons bawaan tidak bisa menyematkan gambar, jadi
+   berkas dibuat sendiri dengan JSZip: logo di kiri kop (anchor
+   A1), nama perusahaan + alamat + keterangan filter di kanannya,
+   lalu tabel. Hanya dipakai bila logo perusahaan terisi.
+   ============================================================ */
+window.buatExcelKop = function (dt, cfg) {
+    function esc(t) {
+        return String(t === null || t === undefined ? '' : t)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+    function teksSel(v) {
+        if (v === null || v === undefined) { return ''; }
+        var d = document.createElement('div');
+        d.innerHTML = String(v);
+        return (d.textContent || '').trim();
+    }
+    function hurufKolom(i) {
+        var h = '';
+        i += 1;
+        while (i > 0) { var m = (i - 1) % 26; h = String.fromCharCode(65 + m) + h; i = Math.floor((i - 1) / 26); }
+        return h;
+    }
+
+    var idxKolom = dt.columns(cfg.kolom).indexes().toArray();
+    var headers = idxKolom.map(function (i) { return teksSel(dt.column(i).header().innerHTML); });
+    var rows = [];
+    dt.rows({ search: 'applied' }).every(function () {
+        var data = this.data();
+        rows.push(idxKolom.map(function (i) { return teksSel(data[i]); }));
+    });
+    var jmlKolom = Math.max(headers.length, 4);
+    var kolomTerakhir = hurufKolom(jmlKolom - 1);
+
+    // Baris kop: perusahaan, lalu kopBaris (alamat, judul, periode,
+    // tanggal cetak, filter, ringkasan), baris kosong, header, data,
+    // baris kosong, kaki. Teks kop mulai kolom C (logo menempati A-B).
+    var barisXml = [];
+    var merge = [];
+    function barisKop(r, teks, style) {
+        merge.push('C' + r + ':' + kolomTerakhir + r);
+        return '<row r="' + r + '"><c r="C' + r + '" t="inlineStr" s="' + style + '">' +
+            '<is><t xml:space="preserve">' + esc(teks) + '</t></is></c></row>';
+    }
+    var r = 1;
+    barisXml.push(barisKop(r++, cfg.perusahaan, 1));
+    cfg.kopBaris.forEach(function (teks) {
+        var style = (cfg.filter && cfg.filter.indexOf(teks) >= 0) ? 4 : 2;
+        barisXml.push(barisKop(r++, teks, style));
+    });
+    r++; // baris kosong pemisah kop dan tabel
+    var rHeader = r;
+    barisXml.push('<row r="' + r + '">' + headers.map(function (h, i) {
+        return '<c r="' + hurufKolom(i) + r + '" t="inlineStr" s="3"><is><t xml:space="preserve">' + esc(h) + '</t></is></c>';
+    }).join('') + '</row>');
+    r++;
+    rows.forEach(function (row) {
+        barisXml.push('<row r="' + r + '">' + row.map(function (v, i) {
+            var ref = hurufKolom(i) + r;
+            if (/^-?\d+(\.\d+)?$/.test(v)) { return '<c r="' + ref + '"><v>' + v + '</v></c>'; }
+            return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+        }).join('') + '</row>');
+        r++;
+    });
+    r++;
+    barisXml.push(barisKop(r, cfg.kakiTeks, 2));
+
+    // Lebar kolom mengikuti isi terpanjang (dibatasi).
+    var lebar = headers.map(function (h, i) {
+        var maks = h.length;
+        rows.forEach(function (row) { maks = Math.max(maks, String(row[i] || '').length); });
+        return Math.min(42, Math.max(10, maks + 2));
+    });
+    // Dua kolom pertama cukup lebar untuk logo di kiri kop.
+    if (lebar.length > 0) { lebar[0] = Math.max(lebar[0], 14); }
+    if (lebar.length > 1) { lebar[1] = Math.max(lebar[1], 14); }
+    var colsXml = '<cols>' + lebar.map(function (w, i) {
+        return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+    }).join('') + '</cols>';
+
+    var cocok = /^data:image\/(png|jpeg|gif);base64,(.+)$/.exec(cfg.logo || '');
+    if (!cocok || !window.JSZip) { return; }
+    var ext = cocok[1] === 'jpeg' ? 'jpg' : cocok[1];
+    var mime = 'image/' + cocok[1];
+
+    var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheetViews><sheetView workbookViewId="0"/></sheetViews>' +
+        '<sheetFormatPr defaultRowHeight="15"/>' + colsXml +
+        '<sheetData>' + barisXml.join('') + '</sheetData>' +
+        '<mergeCells count="' + merge.length + '">' +
+        merge.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') +
+        '</mergeCells><drawing r:id="rId1"/></worksheet>';
+
+    var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="5">' +
+        '<font><sz val="11"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="16"/><color rgb="FF0A3D52"/><name val="Calibri"/></font>' +
+        '<font><sz val="10"/><color rgb="FF334155"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="10"/><color rgb="FF0A3D52"/><name val="Calibri"/></font>' +
+        '</fonts>' +
+        '<fills count="3"><fill><patternFill patternType="none"/></fill>' +
+        '<fill><patternFill patternType="gray125"/></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF0E7490"/><bgColor rgb="FF0E7490"/></patternFill></fill></fills>' +
+        '<borders count="1"><border/></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="5">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '<xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+        '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '</cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+        '</styleSheet>';
+
+    var drawingXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" ' +
+        'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff>' +
+        '<xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
+        '<xdr:ext cx="' + (110 * 9525) + '" cy="' + (80 * 9525) + '"/>' +
+        '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo Perusahaan"/>' +
+        '<xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
+        '<xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
+        '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + (110 * 9525) + '" cy="' + (80 * 9525) + '"/></a:xfrm>' +
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>' +
+        '<xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
+
+    var zip = new window.JSZip();
+    zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Default Extension="' + ext + '" ContentType="' + mime + '"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' +
+        '</Types>');
+    zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        '</Relationships>');
+    zip.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheets><sheet name="Laporan" sheetId="1" r:id="rId1"/></sheets></workbook>');
+    zip.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        '</Relationships>');
+    zip.file('xl/worksheets/sheet1.xml', sheetXml);
+    zip.file('xl/worksheets/_rels/sheet1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>' +
+        '</Relationships>');
+    zip.file('xl/styles.xml', stylesXml);
+    zip.file('xl/drawings/drawing1.xml', drawingXml);
+    zip.file('xl/drawings/_rels/drawing1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.' + ext + '"/>' +
+        '</Relationships>');
+    zip.file('xl/media/logo.' + ext, cocok[2], { base64: true });
+
+    zip.generateAsync({ type: 'blob' }).then(function (blob) {
+        var nama = (cfg.berkas || 'laporan-absensi') + '.xlsx';
+        if (window.saveAs) { window.saveAs(blob, nama); return; }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = nama;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
 };

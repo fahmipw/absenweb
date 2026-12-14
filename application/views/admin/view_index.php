@@ -180,6 +180,39 @@
             </div>
         </div>
     </div>
+
+<div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Kop Surat Laporan</h6></div>
+            <div class="card-body">
+                <p class="small text-muted mb-3">Alamat dan logo ini tampil di kop surat semua hasil export/cetak laporan (PDF, Excel, Cetak), di bawah nama perusahaan.</p>
+                <form method="post" enctype="multipart/form-data" action="<?= site_url('admin/home/update_kop_surat'); ?>">
+<?= csrf_field_html() ?>
+                    <div class="form-group">
+                        <label for="company_address">Alamat Perusahaan</label>
+                        <textarea class="form-control form-control-sm" name="company_address" id="company_address" rows="2" maxlength="255" placeholder="cth. Jl. Merdeka No. 10, Jakarta Selatan 10110"><?= e(isset($company_address) ? $company_address : '') ?></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="company_logo">Logo Perusahaan</label>
+                        <?php if (!empty($company_logo_url)): ?>
+                        <div class="mb-2"><img src="<?= e($company_logo_url) ?>" alt="Logo perusahaan" style="max-height:64px;max-width:180px"></div>
+                        <?php endif; ?>
+                        <input type="file" class="form-control-file" name="company_logo" id="company_logo" accept="image/png,image/jpeg,image/gif">
+                        <small class="form-text text-muted">PNG, JPG, atau GIF, maksimal 2 MB. Kosongkan bila logo tidak diganti.</small>
+                    </div>
+                    <?php if (!empty($company_logo_url)): ?>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="hapus_logo" id="hapus_logo" value="1">
+                        <label class="form-check-label" for="hapus_logo">Hapus logo saat ini</label>
+                    </div>
+                    <?php endif; ?>
+                    <div class="text-right">
+                        <button type="submit" class="btn btn-sm btn-primary">Simpan Kop Surat</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>

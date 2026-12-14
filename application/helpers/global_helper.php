@@ -70,6 +70,71 @@ function nama_perusahaan() {
     return !empty($nama) ? $nama : 'Nama Perusahaan Anda';
 }
 
+
+// Alamat perusahaan dari config (kop surat laporan/export).
+function alamat_perusahaan() {
+    $ci = &get_instance();
+    $ci->config->load('absensi', TRUE);
+    return trim((string) $ci->config->item('absensi_company_address', 'absensi'));
+}
+
+// Path relatif logo perusahaan yang valid & filenya ada, atau ''.
+function logo_perusahaan() {
+    $ci = &get_instance();
+    $ci->config->load('absensi', TRUE);
+    $path = trim(str_replace('\\', '/', (string) $ci->config->item('absensi_company_logo', 'absensi')));
+    if ($path === '' || strpos($path, '..') !== false || preg_match('#^(https?:)?//#i', $path)) {
+        return '';
+    }
+    $path = ltrim($path, '/');
+    return is_file(FCPATH . $path) ? $path : '';
+}
+
+function logo_perusahaan_url() {
+    $path = logo_perusahaan();
+    return $path === '' ? '' : base_url($path);
+}
+
+// Logo sebagai data URI untuk disematkan di kop PDF/Excel/cetak
+// (tanpa tergantung URL publik). '' bila tidak ada logo/gambar tidak valid.
+function logo_perusahaan_data_uri() {
+    $path = logo_perusahaan();
+    if ($path === '') { return ''; }
+    $full = FCPATH . $path;
+    if (filesize($full) > 2 * 1024 * 1024) { return ''; }
+    $info = @getimagesize($full);
+    $mime = $info && isset($info['mime']) ? $info['mime'] : '';
+    if (!in_array($mime, array('image/png', 'image/jpeg', 'image/gif'), true)) { return ''; }
+    $isi = @file_get_contents($full);
+    return $isi === false ? '' : 'data:' . $mime . ';base64,' . base64_encode($isi);
+}
+
+// Konfigurasi kop surat export seragam untuk semua laporan admin:
+// logo + nama perusahaan + alamat + judul + periode + tanggal cetak
+// + keterangan filter aktif (termasuk nama karyawan bila difilter).
+function cfg_export_laporan($judul, $periode, $berkas, $filter = '', $ringkasan = '', $kolom = ':visible') {
+    if (is_array($filter)) {
+        $filter = array_values(array_filter(array_map('trim', $filter)));
+    } elseif (trim((string) $filter) !== '') {
+        $filter = array(trim((string) $filter));
+    } else {
+        $filter = array();
+    }
+    return array(
+        'brand' => brand_name(),
+        'perusahaan' => nama_perusahaan(),
+        'alamat' => alamat_perusahaan(),
+        'logo' => logo_perusahaan_data_uri(),
+        'judul' => $judul,
+        'periode' => $periode,
+        'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true),
+        'filter' => $filter,
+        'ringkasan' => $ringkasan,
+        'berkas' => $berkas,
+        'kolom' => $kolom,
+    );
+}
+
 function getnama($username) {
     $ci = &get_instance();
     $query = $ci->db->query("SELECT nama_lengkap FROM login WHERE username = ?", array($username));

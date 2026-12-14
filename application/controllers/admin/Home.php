@@ -69,6 +69,8 @@ class Home extends CI_Controller {
         if ($data['office_lat'] === NULL || $data['office_lat'] === '') { $data['office_lat'] = -6.175392; }
         if ($data['office_lng'] === NULL || $data['office_lng'] === '') { $data['office_lng'] = 106.827153; }
         if ($data['office_radius'] === NULL || $data['office_radius'] === '') { $data['office_radius'] = 100; }
+        $data['company_address'] = alamat_perusahaan();
+        $data['company_logo_url'] = logo_perusahaan_url();
         $data['pending_izin'] = $this->Model_izin->countdataby(array('status' => 'Pending'));
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
         $data['secret_belum_diganti'] = empty($secret) || $secret === 'GANTI-DENGAN-SECRET-ACAK-ANDA';
@@ -226,23 +228,12 @@ class Home extends CI_Controller {
             return;
         }
         // Tulis ulang config TANPA menghapus pengaturan lain
-        // (nama perusahaan, jam masuk, secret).
-        $company = $this->config->item('absensi_company_name', 'absensi') ?: 'Nama Perusahaan Anda';
-        $brand = $this->config->item('absensi_brand_name', 'absensi') ?: 'ABSENSI QR+GPS';
-        $work_start = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
-        $config_path = APPPATH . 'config/absensi.php';
-        $content = "<?php\n";
-        $content .= "defined('BASEPATH') OR exit('No direct script access allowed');\n\n";
-        $content .= "// Pengaturan aplikasi absensi. Lihat PANDUAN-INSTALASI.md.\n";
-        $content .= "\$config['absensi_brand_name'] = " . var_export($brand, true) . ";\n";
-        $content .= "\$config['absensi_company_name'] = " . var_export($company, true) . ";\n";
-        $content .= "\$config['absensi_office_lat'] = " . var_export((float) $lat, true) . ";\n";
-        $content .= "\$config['absensi_office_lng'] = " . var_export((float) $lng, true) . ";\n";
-        $content .= "\$config['absensi_max_radius_m'] = " . var_export((int) $radius, true) . ";\n";
-        $content .= "\$config['absensi_work_start'] = " . var_export($work_start, true) . ";\n";
-        $content .= "\$config['absensi_barcode_secret'] = " . var_export($secret, true) . ";\n";
-
-        if (file_put_contents($config_path, $content, LOCK_EX) === false) {
+        // (brand, nama/alamat/logo perusahaan, jam masuk, secret).
+        if (!$this->tulis_config_absensi(array(
+            'absensi_office_lat' => (float) $lat,
+            'absensi_office_lng' => (float) $lng,
+            'absensi_max_radius_m' => (int) $radius,
+        ))) {
             $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Gagal menyimpan lokasi absensi. Periksa permission file config.</div>');
         } else {
             $this->Model_audit->log($this->session->userdata('username'), 'Update Lokasi Absensi', 'lat=' . $lat . ', lng=' . $lng . ', radius=' . $radius);
@@ -252,5 +243,102 @@ class Home extends CI_Controller {
         redirect(site_url('admin/home'));
     }
 
+
+
+    // Tulis ulang application/config/absensi.php mempertahankan SEMUA
+    // pengaturan yang ada, hanya menimpa kunci pada $override.
+    private function tulis_config_absensi($override)
+    {
+        $this->config->load('absensi', TRUE);
+        $nilai = array(
+            'absensi_brand_name' => $this->config->item('absensi_brand_name', 'absensi') ?: 'ABSENSI QR+GPS',
+            'absensi_company_name' => $this->config->item('absensi_company_name', 'absensi') ?: 'Nama Perusahaan Anda',
+            'absensi_company_address' => (string) $this->config->item('absensi_company_address', 'absensi'),
+            'absensi_company_logo' => (string) $this->config->item('absensi_company_logo', 'absensi'),
+            'absensi_office_lat' => $this->config->item('absensi_office_lat', 'absensi'),
+            'absensi_office_lng' => $this->config->item('absensi_office_lng', 'absensi'),
+            'absensi_max_radius_m' => $this->config->item('absensi_max_radius_m', 'absensi'),
+            'absensi_work_start' => $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00',
+            'absensi_barcode_secret' => $this->config->item('absensi_barcode_secret', 'absensi') ?: 'GANTI-DENGAN-SECRET-ACAK-ANDA',
+        );
+        if ($nilai['absensi_office_lat'] === NULL || $nilai['absensi_office_lat'] === '') { $nilai['absensi_office_lat'] = -6.175392; }
+        if ($nilai['absensi_office_lng'] === NULL || $nilai['absensi_office_lng'] === '') { $nilai['absensi_office_lng'] = 106.827153; }
+        if ($nilai['absensi_max_radius_m'] === NULL || $nilai['absensi_max_radius_m'] === '') { $nilai['absensi_max_radius_m'] = 100; }
+        $nilai['absensi_office_lat'] = (float) $nilai['absensi_office_lat'];
+        $nilai['absensi_office_lng'] = (float) $nilai['absensi_office_lng'];
+        $nilai['absensi_max_radius_m'] = (int) $nilai['absensi_max_radius_m'];
+        foreach ($override as $kunci => $isi) { $nilai[$kunci] = $isi; }
+
+        $content = "<?php\n";
+        $content .= "defined('BASEPATH') OR exit('No direct script access allowed');\n\n";
+        $content .= "// Pengaturan aplikasi absensi. Lihat PANDUAN-INSTALASI.md.\n";
+        foreach ($nilai as $kunci => $isi) {
+            $content .= "\$config['" . $kunci . "'] = " . var_export($isi, true) . ";\n";
+        }
+        return file_put_contents(APPPATH . 'config/absensi.php', $content, LOCK_EX) !== false;
+    }
+
+    // Simpan alamat + logo perusahaan untuk kop surat laporan.
+    public function update_kop_surat()
+    {
+        $this->load->model('Model_audit');
+        $alamat = trim((string) $this->input->post('company_address'));
+        if (mb_strlen($alamat) > 255) {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Alamat perusahaan maksimal 255 karakter.</div>');
+            redirect(site_url('admin/home'));
+            return;
+        }
+        $logo_lama = logo_perusahaan();
+        $logo_baru = $logo_lama;
+        $file_baru = '';
+
+        if (!empty($_FILES['company_logo']['name'])) {
+            $f = $_FILES['company_logo'];
+            $info = (isset($f['tmp_name']) && is_uploaded_file($f['tmp_name']))
+                ? @getimagesize($f['tmp_name']) : false;
+            $ekstensi = array('image/png' => 'png', 'image/jpeg' => 'jpg', 'image/gif' => 'gif');
+            if (($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !$info
+                || !isset($ekstensi[$info['mime']]) || (int) $f['size'] > 2 * 1024 * 1024) {
+                $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Logo harus berupa gambar PNG, JPG, atau GIF maksimal 2 MB.</div>');
+                redirect(site_url('admin/home'));
+                return;
+            }
+            $dir = FCPATH . 'uploads/logo/';
+            if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
+            if (!is_file($dir . '.htaccess')) {
+                @file_put_contents($dir . '.htaccess', "Options -ExecCGI -Indexes\n<FilesMatch \"\\.(php|phtml|phps|cgi|pl|asp|aspx|shtml|htaccess)$\">\n    Require all denied\n</FilesMatch>\n");
+            }
+            if (!is_file($dir . 'index.html')) { @file_put_contents($dir . 'index.html', ''); }
+            $nama_file = 'logo-perusahaan-' . date('YmdHis') . '.' . $ekstensi[$info['mime']];
+            if (!move_uploaded_file($f['tmp_name'], $dir . $nama_file)) {
+                $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Gagal mengunggah logo. Periksa permission folder uploads/logo.</div>');
+                redirect(site_url('admin/home'));
+                return;
+            }
+            $file_baru = $dir . $nama_file;
+            $logo_baru = 'uploads/logo/' . $nama_file;
+        } elseif ($this->input->post('hapus_logo')) {
+            $logo_baru = '';
+        }
+
+        if (!$this->tulis_config_absensi(array(
+            'absensi_company_address' => $alamat,
+            'absensi_company_logo' => $logo_baru,
+        ))) {
+            if ($file_baru !== '') { @unlink($file_baru); }
+            $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Gagal menyimpan kop surat. Periksa permission file config.</div>');
+            redirect(site_url('admin/home'));
+            return;
+        }
+        // Logo lama hasil upload dibersihkan setelah config berhasil ditulis.
+        if ($logo_lama !== '' && $logo_lama !== $logo_baru
+            && strpos($logo_lama, 'uploads/logo/') === 0 && is_file(FCPATH . $logo_lama)) {
+            @unlink(FCPATH . $logo_lama);
+        }
+        $this->Model_audit->log($this->session->userdata('username'), 'Update Kop Surat',
+            'alamat=' . ($alamat !== '' ? $alamat : '(kosong)') . ', logo=' . ($logo_baru !== '' ? $logo_baru : '(tidak ada)'));
+        $this->session->set_flashdata('message', '<div class="alert alert-success" role="alert">Kop surat laporan berhasil disimpan.</div>');
+        redirect(site_url('admin/home'));
+    }
 
 }

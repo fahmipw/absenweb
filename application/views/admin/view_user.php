@@ -25,15 +25,7 @@
         <tbody></tbody>
     </table>
 </div>
-<?php $cfg_export = array('brand' => brand_name(), 
-    'perusahaan' => $lembaga,
-    'judul' => $title,
-    'periode' => 'Data pengguna terdaftar',
-    'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true),
-    'ringkasan' => '', // diisi server saat export
-    'berkas' => 'data-pengguna-' . date('Y-m-d'),
-    'kolom' => ':not(:last-child)',
-); ?>
+<?php $cfg_export = cfg_export_laporan($title, 'Data pengguna terdaftar', 'data-pengguna-' . date('Y-m-d'), '', '', ':not(:last-child)'); ?>
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {

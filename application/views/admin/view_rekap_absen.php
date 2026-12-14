@@ -100,13 +100,24 @@
         $total_hadir += (int) $r['hadir']; $total_terlambat += (int) $r['terlambat'];
         $total_izin += (int) $r['izin']; $total_tidak += (int) $r['tidak_hadir'];
     }
-    $cfg_export = array('brand' => brand_name(), 
-        'perusahaan' => $lembaga,
-        'judul' => $title,
-        'periode' => bulan($bulan) . ' ' . $tahun . ' (01/' . sprintf('%02d', $bulan) . '/' . $tahun . ' s/d ' . date('d/m/Y', strtotime($tahun . '-' . $bulan . '-01 +1 month -1 day')) . ')',
-        'tanggalCetak' => tgl_id(date('Y-m-d H:i:s'), true),
-        'ringkasan' => count($rekap_ringkasan) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat ' . $total_terlambat . ' kali, izin/cuti/sakit ' . $total_izin . ' hari, tidak hadir ' . $total_tidak . ' hari',
-        'berkas' => 'rekap-absensi-' . $tahun . '-' . sprintf('%02d', $bulan),
+    // Keterangan filter di bawah kop: nama karyawan bila difilter.
+    $filter_karyawan = 'Nama Karyawan: Semua Karyawan';
+    if (!empty($username)) {
+        foreach ($tabellogin as $rk) {
+            if ($rk->username == $username) {
+                $filter_karyawan = 'Nama Karyawan: ' . $rk->nama_lengkap
+                    . (!empty($rk->jabatan) ? ' (' . $rk->jabatan . ')' : '')
+                    . (!empty($rk->nik) ? ' - ID ' . $rk->nik : '');
+                break;
+            }
+        }
+    }
+    $cfg_export = cfg_export_laporan(
+        $title,
+        bulan($bulan) . ' ' . $tahun . ' (01/' . sprintf('%02d', $bulan) . '/' . $tahun . ' s/d ' . date('d/m/Y', strtotime($tahun . '-' . $bulan . '-01 +1 month -1 day')) . ')',
+        'rekap-absensi-' . $tahun . '-' . sprintf('%02d', $bulan),
+        array($filter_karyawan, 'Filter periode: ' . bulan($bulan) . ' ' . $tahun),
+        count($rekap_ringkasan) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat ' . $total_terlambat . ' kali, izin/cuti/sakit ' . $total_izin . ' hari, tidak hadir ' . $total_tidak . ' hari'
     );
 ?>
 <script type="text/javascript">
