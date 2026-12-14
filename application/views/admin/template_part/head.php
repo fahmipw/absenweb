@@ -40,7 +40,7 @@
 <script src="<?= asset_url(); ?>vendor/datatables/buttons.html5.min.js"></script>
 <script src="<?= asset_url(); ?>vendor/datatables/buttons.print.min.js"></script>
 <script src="<?= asset_url(); ?>vendor/datatables/buttons.colVis.min.js"></script>
-<script src="<?= asset_url(); ?>js/export-laporan.js?v=1.6.0"></script>
+<script src="<?= asset_url(); ?>js/export-laporan.js?v=1.6.1"></script>
 
 <!-- Fullcalendar6 -->
 <script src='<?= asset_url(); ?>vendor/fullcalendar/index.global.js'></script>

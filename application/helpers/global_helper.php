@@ -687,15 +687,19 @@ function dt_respond($req, $total, $filtered, $data) {
 
 // Balasan export: SEMUA baris sesuai filter+pencarian (bukan sehalaman),
 // sebagai teks polos; kop laporan ditambahkan klien (export-laporan.js).
-function dt_export_respond($headers, $rows, $ringkasan) {
+function dt_export_respond($headers, $rows, $ringkasan, $filter = null) {
     $ci = &get_instance();
     $ci->output->set_content_type('application/json');
-    echo json_encode(array(
+    $balasan = array(
         'headers' => $headers,
         'rows' => $rows,
         'ringkasan' => $ringkasan,
         'csrfHash' => $ci->security->get_csrf_hash(),
-    ));
+    );
+    // Keterangan filter dari server (mis. nama karyawan hasil pencarian)
+    // menimpa keterangan statis halaman agar kop selalu sesuai isi tabel.
+    if ($filter !== null) { $balasan['filter'] = $filter; }
+    echo json_encode($balasan);
 }
 
 // Pagination server-side atas baris hasil hitungan (rekap per bulan):
@@ -758,12 +762,17 @@ function dt_rekap_cells($r) {
     );
 }
 
-// Baris rekap -> sel teks polos untuk export (semua baris terfilter).
-function dt_rekap_export_rows($rows, $req) {
-    // Semua baris terfilter dengan urutan yang sama seperti tabel.
+// Baris rekap mentah yang lolos filter pencarian + urutan tabel.
+function dt_rekap_filter_rows($rows, $req) {
     $req['start'] = 0;
     $req['length'] = max(1, count($rows));
     list($total, $filtered, $rows) = dt_rekap_page($rows, $req);
+    return $rows;
+}
+
+// Baris rekap -> sel teks polos untuk export (semua baris terfilter).
+function dt_rekap_export_rows($rows, $req) {
+    $rows = dt_rekap_filter_rows($rows, $req);
     $out = array();
     foreach ($rows as $i => $r) {
         $out[] = array($i + 1, tgl_id($r['tanggal']), $r['hari'], $r['nik'],

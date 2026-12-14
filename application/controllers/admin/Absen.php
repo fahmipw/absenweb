@@ -170,17 +170,42 @@ class Absen extends CI_Controller
         $req = dt_request();
         list($bulan, $tahun, $rekap) = $this->rekap_dipilih();
         $out = dt_rekap_export_rows($rekap['rows'], $req);
+        // Ringkasan + keterangan kop dihitung dari baris yang benar-benar
+        // diekspor, termasuk bila filter nama lewat kotak pencarian
+        // DataTables (bukan hanya dropdown Nama Karyawan).
+        $terfilter = dt_rekap_filter_rows($rekap['rows'], $req);
+        $karyawan = array();
         $total_hadir = $total_terlambat = $total_izin = $total_tidak = 0;
-        foreach ($rekap['ringkasan'] as $r) {
-            $total_hadir += (int) $r['hadir']; $total_terlambat += (int) $r['terlambat'];
-            $total_izin += (int) $r['izin']; $total_tidak += (int) $r['tidak_hadir'];
+        foreach ($terfilter as $r) {
+            $kunci = $r['nik'] . '|' . $r['nama'];
+            $karyawan[$kunci] = $r;
+            $status = (string) $r['status'];
+            if (strpos($status, 'Hadir') === 0) {
+                $total_hadir++;
+                if (strpos($status, 'Terlambat') !== false) { $total_terlambat++; }
+            } elseif ($status === 'Tidak Hadir') {
+                $total_tidak++;
+            } elseif (strpos($status, '(disetujui)') !== false) {
+                $total_izin++;
+            }
+        }
+        if (count($karyawan) === 1) {
+            $satu = reset($karyawan);
+            $filter_nama = 'Nama Karyawan: ' . $satu['nama']
+                . (!empty($satu['jabatan']) && $satu['jabatan'] !== '-' ? ' (' . $satu['jabatan'] . ')' : '')
+                . (!empty($satu['nik']) && $satu['nik'] !== '-' ? ' - ID ' . $satu['nik'] : '');
+        } elseif (count($karyawan) > 1) {
+            $filter_nama = 'Nama Karyawan: ' . count($karyawan) . ' karyawan terfilter';
+        } else {
+            $filter_nama = 'Nama Karyawan: -';
         }
         dt_export_respond(
             array('No', 'Tanggal', 'Hari', 'ID Karyawan', 'Nama Karyawan', 'Jabatan', 'Shift', 'Check In', 'Check Out', 'Durasi Kerja', 'Lembur', 'Status', 'Keterangan'),
             $out,
-            count($rekap['ringkasan']) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat '
+            count($karyawan) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat '
                 . $total_terlambat . ' kali, izin/cuti/sakit ' . $total_izin
-                . ' hari, tidak hadir ' . $total_tidak . ' hari');
+                . ' hari, tidak hadir ' . $total_tidak . ' hari',
+            array($filter_nama, 'Filter periode: ' . bulan($bulan) . ' ' . $tahun));
     }
 
     public function save()

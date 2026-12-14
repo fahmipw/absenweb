@@ -251,7 +251,10 @@ window.tombolExportServer = function (cfg, sumber) {
                         if (dt.column(kolomUtama).visible()) { terlihat.push(i); }
                     });
                     if (!terlihat.length) { terlihat = ':visible'; }
-                    var filterExport = (cfg.filter || []).slice();
+                    // Keterangan filter dari server (nama karyawan hasil
+                    // pencarian/dropdown) menimpa keterangan statis halaman.
+                    var filterExport = (json.filter && json.filter.length)
+                        ? json.filter.slice() : (cfg.filter || []).slice();
                     if (dt.search()) {
                         // Filter lewat kotak pencarian (mis. nama karyawan)
                         // ikut dicatat di keterangan bawah kop.
