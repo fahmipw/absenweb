@@ -92,7 +92,7 @@ class Izin extends CI_Controller
                 tgl_id($row->tanggal_mulai) . ' s/d ' . tgl_id($row->tanggal_selesai),
                 $row->alasan, $row->status);
         }
-        dt_export_respond(array('No', 'Nama Pengguna', 'Jenis', 'Tanggal', 'Alasan', 'Status'),
+        dt_export_respond(array('No', 'Nama Karyawan', 'Jenis', 'Tanggal', 'Alasan', 'Status'),
             $out, count($out) . ' pengajuan');
     }
 

@@ -83,7 +83,7 @@ class User extends CI_Controller
                 $row->telepon, $row->email);
         }
         dt_export_respond(
-            array('No.', 'Nama Pengguna', 'Level', 'ID Karyawan', 'Nama', 'Jabatan', 'Jenis Kelamin', 'Alamat', 'Telepon', 'Email'),
+            array('No.', 'Nama Karyawan', 'Level', 'ID Karyawan', 'Nama', 'Jabatan', 'Jenis Kelamin', 'Alamat', 'Telepon', 'Email'),
             $out, count($out) . ' pengguna');
     }
 

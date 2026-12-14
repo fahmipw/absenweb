@@ -10,7 +10,7 @@
         <thead>
             <tr>
                 <th>No.</th>
-                <th>Nama Pengguna</th>
+                <th>Nama Karyawan</th>
                 <th>Level</th>
                 <th>ID Karyawan</th>
                 <th>Nama</th>

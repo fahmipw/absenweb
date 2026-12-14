@@ -8,7 +8,7 @@
     <thead>
         <tr>
             <th>No</th>
-            <th>Nama Pengguna</th>
+            <th>Nama Karyawan</th>
             <th>Jenis</th>
             <th>Tanggal</th>
             <th>Alasan</th>
