@@ -27,10 +27,11 @@ class Absen extends CI_Controller
 
     public function rekap()
     {
-        $data['bulan'] = isset($_GET['bulan']) && $_GET['bulan'] !== '' ? (int) $_GET['bulan'] : (int) date('m');
-        $data['tahun'] = isset($_GET['tahun']) && $_GET['tahun'] !== '' ? (int) $_GET['tahun'] : (int) date('Y');
-        $data['bulan'] = max(1, min(12, $data['bulan']));
-        $data['tahun'] = max(2000, min(2100, $data['tahun']));
+        list($data['bulan_dari'], $data['tahun_dari'], $data['bulan_sampai'],
+            $data['tahun_sampai'], $jumlah_bulan, $data['filter_error']) = rekap_rentang_parse($_GET);
+        $data['bulan'] = $data['bulan_dari'];
+        $data['tahun'] = $data['tahun_dari'];
+        $data['periode_label'] = rekap_periode_label($data['bulan_dari'], $data['tahun_dari'], $data['bulan_sampai'], $data['tahun_sampai']);
         $data['username'] = isset($_GET['username']) ? trim($_GET['username']) : '';
         $this->load->model('model_login');
         // Rekap hanya untuk karyawan; akun admin/superadmin tidak dihitung.
@@ -46,7 +47,7 @@ class Absen extends CI_Controller
         }
         // Ringkasan dihitung di sini; baris detail dimuat server-side
         // lewat rekap_datatable() agar HTML tidak memuat semua baris.
-        $rekap = rekap_absensi_bulan($dipilih, $data['bulan'], $data['tahun']);
+        $rekap = rekap_absensi_rentang($dipilih, $data['bulan_dari'], $data['tahun_dari'], $data['bulan_sampai'], $data['tahun_sampai']);
         $data['rekap_ringkasan'] = $rekap['ringkasan'];
         $data['content'] = 'view_rekap_absen';
         $data['title'] = 'Rekap Laporan Absensi Karyawan';
@@ -134,12 +135,16 @@ class Absen extends CI_Controller
     }
 
     // ---------- DataTables server-side: Rekap Laporan ----------
-    // Baris rekap adalah hasil hitungan per karyawan per bulan; pencarian,
-    // sortir, dan paging dilakukan di server atas hasil bulan terpilih.
+    // Baris rekap adalah hasil hitungan per karyawan per rentang bulan;
+    // pencarian, sortir, dan paging dilakukan di server atas hasil rentang.
     private function rekap_dipilih()
     {
-        $bulan = max(1, min(12, (int) $this->input->post('bulan') ?: (int) date('m')));
-        $tahun = max(2000, min(2100, (int) $this->input->post('tahun') ?: (int) date('Y')));
+        list($bulan, $tahun, $bulan_sampai, $tahun_sampai, $jumlah_bulan, $error) = rekap_rentang_parse($_POST);
+        if ($error !== null) {
+            $this->output->set_status_header(422)->set_content_type('application/json');
+            echo json_encode(array('error' => $error));
+            exit;
+        }
         $username = trim((string) $this->input->post('username'));
         $this->load->model('model_login');
         $semua = $this->model_login->getdata();
@@ -151,14 +156,14 @@ class Absen extends CI_Controller
                 return $u->username === $username;
             }));
         }
-        $rekap = rekap_absensi_bulan($karyawan, $bulan, $tahun);
-        return array($bulan, $tahun, $rekap);
+        $rekap = rekap_absensi_rentang($karyawan, $bulan, $tahun, $bulan_sampai, $tahun_sampai);
+        return array($bulan, $tahun, $bulan_sampai, $tahun_sampai, $rekap);
     }
 
     public function rekap_datatable()
     {
         $req = dt_request();
-        list($bulan, $tahun, $rekap) = $this->rekap_dipilih();
+        list($bulan, $tahun, $bulan_sampai, $tahun_sampai, $rekap) = $this->rekap_dipilih();
         list($total, $filtered, $page) = dt_rekap_page($rekap['rows'], $req);
         $data = array();
         foreach ($page as $r) { $data[] = dt_rekap_cells($r); }
@@ -168,7 +173,7 @@ class Absen extends CI_Controller
     public function rekap_export()
     {
         $req = dt_request();
-        list($bulan, $tahun, $rekap) = $this->rekap_dipilih();
+        list($bulan, $tahun, $bulan_sampai, $tahun_sampai, $rekap) = $this->rekap_dipilih();
         $out = dt_rekap_export_rows($rekap['rows'], $req);
         // Ringkasan + keterangan kop dihitung dari baris yang benar-benar
         // diekspor, termasuk bila filter nama lewat kotak pencarian
@@ -201,7 +206,7 @@ class Absen extends CI_Controller
         } else {
             $filter_nama = array('Nama : -');
         }
-        $filter_nama[] = 'Filter periode: ' . bulan($bulan) . ' ' . $tahun;
+        $filter_nama[] = 'Filter periode: ' . rekap_periode_label($bulan, $tahun, $bulan_sampai, $tahun_sampai);
         dt_export_respond(
             array('No', 'Tanggal', 'Hari', 'ID Karyawan', 'Nama Karyawan', 'Jabatan', 'Shift', 'Check In', 'Check Out', 'Durasi Kerja', 'Lembur', 'Status', 'Keterangan'),
             $out,

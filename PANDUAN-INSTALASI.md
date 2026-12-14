@@ -162,9 +162,10 @@ ke grup chat; tampilkan hanya di layar kantor.
 ## 7. Rekap laporan, izin & audit log
 
 - **Rekap Laporan Absensi** (menu admin Absen → Rekap/Laporan): pilih
-  bulan, tahun, dan karyawan untuk melihat rekap kehadiran per hari
+  rentang periode (Dari bulan/tahun sampai bulan/tahun, maksimal
+  12 bulan) dan karyawan untuk melihat rekap kehadiran per hari
   (check-in/out, keterangan, status hadir/terlambat), siap dicetak.
-  Karyawan juga bisa melihat rekap bulanannya sendiri.
+  Karyawan juga bisa melihat rekapnya sendiri dengan rentang yang sama.
 - **Pengajuan Izin:** karyawan mengajukan izin/sakit/cuti dari menu Izin;
   admin menyetujui atau menolak dari menu Izin di dashboard admin.
   Jumlah pengajuan yang menunggu tampil di dashboard admin.

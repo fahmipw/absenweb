@@ -31,8 +31,11 @@ class Absen extends CI_Controller
 
     public function rekap()
     {
-        $data['bulan'] = isset($_GET['bulan']) && $_GET['bulan'] !== '' ? max(1, min(12, (int) $_GET['bulan'])) : (int) date('m');
-        $data['tahun'] = isset($_GET['tahun']) && $_GET['tahun'] !== '' ? max(2000, min(2100, (int) $_GET['tahun'])) : (int) date('Y');
+        list($data['bulan_dari'], $data['tahun_dari'], $data['bulan_sampai'],
+            $data['tahun_sampai'], $jumlah_bulan, $data['filter_error']) = rekap_rentang_parse($_GET);
+        $data['bulan'] = $data['bulan_dari'];
+        $data['tahun'] = $data['tahun_dari'];
+        $data['periode_label'] = rekap_periode_label($data['bulan_dari'], $data['tahun_dari'], $data['bulan_sampai'], $data['tahun_sampai']);
         $data['username'] = $this->session->userdata('username');
 
         $this->load->model('model_login');
@@ -41,25 +44,29 @@ class Absen extends CI_Controller
         ]);
         // Ringkasan dihitung di sini; baris detail dimuat server-side
         // lewat rekap_datatable().
-        $rekap = rekap_absensi_bulan($data['tabellogin'], $data['bulan'], $data['tahun']);
+        $rekap = rekap_absensi_rentang($data['tabellogin'], $data['bulan_dari'], $data['tahun_dari'], $data['bulan_sampai'], $data['tahun_sampai']);
         $data['rekap_ringkasan'] = $rekap['ringkasan'];
         $data['content'] = 'view_rekap_absen';
         $data['title'] = 'Rekap Absensi Saya';
         $this->load->view('karyawan/template', $data);
     }
 
-    // DataTables server-side: Rekap Absensi saya (hasil hitungan sebulan,
+    // DataTables server-side: Rekap Absensi saya (hasil hitungan rentang bulan,
     // pencarian/sortir/paging di server). Tanpa export untuk karyawan.
     public function rekap_datatable()
     {
         $req = dt_request();
-        $bulan = max(1, min(12, (int) $this->input->post('bulan') ?: (int) date('m')));
-        $tahun = max(2000, min(2100, (int) $this->input->post('tahun') ?: (int) date('Y')));
+        list($bulan, $tahun, $bulan_sampai, $tahun_sampai, $jumlah_bulan, $error) = rekap_rentang_parse($_POST);
+        if ($error !== null) {
+            $this->output->set_status_header(422)->set_content_type('application/json');
+            echo json_encode(array('error' => $error));
+            return;
+        }
         $this->load->model('model_login');
         $tabellogin = $this->model_login->getdataby(array(
             'username' => $this->session->userdata('username'),
         ));
-        $rekap = rekap_absensi_bulan($tabellogin, $bulan, $tahun);
+        $rekap = rekap_absensi_rentang($tabellogin, $bulan, $tahun, $bulan_sampai, $tahun_sampai);
         list($total, $filtered, $page) = dt_rekap_page($rekap['rows'], $req);
         $data = array();
         foreach ($page as $r) { $data[] = dt_rekap_cells($r); }

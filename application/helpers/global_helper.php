@@ -630,6 +630,77 @@ function rekap_absensi_bulan($users, $bulan, $tahun) {
     return array('rows' => $rows, 'ringkasan' => $ringkasan);
 }
 
+
+// ---------- Filter rentang bulan rekap (dari–sampai, maks 12 bulan) ----------
+// Membaca bulan_dari/tahun_dari/bulan_sampai/tahun_sampai dari array
+// sumber (GET/POST); parameter lama bulan/tahun tetap diterima sebagai
+// bulan awal. Mengembalikan array(bulan_dari, tahun_dari, bulan_sampai,
+// tahun_sampai, jumlah_bulan, error|null). Rentang terbalik atau lebih
+// dari 12 bulan menghasilkan error dan rentang dipersempit ke bulan awal.
+function rekap_rentang_parse($src) {
+    $ambil = function ($kunci, $bawaan) use ($src) {
+        return isset($src[$kunci]) && $src[$kunci] !== '' ? (int) $src[$kunci] : $bawaan;
+    };
+    $bd = max(1, min(12, $ambil('bulan_dari', $ambil('bulan', (int) date('m')))));
+    $td = max(2000, min(2100, $ambil('tahun_dari', $ambil('tahun', (int) date('Y')))));
+    $bs = max(1, min(12, $ambil('bulan_sampai', $bd)));
+    $ts = max(2000, min(2100, $ambil('tahun_sampai', $td)));
+    $jumlah = ($ts - $td) * 12 + ($bs - $bd) + 1;
+    $error = null;
+    if ($jumlah < 1) {
+        $error = 'Rentang periode tidak valid: bulan sampai tidak boleh sebelum bulan dari.';
+    } elseif ($jumlah > 12) {
+        $error = 'Rentang periode maksimal 12 bulan. Persempit rentangnya lalu coba lagi.';
+    }
+    if ($error !== null) { $bs = $bd; $ts = $td; $jumlah = 1; }
+    return array($bd, $td, $bs, $ts, $jumlah, $error);
+}
+
+// Label periode: "Desember 2026" atau "Januari 2026 s/d Maret 2026".
+function rekap_periode_label($bd, $td, $bs, $ts) {
+    if ($bd === $bs && $td === $ts) { return bulan($bd) . ' ' . $td; }
+    return bulan($bd) . ' ' . $td . ' s/d ' . bulan($bs) . ' ' . $ts;
+}
+
+// Rentang tanggal kop: "(01/01/2026 s/d 31/03/2026)".
+function rekap_periode_tanggal($bd, $td, $bs, $ts) {
+    $akhir = date('d/m/Y', strtotime(sprintf('%04d-%02d-01', $ts, $bs) . ' +1 month -1 day'));
+    return sprintf('(01/%02d/%04d s/d %s)', $bd, $td, $akhir);
+}
+
+// Rekap rentang bulan: menggabungkan rekap_absensi_bulan() per bulan.
+// Baris tetap berkelompok per karyawan lalu urut tanggal; ringkasan
+// dijumlahkan seluruh rentang.
+function rekap_absensi_rentang($users, $bd, $td, $bs, $ts) {
+    $rows = array(); $ringkasan = array(); $urutan = array();
+    $b = $bd; $t = $td;
+    while ($t < $ts || ($t === $ts && $b <= $bs)) {
+        $hasil = rekap_absensi_bulan($users, $b, $t);
+        foreach ($hasil['rows'] as $r) {
+            $kunci = $r['nik'] . '|' . $r['nama'];
+            if (!isset($urutan[$kunci])) { $urutan[$kunci] = count($urutan); }
+            $r['_urutan'] = $urutan[$kunci];
+            $rows[] = $r;
+        }
+        foreach ($hasil['ringkasan'] as $username => $r) {
+            if (!isset($ringkasan[$username])) { $ringkasan[$username] = $r; continue; }
+            foreach (array('hadir','terlambat','izin','tidak_hadir','libur','lembur_menit') as $k) {
+                $ringkasan[$username][$k] += (int) $r[$k];
+            }
+        }
+        $b++; if ($b > 12) { $b = 1; $t++; }
+    }
+    usort($rows, function ($a, $c) {
+        if ($a['_urutan'] !== $c['_urutan']) { return $a['_urutan'] - $c['_urutan']; }
+        return strcmp($a['tanggal'], $c['tanggal']);
+    });
+    foreach ($rows as &$r) { unset($r['_urutan']); }
+    unset($r);
+    foreach ($ringkasan as &$r) { $r['lembur'] = format_menit($r['lembur_menit']); }
+    unset($r);
+    return array('rows' => $rows, 'ringkasan' => $ringkasan);
+}
+
 // ============================================================
 // DataTables server-side processing (pagination/search/sort di server).
 // Endpoint menerima POST (draw/start/length/search[value]/order) +

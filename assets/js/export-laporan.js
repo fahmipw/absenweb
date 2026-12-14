@@ -1,6 +1,6 @@
 /* ============================================================
    ABSENSI QR+GPS — Export laporan informatif (khusus admin)
-   Kop surat gaya surat resmi: logo di kiri, teks rata tengah
+   Kop surat gaya surat resmi: logo di tengah di atas, teks rata tengah
    bertingkat (baris atas kecil, nama perusahaan BESAR tebal,
    alamat, email), garis tebal +
    tipis di bawah kop, lalu judul laporan, periode, tanggal cetak,
@@ -86,7 +86,7 @@ window.tombolExportLaporan = function (cfg) {
             pageSize: 'A4',
             exportOptions: opsiEkspor,
             customize: function (doc) {
-                // Kop surat resmi: logo kiri, teks rata tengah
+                // Kop surat resmi: logo tengah di atas, teks rata tengah
                 // bertingkat, garis tebal + tipis, lalu info laporan.
                 var idxJudul = -1, idxPesan = -1;
                 for (var k = 0; k < doc.content.length; k++) {
@@ -103,14 +103,11 @@ window.tombolExportLaporan = function (cfg) {
                         teksKop.push({ text: b, fontSize: 10, alignment: 'center' });
                     });
                     if (kopData.emailBaris) { teksKop.push({ text: kopData.emailBaris, fontSize: 10, alignment: 'center' }); }
-                    var lebarLogo = logo ? 76 : 0;
                     var blokKop = logo ? {
-                        columns: [
-                            { image: logo, width: 72, height: 72, fit: [72, 72] },
-                            { stack: teksKop, width: '*' },
-                            { text: '', width: lebarLogo }
-                        ],
-                        columnGap: 8
+                        stack: [
+                            { image: logo, width: 72, height: 72, fit: [72, 72], alignment: 'center', margin: [0, 0, 0, 4] },
+                            { stack: teksKop }
+                        ]
                     } : { stack: teksKop };
                     var garisKop = {
                         canvas: [
@@ -170,10 +167,9 @@ window.tombolExportLaporan = function (cfg) {
                 var gaya = doc.createElement('style');
                 gaya.textContent =
                     'body{font-family:Arial,sans-serif;color:#000}' +
-                    '.kop-surat{display:flex;align-items:flex-start;gap:10px}' +
-                    '.kop-surat .kop-logo{width:92px;flex:0 0 92px;text-align:left}' +
+                    '.kop-surat{display:flex;flex-direction:column;align-items:center}' +
+                    '.kop-surat .kop-logo{text-align:center;margin-bottom:4px}' +
                     '.kop-surat .kop-logo img{width:88px;height:88px;object-fit:contain}' +
-                    '.kop-surat .kop-penyeimbang{width:92px;flex:0 0 92px}' +
                     '.kop-surat .kop-teks{flex:1;text-align:center}' +
                     '.kop-atas{font-size:15px;line-height:1.25}' +
                     '.kop-perusahaan{font-size:22px;font-weight:800;line-height:1.2;margin:1px 0}' +
@@ -209,9 +205,8 @@ window.tombolExportLaporan = function (cfg) {
                 teks.appendChild(el('div', 'kop-perusahaan', kopData.perusahaanKop));
                 kopData.alamatBaris.forEach(function (b) { teks.appendChild(el('div', 'kop-alamat', b)); });
                 if (kopData.emailBaris) { teks.appendChild(el('div', 'kop-email', kopData.emailBaris)); }
-                kop.appendChild(wadahLogo);
+                if (logo) { kop.appendChild(wadahLogo); }
                 kop.appendChild(teks);
-                kop.appendChild(el('div', 'kop-penyeimbang'));
                 var garis = el('div', 'kop-garis');
                 var info = el('div', 'info-laporan');
                 kopData.infoBaris.forEach(function (b, i) {
@@ -370,8 +365,8 @@ window.tombolExportServer = function (cfg, sumber) {
 /* ============================================================
    Excel (.xlsx) berlogo kop surat.
    DataTables Buttons bawaan tidak bisa menyematkan gambar, jadi
-   berkas dibuat sendiri dengan JSZip: logo di kiri kop (anchor
-   A1), nama perusahaan + alamat + keterangan filter di kanannya,
+   berkas dibuat sendiri dengan JSZip: logo di tengah di atas kop,
+nama perusahaan + alamat + keterangan filter di bawahnya,
    lalu tabel. Hanya dipakai bila logo perusahaan terisi.
    ============================================================ */
 window.buatExcelKop = function (dt, cfg) {
@@ -403,8 +398,9 @@ window.buatExcelKop = function (dt, cfg) {
     var jmlKolom = Math.max(headers.length, 4);
     var kolomTerakhir = hurufKolom(jmlKolom - 1);
 
-    // Baris kop surat resmi: teks rata tengah (merge semua kolom),
-    // logo menimpa di kiri, garis ganda (tebal+tipis = border double)
+    // Baris kop surat resmi: logo di tengah di atas (baris kosong
+    // pemisah), teks rata tengah (merge semua kolom),
+    // garis ganda (tebal+tipis = border double)
     // di bawah kop, lalu info laporan rata tengah, tabel, kaki.
     var kop = cfg.kop || {};
     var barisXml = [];
@@ -414,7 +410,15 @@ window.buatExcelKop = function (dt, cfg) {
         return '<row r="' + r + '"><c r="A' + r + '" t="inlineStr" s="' + style + '">' +
             '<is><t xml:space="preserve">' + esc(teks) + '</t></is></c></row>';
     }
+    var cocokLogo = /^data:image\/(png|jpeg|gif);base64,(.+)$/.exec(cfg.logo || '');
     var r = 1;
+    if (cocokLogo) {
+        // Ruang untuk logo di tengah di atas teks kop (±95px).
+        for (var sp = 0; sp < 4; sp++) {
+            barisXml.push('<row r="' + r + '" ht="18" customHeight="1"/>');
+            r++;
+        }
+    }
     (kop.kopAtasBaris || []).forEach(function (b) { barisXml.push(barisKop(r++, b, 5)); });
     barisXml.push(barisKop(r++, kop.perusahaanKop || cfg.perusahaan, 1));
     (kop.alamatBaris || []).forEach(function (b) { barisXml.push(barisKop(r++, b, 2)); });
@@ -450,14 +454,20 @@ window.buatExcelKop = function (dt, cfg) {
         rows.forEach(function (row) { maks = Math.max(maks, String(row[i] || '').length); });
         return Math.min(42, Math.max(10, maks + 2));
     });
-    // Dua kolom pertama cukup lebar untuk logo di kiri kop.
-    if (lebar.length > 0) { lebar[0] = Math.max(lebar[0], 14); }
-    if (lebar.length > 1) { lebar[1] = Math.max(lebar[1], 14); }
+    // Posisi logo: tengah horizontal dari total lebar kolom.
+    var lebarPx = lebar.map(function (w) { return w * 7 + 5; });
+    var totalPx = lebarPx.reduce(function (a, b) { return a + b; }, 0);
+    var mulaiLogoPx = Math.max(0, Math.round(totalPx / 2 - 60));
+    var kolomLogo = 0, sisaLogoPx = mulaiLogoPx;
+    while (kolomLogo < lebarPx.length - 1 && sisaLogoPx >= lebarPx[kolomLogo]) {
+        sisaLogoPx -= lebarPx[kolomLogo];
+        kolomLogo++;
+    }
     var colsXml = '<cols>' + lebar.map(function (w, i) {
         return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
     }).join('') + '</cols>';
 
-    var cocok = /^data:image\/(png|jpeg|gif);base64,(.+)$/.exec(cfg.logo || '');
+    var cocok = cocokLogo;
     if (!window.JSZip) { return; }
     var ext = cocok ? (cocok[1] === 'jpeg' ? 'jpg' : cocok[1]) : '';
     var mime = cocok ? 'image/' + cocok[1] : '';
@@ -506,7 +516,7 @@ window.buatExcelKop = function (dt, cfg) {
         '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" ' +
         'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-        '<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff>' +
+        '<xdr:oneCellAnchor><xdr:from><xdr:col>' + kolomLogo + '</xdr:col><xdr:colOff>' + (sisaLogoPx * 9525) + '</xdr:colOff>' +
         '<xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
         '<xdr:ext cx="' + (120 * 9525) + '" cy="' + (95 * 9525) + '"/>' +
         '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo Perusahaan"/>' +

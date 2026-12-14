@@ -3,9 +3,12 @@
     <?= $this->session->flashdata('message'); ?>
     <?php $this->session->unset_userdata('message'); ?>
 <?php endif; ?>
+<?php if (!empty($filter_error)): ?>
+	<div class="alert alert-danger"><?= e($filter_error) ?></div>
+<?php endif; ?>
 <form action="" method="get">
 	<div class="row">
-		<div class="col-md-6">
+		<div class="col-md-4">
 			<div class="form-group">
 				<label for="username">Nama Karyawan</label>
 				<select name="username" id="username" class="form-control selectpicker" data-live-search="true">
@@ -16,20 +19,36 @@
 				</select>
 			</div>
 		</div>
-		<div class="col-md-3">
+		<div class="col-md-2">
 			<div class="form-group">
-				<label for="bulan">Bulan</label>
-				<select name="bulan" id="bulan" class="form-control">
+				<label for="bulan_dari">Dari Bulan</label>
+				<select name="bulan_dari" id="bulan_dari" class="form-control">
 					<?php for ($i = 1; $i <= 12; $i++) { ?>
-						<option value="<?= $i; ?>" <?= $i == $bulan ? "selected" : "" ?>><?= bulan($i); ?></option>
+						<option value="<?= $i; ?>" <?= $i == $bulan_dari ? "selected" : "" ?>><?= bulan($i); ?></option>
 					<?php } ?>
 				</select>
 			</div>
 		</div>
-		<div class="col-md-3">
+		<div class="col-md-2">
 			<div class="form-group">
-				<label for="tahun">Tahun</label>
-				<input type="number" class="form-control" name="tahun" id="tahun" step="1" max="<?= date('Y'); ?>" value="<?= e($tahun) ?>">
+				<label for="tahun_dari">Tahun</label>
+				<input type="number" class="form-control" name="tahun_dari" id="tahun_dari" step="1" max="<?= date('Y'); ?>" value="<?= e($tahun_dari) ?>">
+			</div>
+		</div>
+		<div class="col-md-2">
+			<div class="form-group">
+				<label for="bulan_sampai">Sampai Bulan</label>
+				<select name="bulan_sampai" id="bulan_sampai" class="form-control">
+					<?php for ($i = 1; $i <= 12; $i++) { ?>
+						<option value="<?= $i; ?>" <?= $i == $bulan_sampai ? "selected" : "" ?>><?= bulan($i); ?></option>
+					<?php } ?>
+				</select>
+			</div>
+		</div>
+		<div class="col-md-2">
+			<div class="form-group">
+				<label for="tahun_sampai">Tahun</label>
+				<input type="number" class="form-control" name="tahun_sampai" id="tahun_sampai" step="1" max="<?= date('Y'); ?>" value="<?= e($tahun_sampai) ?>">
 			</div>
 		</div>
 	</div>
@@ -37,7 +56,7 @@
 </form>
 
 <hr>
-<h6 class="font-weight-bold">Ringkasan <?= bulan($bulan) . ' ' . e($tahun) ?></h6>
+<h6 class="font-weight-bold">Ringkasan <?= e($periode_label) ?></h6>
 <div class="table-responsive">
     <table class="table table-sm table-bordered table-striped" width="100%" cellspacing="0">
         <thead>
@@ -114,11 +133,11 @@
             }
         }
     }
-    $filter_karyawan[] = 'Filter periode: ' . bulan($bulan) . ' ' . $tahun;
+    $filter_karyawan[] = 'Filter periode: ' . $periode_label;
     $cfg_export = cfg_export_laporan(
         $title,
-        bulan($bulan) . ' ' . $tahun . ' (01/' . sprintf('%02d', $bulan) . '/' . $tahun . ' s/d ' . date('d/m/Y', strtotime($tahun . '-' . $bulan . '-01 +1 month -1 day')) . ')',
-        'rekap-absensi-' . $tahun . '-' . sprintf('%02d', $bulan),
+        $periode_label . ' ' . rekap_periode_tanggal($bulan_dari, $tahun_dari, $bulan_sampai, $tahun_sampai),
+        'rekap-absensi-' . $tahun_dari . '-' . sprintf('%02d', $bulan_dari) . (($bulan_dari === $bulan_sampai && $tahun_dari === $tahun_sampai) ? '' : '_sd_' . $tahun_sampai . '-' . sprintf('%02d', $bulan_sampai)),
         $filter_karyawan,
         count($rekap_ringkasan) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat ' . $total_terlambat . ' kali, izin/cuti/sakit ' . $total_izin . ' hari, tidak hadir ' . $total_tidak . ' hari'
     );
@@ -126,7 +145,7 @@
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {
-        var filterTambahan = function (d) { d.bulan = <?= (int) $bulan ?>; d.tahun = <?= (int) $tahun ?>; d.username = <?= json_encode($username) ?>; };
+        var filterTambahan = function (d) { d.bulan_dari = <?= (int) $bulan_dari ?>; d.tahun_dari = <?= (int) $tahun_dari ?>; d.bulan_sampai = <?= (int) $bulan_sampai ?>; d.tahun_sampai = <?= (int) $tahun_sampai ?>; d.username = <?= json_encode($username) ?>; };
         $('#dataTable').DataTable({
             serverSide: true, processing: true, pageLength: 10,
             lengthMenu: [10, 25, 50, 100],

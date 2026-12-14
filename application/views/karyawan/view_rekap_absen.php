@@ -3,22 +3,41 @@
     <?= $this->session->flashdata('message'); ?>
     <?php $this->session->unset_userdata('message'); ?>
 <?php endif; ?>
+<?php if (!empty($filter_error)): ?>
+	<div class="alert alert-danger"><?= e($filter_error) ?></div>
+<?php endif; ?>
 <form action="" method="get">
 	<div class="row">
-		<div class="col-md-6">
+		<div class="col-md-3">
 			<div class="form-group">
-				<label for="bulan">Bulan</label>
-				<select name="bulan" id="bulan" class="form-control">
+				<label for="bulan_dari">Dari Bulan</label>
+				<select name="bulan_dari" id="bulan_dari" class="form-control">
 					<?php for ($i = 1; $i <= 12; $i++) { ?>
-						<option value="<?= $i; ?>" <?= $i == $bulan ? "selected" : "" ?>><?= bulan($i); ?></option>
+						<option value="<?= $i; ?>" <?= $i == $bulan_dari ? "selected" : "" ?>><?= bulan($i); ?></option>
 					<?php } ?>
 				</select>
 			</div>
 		</div>
-		<div class="col-md-6">
+		<div class="col-md-3">
 			<div class="form-group">
-				<label for="tahun">Tahun</label>
-				<input type="number" class="form-control" name="tahun" id="tahun" step="1" max="<?= date('Y'); ?>" value="<?= e($tahun) ?>">
+				<label for="tahun_dari">Tahun</label>
+				<input type="number" class="form-control" name="tahun_dari" id="tahun_dari" step="1" max="<?= date('Y'); ?>" value="<?= e($tahun_dari) ?>">
+			</div>
+		</div>
+		<div class="col-md-3">
+			<div class="form-group">
+				<label for="bulan_sampai">Sampai Bulan</label>
+				<select name="bulan_sampai" id="bulan_sampai" class="form-control">
+					<?php for ($i = 1; $i <= 12; $i++) { ?>
+						<option value="<?= $i; ?>" <?= $i == $bulan_sampai ? "selected" : "" ?>><?= bulan($i); ?></option>
+					<?php } ?>
+				</select>
+			</div>
+		</div>
+		<div class="col-md-3">
+			<div class="form-group">
+				<label for="tahun_sampai">Tahun</label>
+				<input type="number" class="form-control" name="tahun_sampai" id="tahun_sampai" step="1" max="<?= date('Y'); ?>" value="<?= e($tahun_sampai) ?>">
 			</div>
 		</div>
 	</div>
@@ -26,7 +45,7 @@
 </form>
 
 <hr>
-<h6 class="font-weight-bold">Ringkasan <?= bulan($bulan) . ' ' . e($tahun) ?></h6>
+<h6 class="font-weight-bold">Ringkasan <?= e($periode_label) ?></h6>
 <div class="table-responsive">
     <table class="table table-sm table-bordered table-striped" width="100%" cellspacing="0">
         <thead>
@@ -93,7 +112,7 @@
             language: window.bahasaDataTable,
             order: [],
             ajax: window.ajaxDataTableServer('<?= site_url('karyawan/absen/rekap_datatable') ?>', function (d) {
-                d.bulan = <?= (int) $bulan ?>; d.tahun = <?= (int) $tahun ?>;
+                d.bulan_dari = <?= (int) $bulan_dari ?>; d.tahun_dari = <?= (int) $tahun_dari ?>; d.bulan_sampai = <?= (int) $bulan_sampai ?>; d.tahun_sampai = <?= (int) $tahun_sampai ?>;
             }),
             columnDefs: [{ targets: [0], orderable: false, searchable: false }]
         });
