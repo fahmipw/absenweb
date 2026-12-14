@@ -189,23 +189,26 @@ class Absen extends CI_Controller
                 $total_izin++;
             }
         }
+        // Blok keterangan rata kiri di bawah kop: Nama / Jabatan.
         if (count($karyawan) === 1) {
             $satu = reset($karyawan);
-            $filter_nama = 'Nama Karyawan: ' . $satu['nama']
-                . (!empty($satu['jabatan']) && $satu['jabatan'] !== '-' ? ' (' . $satu['jabatan'] . ')' : '')
-                . (!empty($satu['nik']) && $satu['nik'] !== '-' ? ' - ID ' . $satu['nik'] : '');
+            $filter_nama = array('Nama : ' . $satu['nama']);
+            if (!empty($satu['jabatan']) && $satu['jabatan'] !== '-') {
+                $filter_nama[] = 'Jabatan : ' . $satu['jabatan'];
+            }
         } elseif (count($karyawan) > 1) {
-            $filter_nama = 'Nama Karyawan: ' . count($karyawan) . ' karyawan terfilter';
+            $filter_nama = array('Nama : ' . count($karyawan) . ' karyawan terfilter');
         } else {
-            $filter_nama = 'Nama Karyawan: -';
+            $filter_nama = array('Nama : -');
         }
+        $filter_nama[] = 'Filter periode: ' . bulan($bulan) . ' ' . $tahun;
         dt_export_respond(
             array('No', 'Tanggal', 'Hari', 'ID Karyawan', 'Nama Karyawan', 'Jabatan', 'Shift', 'Check In', 'Check Out', 'Durasi Kerja', 'Lembur', 'Status', 'Keterangan'),
             $out,
             count($karyawan) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat '
                 . $total_terlambat . ' kali, izin/cuti/sakit ' . $total_izin
                 . ' hari, tidak hadir ' . $total_tidak . ' hari',
-            array($filter_nama, 'Filter periode: ' . bulan($bulan) . ' ' . $tahun));
+            $filter_nama);
     }
 
     public function save()

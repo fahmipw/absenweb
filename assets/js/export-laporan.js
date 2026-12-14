@@ -121,10 +121,14 @@ window.tombolExportLaporan = function (cfg) {
                     };
                     var blokInfo = { stack: [], margin: [0, 4, 0, 8] };
                     kopData.infoBaris.forEach(function (b, i) {
+                        var barisFilter = filter.indexOf(b) >= 0;
                         blokInfo.stack.push({
                             text: b, fontSize: i === 0 ? 12 : 10,
-                            bold: i === 0 || filter.indexOf(b) >= 0,
-                            alignment: 'center', color: '#1e293b'
+                            bold: i === 0 || barisFilter,
+                            // Blok keterangan filter (Nama/Jabatan/dll)
+                            // rata kiri; judul/periode/ringkasan tengah.
+                            alignment: barisFilter ? 'left' : 'center',
+                            color: '#1e293b'
                         });
                     });
                     var jmlGanti = (idxPesan > idxJudul) ? (idxPesan - idxJudul + 1) : 1;
@@ -178,7 +182,7 @@ window.tombolExportLaporan = function (cfg) {
                     '.info-laporan{text-align:center;margin:10px 0 4px}' +
                     '.info-laporan .info-judul{font-size:16px;font-weight:800}' +
                     '.info-laporan div{font-size:12.5px;line-height:1.45;color:#1e293b}' +
-                    '.info-laporan .info-filter{font-weight:700}' +
+                    '.info-laporan .info-filter{font-weight:700;text-align:left}' +
                     'table{border-collapse:collapse;width:100%;font-size:11px;margin-top:12px}' +
                     'th{background:#0e7490!important;color:#fff!important;padding:6px;text-align:left}' +
                     'td{padding:5px 6px;border-bottom:1px solid #dbe7ee}';
@@ -419,7 +423,8 @@ window.buatExcelKop = function (dt, cfg) {
     barisXml[barisXml.length - 1] = barisXml[barisXml.length - 1]
         .replace(/s="\d+"/, 's="6"');
     (kop.infoBaris || cfg.kopBaris || []).forEach(function (teks, i) {
-        var style = i === 0 ? 8 : ((cfg.filter && cfg.filter.indexOf(teks) >= 0) ? 4 : 2);
+        // Baris filter (Nama/Jabatan/dll) rata kiri (style 9).
+        var style = i === 0 ? 8 : ((cfg.filter && cfg.filter.indexOf(teks) >= 0) ? 9 : 2);
         barisXml.push(barisKop(r++, teks, style));
     });
     r++; // baris kosong pemisah info dan tabel
@@ -482,7 +487,7 @@ window.buatExcelKop = function (dt, cfg) {
         '<borders count="2"><border/>' +
         '<border><bottom style="double"><color rgb="FF000000"/></bottom></border></borders>' +
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-        '<cellXfs count="9">' +
+        '<cellXfs count="10">' +
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
         '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
         '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
@@ -492,6 +497,7 @@ window.buatExcelKop = function (dt, cfg) {
         '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
         '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>' +
         '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+        '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left"/></xf>' +
         '</cellXfs>' +
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
         '</styleSheet>';

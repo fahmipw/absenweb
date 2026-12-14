@@ -101,22 +101,25 @@
         $total_izin += (int) $r['izin']; $total_tidak += (int) $r['tidak_hadir'];
     }
     // Keterangan filter di bawah kop: nama karyawan bila difilter.
-    $filter_karyawan = 'Nama Karyawan: Semua Karyawan';
+    // Blok keterangan rata kiri di bawah kop: Nama / Jabatan.
+    $filter_karyawan = array('Nama : Semua Karyawan');
     if (!empty($username)) {
         foreach ($tabellogin as $rk) {
             if ($rk->username == $username) {
-                $filter_karyawan = 'Nama Karyawan: ' . $rk->nama_lengkap
-                    . (!empty($rk->jabatan) ? ' (' . $rk->jabatan . ')' : '')
-                    . (!empty($rk->nik) ? ' - ID ' . $rk->nik : '');
+                $filter_karyawan = array('Nama : ' . $rk->nama_lengkap);
+                if (!empty($rk->jabatan)) {
+                    $filter_karyawan[] = 'Jabatan : ' . $rk->jabatan;
+                }
                 break;
             }
         }
     }
+    $filter_karyawan[] = 'Filter periode: ' . bulan($bulan) . ' ' . $tahun;
     $cfg_export = cfg_export_laporan(
         $title,
         bulan($bulan) . ' ' . $tahun . ' (01/' . sprintf('%02d', $bulan) . '/' . $tahun . ' s/d ' . date('d/m/Y', strtotime($tahun . '-' . $bulan . '-01 +1 month -1 day')) . ')',
         'rekap-absensi-' . $tahun . '-' . sprintf('%02d', $bulan),
-        array($filter_karyawan, 'Filter periode: ' . bulan($bulan) . ' ' . $tahun),
+        $filter_karyawan,
         count($rekap_ringkasan) . ' karyawan, hadir ' . $total_hadir . ' hari, terlambat ' . $total_terlambat . ' kali, izin/cuti/sakit ' . $total_izin . ' hari, tidak hadir ' . $total_tidak . ' hari'
     );
 ?>
