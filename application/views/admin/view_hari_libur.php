@@ -7,6 +7,27 @@
 tampil sebagai <strong>Libur</strong> di rekap, selain Sabtu/Minggu. Karyawan yang tetap
 Check In di hari libur tercatat sebagai lembur hari libur.</p>
 
+
+<div class="card mb-4">
+    <div class="card-header font-weight-bold">Impor Libur Nasional Otomatis</div>
+    <div class="card-body">
+        <form method="post" action="<?= site_url('admin/libur/impor_nasional') ?>">
+            <?= csrf_field_html() ?>
+            <div class="row align-items-end">
+                <div class="col-md-3 form-group"><label>Tahun</label>
+                    <select name="tahun" class="form-control">
+                        <option value="<?= (int) date('Y') ?>"><?= (int) date('Y') ?> (tahun ini)</option>
+                        <option value="<?= (int) date('Y') + 1 ?>"><?= (int) date('Y') + 1 ?> (tahun depan)</option>
+                    </select></div>
+                <div class="col-md-4 form-group">
+                    <button type="submit" class="btn btn-success btn-block"><i class="fas fa-download"></i> Impor Libur Nasional</button></div>
+                <div class="col-md-5 form-group mb-2">
+                    <small class="text-muted">Mengambil tanggal merah + cuti bersama Indonesia dari internet. Tanggal yang sudah ada dilewati, tidak dobel. Server perlu koneksi internet.</small></div>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card mb-4">
     <div class="card-header font-weight-bold">Tambah Hari Libur</div>
     <div class="card-body">

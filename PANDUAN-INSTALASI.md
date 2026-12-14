@@ -177,7 +177,10 @@ ke grup chat; tampilkan hanya di layar kantor.
   Check In malam sebelumnya, dan durasi kerja di rekap dihitung penuh
   (Check Out tampil dengan tanda "+1 hari").
 - **Hari Libur** (menu admin): tandai tanggal libur nasional, cuti
-  bersama, atau libur perusahaan. Di rekap tanggal itu tampil
+  bersama, atau libur perusahaan. Gunakan tombol **Impor Libur
+  Nasional** untuk mengambil tanggal merah + cuti bersama Indonesia
+  tahun ini/tahun depan secara otomatis dari internet (tanggal yang
+  sudah ada dilewati, tidak dobel; server perlu koneksi internet). Di rekap tanggal itu tampil
   **Libur**, bukan tidak hadir. Karyawan yang tetap Check In di hari
   libur (termasuk Sabtu/Minggu) tercatat sebagai **lembur hari libur**.
 - **Lembur:** ada tiga sumber, semuanya berstatus **Pending** sampai
