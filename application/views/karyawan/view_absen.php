@@ -317,7 +317,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                                              Swal.fire({
                                                  icon: 'success',
                                                  title: 'Berhasil',
-                                                 text: `Check ${statusType} berhasil! ${data.message}`,
+                                                 text: data.message,
                                                  confirmButtonText: 'OK'
                                              }).then(() => {
                                                  location.reload();
@@ -373,7 +373,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                         Swal.fire({
                             icon: 'success',
                             title: 'Berhasil',
-                            text: `Check ${checkinout} berhasil! ${data.message}`,
+                            text: data.message,
                             confirmButtonText: 'OK'
                         }).then(() => {
                             location.reload();
