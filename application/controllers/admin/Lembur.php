@@ -68,9 +68,9 @@ class Lembur extends CI_Controller
             $aksi = '';
             if ($row->status === 'Pending') {
                 $aksi .= '<form method="post" action="' . site_url('admin/lembur/approve/' . (int) $row->id) . '" style="display:inline">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-success">Setuju</button></form> '
+                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-success btn-aksi-teks">Setuju</button></form> '
                     . '<form method="post" action="' . site_url('admin/lembur/reject/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Tolak lembur ini?\');">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger">Tolak</button></form> ';
+                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger btn-aksi-teks">Tolak</button></form> ';
             }
             $aksi .= '<form method="post" action="' . site_url('admin/lembur/delete/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Hapus data lembur ini?\');">'
                 . csrf_field_html()

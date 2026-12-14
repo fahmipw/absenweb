@@ -1,6 +1,7 @@
 <style>
 	.jam-digital { width: 100%; }
-	#jam span { float: left; text-align: center; font-size: 35px; color: white; margin: 0 2.5%; padding: 10px; width: 15%; border-radius: 10px; box-sizing: border-box; }
+	#jam { display: flex; justify-content: center; gap: .6rem; }
+	#jam span { flex: 0 1 5.5rem; min-width: 0; text-align: center; font-size: clamp(2rem, 11vw, 2.6rem); line-height: 1.15; color: white; padding: .8rem .25rem; border-radius: 10px; box-sizing: border-box; white-space: nowrap; }
 	#jam span:nth-child(1) { background: #0369a1; }
 	#jam span:nth-child(2) { background: #0e7490; }
 	#jam span:nth-child(3) { background: #14b8a6; color:#fff; }
@@ -8,7 +9,7 @@
 	#unit span { float: left; width: 20%; margin-top: 30px; text-align: center; text-transform: uppercase; letter-spacing: 2px; font-size: 18px; text-shadow: 1px 1px 1px rgba(10, 10, 10, 0.7) }
 	span.turn { animation: turn 0.7s ease; }
 	@keyframes turn { 0% {transform: rotateX(0deg)} 100% {transform: rotateX(360deg)} }
-	@media screen and (max-width: 980px){ #jam span { float: left; text-align: center; font-size: 50px; margin: 0 1.5%; padding: 20px; width: 20%; } h1 { margin: 20px 5%; } .jam-digital { width: 100%; margin: 10% 20%; } #unit span { width: 23%; } }
+	@media screen and (max-width: 980px){ .jam-digital { width: 100%; margin: 1rem auto; } #unit span { width: 23%; } }
 	#selfiePreview { max-width: 100%; border: 1px solid #ddd; border-radius: 8px; display: none; margin-top: 10px; }
 	.status-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; }
 	.status-pill.success { background: #e8f5e9; color: #2e7d32; }

@@ -66,9 +66,9 @@ class Izin extends CI_Controller
         foreach ($rows as $i => $row) {
             if ($row->status == 'Pending') {
                 $aksi = '<form method="post" action="' . site_url('admin/izin/approve/' . urlencode($row->id_izin)) . '" style="display:inline">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-success">Setuju</button></form> '
+                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-success btn-aksi-teks">Setuju</button></form> '
                     . '<form method="post" action="' . site_url('admin/izin/reject/' . urlencode($row->id_izin)) . '" style="display:inline" onsubmit="return confirm(\'Tolak pengajuan ini?\');">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger">Tolak</button></form>';
+                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger btn-aksi-teks">Tolak</button></form>';
             } else {
                 $aksi = '-';
             }
