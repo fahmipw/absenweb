@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS `tukar_shift` (
   `username` varchar(191) NOT NULL,
   `tanggal` date NOT NULL,
   `shift_id_baru` int(11) NOT NULL,
+  `shift_id_lama` int(11) DEFAULT NULL,
   `alasan` text,
   `status` varchar(50) NOT NULL DEFAULT 'Pending',
   `catatan_admin` text,

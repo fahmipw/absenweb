@@ -61,7 +61,7 @@
         <hr>
         <h6 class="font-weight-bold">Pengajuan Saya</h6>
         <table class="table table-sm table-bordered">
-            <thead><tr><th>Tanggal</th><th>Shift Tujuan</th><th>Alasan</th><th>Status</th></tr></thead>
+            <thead><tr><th>Tanggal</th><th>Shift Tujuan</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>
                 <?php foreach ($tukar as $row): ?>
                 <tr>
@@ -69,6 +69,39 @@
                     <td><?= e($row->nama_shift_baru) ?></td>
                     <td><?= e($row->alasan) ?></td>
                     <td><?= e($row->status) ?></td>
+                    <td class="text-nowrap">
+                        <?php if ($row->status === 'Pending'): ?>
+                        <button type="button" class="btn btn-sm btn-warning" title="Edit" data-toggle="modal" data-target="#editTukarSaya<?= (int) $row->id ?>"><i class="fas fa-edit"></i></button>
+                        <form method="post" action="<?= site_url('karyawan/jadwal/delete_tukar/' . (int) $row->id) ?>" style="display:inline" onsubmit="return confirm('Hapus pengajuan tukar shift ini?');">
+                            <?= csrf_field_html() ?><button type="submit" class="btn btn-sm btn-danger" title="Hapus"><i class="fas fa-trash"></i></button>
+                        </form>
+                        <div class="modal fade" id="editTukarSaya<?= (int) $row->id ?>" tabindex="-1" role="dialog" aria-hidden="true">
+                            <div class="modal-dialog" role="document"><div class="modal-content text-left">
+                                <form method="post" action="<?= site_url('karyawan/jadwal/edit_tukar/' . (int) $row->id) ?>">
+                                    <?= csrf_field_html() ?>
+                                    <div class="modal-header"><h5 class="modal-title">Edit Pengajuan Tukar Shift</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
+                                    <div class="modal-body">
+                                        <div class="form-group"><label>Tanggal</label>
+                                            <input type="date" name="tanggal" class="form-control" value="<?= e($row->tanggal) ?>" required></div>
+                                        <div class="form-group"><label>Shift Tujuan</label>
+                                            <select name="shift_id_baru" class="form-control" required>
+                                                <?php foreach ($shift as $sh): ?>
+                                                    <option value="<?= (int) $sh->id ?>" <?= (int) $sh->id === (int) $row->shift_id_baru ? 'selected' : '' ?>><?= e($sh->nama) ?> (<?= e(substr($sh->jam_mulai, 0, 5)) ?>–<?= e(substr($sh->jam_selesai, 0, 5)) ?>)</option>
+                                                <?php endforeach; ?>
+                                            </select></div>
+                                        <div class="form-group"><label>Alasan</label>
+                                            <input type="text" name="alasan" class="form-control" value="<?= e($row->alasan) ?>"></div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                                        <button type="submit" class="btn btn-primary">Simpan</button>
+                                    </div>
+                                </form>
+                            </div></div>
+                        </div>
+                        <?php else: ?>-<?php endif; ?>
+                    </td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

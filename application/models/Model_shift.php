@@ -82,6 +82,11 @@ class Model_shift extends CI_Model
                 KEY idx_tukar_user_tgl (username, tanggal)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         }
+        // Shift asal sebelum tukar disetujui, untuk mengembalikan jadwal
+        // bila persetujuan diubah/dibatalkan lewat edit/hapus pengajuan.
+        if (!$this->db->field_exists('shift_id_lama', 'tukar_shift')) {
+            $this->db->query("ALTER TABLE tukar_shift ADD COLUMN shift_id_lama INT NULL AFTER shift_id_baru");
+        }
     }
 
     // ---------- Shift ----------
@@ -279,4 +284,20 @@ class Model_shift extends CI_Model
 
     public function insert_tukar($data) { $this->db->insert('tukar_shift', $data); return $this->db->insert_id(); }
     public function update_tukar($data, $id) { $this->db->where('id', (int) $id); $this->db->update('tukar_shift', $data); }
+    public function delete_tukar($id) { $this->db->where('id', (int) $id); $this->db->delete('tukar_shift'); }
+
+    // Baris jadwal seorang karyawan pada satu tanggal, atau null.
+    public function jadwal_pada($username, $tanggal)
+    {
+        $this->db->where('username', $username);
+        $this->db->where('tanggal', $tanggal);
+        return $this->db->get('jadwal_karyawan')->row();
+    }
+
+    public function delete_jadwal_user_tgl($username, $tanggal)
+    {
+        $this->db->where('username', $username);
+        $this->db->where('tanggal', $tanggal);
+        $this->db->delete('jadwal_karyawan');
+    }
 }
