@@ -114,7 +114,7 @@ class Jadwal extends CI_Controller
                 $row->nama_shift,
                 substr((string) $row->jam_mulai, 0, 5) . '–' . substr((string) $row->jam_selesai, 0, 5));
         }
-        dt_export_respond(array('Tanggal', 'Hari', 'Karyawan', 'Shift', 'Jam'),
+        dt_export_respond(array('Tanggal', 'Hari', 'Nama Karyawan', 'Shift', 'Jam'),
             $out, count($out) . ' jadwal karyawan');
     }
 

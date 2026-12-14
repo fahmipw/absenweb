@@ -97,7 +97,7 @@ class Lembur extends CI_Controller
                 $row->jenis, tgl_id($row->jam_mulai, true), tgl_id($row->jam_selesai, true),
                 format_menit($row->durasi_menit), $row->alasan, $row->status);
         }
-        dt_export_respond(array('Tanggal', 'Karyawan', 'Jenis', 'Mulai', 'Selesai', 'Durasi', 'Alasan', 'Status'),
+        dt_export_respond(array('Tanggal', 'Nama Karyawan', 'Jenis', 'Mulai', 'Selesai', 'Durasi', 'Alasan', 'Status'),
             $out, count($out) . ' catatan lembur');
     }
 

@@ -13,7 +13,7 @@
                 <th>Nama Karyawan</th>
                 <th>Level</th>
                 <th>ID Karyawan</th>
-                <th>Nama</th>
+                <th>Nama Lengkap</th>
                 <th>Jabatan</th>
                 <th>Jenis Kelamin</th>
                 <th>Alamat</th>

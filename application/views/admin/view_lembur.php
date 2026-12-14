@@ -21,7 +21,7 @@ melewati jam selesai shift (minimal 30 menit), dan kerja di hari libur. Semua be
 <div class="table-responsive">
 <table class="table table-sm table-bordered table-striped" id="dataTable" width="100%">
     <thead>
-        <tr><th>Tanggal</th><th>Karyawan</th><th>Jenis</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr>
+        <tr><th>Tanggal</th><th>Nama Karyawan</th><th>Jenis</th><th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr>
     </thead>
     <tbody></tbody>
 </table>
