@@ -119,6 +119,42 @@ function logo_perusahaan_data_uri() {
     return $isi === false ? '' : 'data:' . $mime . ';base64,' . base64_encode($isi);
 }
 
+// Tulis ulang application/config/absensi.php mempertahankan SEMUA
+// pengaturan yang ada (termasuk secret barcode), hanya menimpa
+// kunci pada $override. Dipakai halaman Pengaturan & dashboard.
+function simpan_config_absensi($override) {
+    $ci = &get_instance();
+    $ci->config->load('absensi', TRUE);
+    $nilai = array(
+        'absensi_brand_name' => $ci->config->item('absensi_brand_name', 'absensi') ?: 'ABSENSI QR+GPS',
+        'absensi_company_name' => $ci->config->item('absensi_company_name', 'absensi') ?: 'Nama Perusahaan Anda',
+        'absensi_company_address' => (string) $ci->config->item('absensi_company_address', 'absensi'),
+        'absensi_company_logo' => (string) $ci->config->item('absensi_company_logo', 'absensi'),
+        'absensi_company_kop_atas' => (string) $ci->config->item('absensi_company_kop_atas', 'absensi'),
+        'absensi_company_email' => (string) $ci->config->item('absensi_company_email', 'absensi'),
+        'absensi_office_lat' => $ci->config->item('absensi_office_lat', 'absensi'),
+        'absensi_office_lng' => $ci->config->item('absensi_office_lng', 'absensi'),
+        'absensi_max_radius_m' => $ci->config->item('absensi_max_radius_m', 'absensi'),
+        'absensi_work_start' => $ci->config->item('absensi_work_start', 'absensi') ?: '08:00:00',
+        'absensi_barcode_secret' => $ci->config->item('absensi_barcode_secret', 'absensi') ?: 'GANTI-DENGAN-SECRET-ACAK-ANDA',
+    );
+    if ($nilai['absensi_office_lat'] === NULL || $nilai['absensi_office_lat'] === '') { $nilai['absensi_office_lat'] = -6.175392; }
+    if ($nilai['absensi_office_lng'] === NULL || $nilai['absensi_office_lng'] === '') { $nilai['absensi_office_lng'] = 106.827153; }
+    if ($nilai['absensi_max_radius_m'] === NULL || $nilai['absensi_max_radius_m'] === '') { $nilai['absensi_max_radius_m'] = 100; }
+    $nilai['absensi_office_lat'] = (float) $nilai['absensi_office_lat'];
+    $nilai['absensi_office_lng'] = (float) $nilai['absensi_office_lng'];
+    $nilai['absensi_max_radius_m'] = (int) $nilai['absensi_max_radius_m'];
+    foreach ($override as $kunci => $isi) { $nilai[$kunci] = $isi; }
+    $content = "<?php\n";
+    $content .= "defined('BASEPATH') OR exit('No direct script access allowed');\n\n";
+    $content .= "// Pengaturan aplikasi absensi. Diubah lewat menu Sistem > Pengaturan.\n";
+    $content .= "// Lihat PANDUAN-INSTALASI.md. Jangan bagikan secret barcode.\n";
+    foreach ($nilai as $kunci => $isi) {
+        $content .= "\$config['" . $kunci . "'] = " . var_export($isi, true) . ";\n";
+    }
+    return file_put_contents(APPPATH . 'config/absensi.php', $content, LOCK_EX) !== false;
+}
+
 // Konfigurasi kop surat export seragam untuk semua laporan admin:
 // logo + nama perusahaan + alamat + judul + periode + tanggal cetak
 // + keterangan filter aktif (termasuk nama karyawan bila difilter).

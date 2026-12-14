@@ -17,13 +17,13 @@ $config['absensi_brand_name'] = 'ABSENSI QR+GPS';
 $config['absensi_company_name'] = 'Nama Perusahaan Anda';
 
 // Alamat perusahaan (tampil di kop surat laporan hasil export/cetak).
-// Boleh dikosongkan. Bisa juga diubah admin lewat dashboard
-// (kartu "Kop Surat Laporan").
+// Boleh dikosongkan. Lebih mudah diubah admin lewat menu
+// Sistem > Pengaturan.
 $config['absensi_company_address'] = '';
 
 // Logo perusahaan untuk kop surat (path relatif dari folder aplikasi,
 // mis. 'uploads/logo/logo-perusahaan.png'). Boleh dikosongkan.
-// Cara termudah: upload lewat dashboard admin (kartu "Kop Surat Laporan").
+// Cara termudah: upload lewat menu Sistem > Pengaturan.
 $config['absensi_company_logo'] = '';
 
 // Baris kecil di atas nama perusahaan pada kop surat (mis. nama

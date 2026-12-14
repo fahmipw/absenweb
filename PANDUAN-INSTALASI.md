@@ -64,8 +64,8 @@ Buka `application/config/absensi.php` dan sesuaikan **semua** nilai:
 |---|---|
 | `absensi_brand_name` | Nama brand aplikasi (tampil di sidebar, halaman depan, halaman login, dan footer dokumen hasil export). Bawaan `ABSENSI QR+GPS` — ganti sesuai keinginan Anda, contoh `ABSENSI KANTOR KITA`. Cukup ubah satu baris ini, semua tempat ikut berubah. |
 | `absensi_company_name` | Nama perusahaan/lembaga Anda (tampil di judul halaman, header, dan kop laporan hasil export). Contoh `PT Contoh Sejahtera`. |
-| `absensi_company_address` | Alamat perusahaan, tampil di kop surat laporan hasil export/cetak di bawah nama perusahaan. Boleh dikosongkan. Lebih mudah diubah lewat dashboard admin (kartu **Kop Surat Laporan**). |
-| `absensi_company_logo` | Logo perusahaan untuk kop surat (path relatif, mis. `uploads/logo/logo-perusahaan.png`). Boleh dikosongkan — kop tetap rapi tanpa logo. Cara termudah: upload lewat dashboard admin (kartu **Kop Surat Laporan**, PNG/JPG/GIF maks. 2 MB). |
+| `absensi_company_address` | Alamat perusahaan, tampil di kop surat laporan hasil export/cetak di bawah nama perusahaan. Boleh dikosongkan. Lebih mudah diubah lewat menu **Sistem > Pengaturan**. |
+| `absensi_company_logo` | Logo perusahaan untuk kop surat (path relatif, mis. `uploads/logo/logo-perusahaan.png`). Boleh dikosongkan — kop tetap rapi tanpa logo. Cara termudah: upload lewat menu **Sistem > Pengaturan** (PNG/JPG/GIF maks. 2 MB). |
 | `absensi_company_kop_atas` | Baris kecil di atas nama perusahaan pada kop surat (mis. instansi induk/yayasan). Boleh dua baris, boleh dikosongkan. |
 | `absensi_company_email` | Email perusahaan pada kop surat. Boleh dikosongkan. |
 | `absensi_office_lat` / `absensi_office_lng` | Koordinat kantor. Ambil dari Google Maps: klik kanan titik kantor → salin koordinatnya. Contoh bawaan adalah Monas, Jakarta — **wajib diganti**. |
@@ -112,16 +112,17 @@ mana saja tanpa datang ke kantor.
 
 Semua hasil export/cetak admin (rekap, data absen, pengguna, izin,
 lembur, jadwal, audit — format PDF, Excel, dan Cetak) memakai kop
-surat gaya surat resmi: logo perusahaan di kiri, teks rata tengah
-bertingkat (baris atas opsional, nama perusahaan besar tebal, alamat,
-email, kota, kode pos), garis tebal + tipis di bawah kop, lalu judul
+surat gaya surat resmi: logo perusahaan sejajar di kiri nama
+perusahaan, teks rata tengah bertingkat (baris atas opsional, nama
+perusahaan besar tebal, alamat, email), garis tebal + tipis di bawah
+kop, lalu judul
 laporan, periode, tanggal cetak, keterangan filter yang aktif, dan
 ringkasan. Bila rekap difilter berdasarkan nama karyawan, nama
 karyawan beserta jabatannya tercantum di bawah kop.
 
-Mengatur kop: login sebagai admin, buka **Dashboard**, kartu **Kop
-Surat Laporan**, isi baris atas/alamat/email/kota/kode pos, upload
-logo (PNG/JPG/GIF, maks. 2 MB), lalu **Simpan Kop Surat**. Folder
+Mengatur kop: login sebagai admin, buka menu **Sistem >
+Pengaturan**, isi baris atas/alamat/email, upload logo (PNG/JPG/GIF,
+maks. 2 MB), lalu **Simpan Pengaturan**. Folder
 `uploads/logo/` harus bisa ditulis web server. Tanpa logo/alamat,
 kop tetap tampil rapi rata tengah dengan garis bawah.
 
@@ -172,8 +173,12 @@ ke grup chat; tampilkan hanya di layar kantor.
 - **Audit Log:** aktivitas penting tercatat otomatis, termasuk deteksi
   akurasi GPS yang buruk / potensi fake GPS dan perubahan lokasi
   absensi. Admin melihatnya di menu Audit.
-- **Lokasi absensi** (titik kantor + radius) juga bisa diubah admin
-  langsung dari dashboard, tanpa mengedit file config.
+- **Pengaturan** (menu **Sistem > Pengaturan**): nama perusahaan,
+  nama brand, kop surat + logo, lokasi absensi (titik kantor +
+  radius, lengkap dengan peta), dan jam mulai kerja bisa diubah
+  admin langsung dari web, tanpa mengedit file config. Secret
+  barcode sengaja tidak ditampilkan di sana — ganti hanya lewat
+  file config.
 
 
 ## 8. Shift, jadwal, hari libur & lembur (v1.2.0)

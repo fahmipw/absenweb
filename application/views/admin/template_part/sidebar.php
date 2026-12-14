@@ -93,13 +93,16 @@
     </div>
 </li>
 
-<?php $grup_sistem = array("view_audit"); ?>
+<?php $grup_sistem = array("view_pengaturan", "view_audit"); ?>
 <li class="nav-item <?= in_array($content, $grup_sistem) ? "active" : "" ?>">
     <a class="nav-link <?= in_array($content, $grup_sistem) ? "" : "collapsed" ?>" href="#grup_sistem" data-toggle="collapse" data-target="#grup_sistem" aria-expanded="<?= in_array($content, $grup_sistem) ? "true" : "false" ?>" aria-controls="grup_sistem">
         <i class="fas fa-fw fa-cog" aria-hidden="true"></i>
         <span>Sistem</span>
     </a>
     <div id="grup_sistem" class="collapse <?= in_array($content, $grup_sistem) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_pengaturan") ? "active" : "" ?>" href="<?= site_url('admin/pengaturan'); ?>">
+            <i class="fas fa-fw fa-sliders-h mr-2"></i>Pengaturan
+        </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_audit") ? "active" : "" ?>" href="<?= site_url('admin/audit'); ?>">
             <i class="fas fa-fw fa-clipboard-list mr-2"></i>Audit Log
         </a>
