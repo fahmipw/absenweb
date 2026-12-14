@@ -201,16 +201,6 @@
                         <label for="company_email">Email Perusahaan (opsional)</label>
                         <input type="email" class="form-control form-control-sm" name="company_email" id="company_email" maxlength="100" placeholder="cth. info@perusahaan.co.id" value="<?= e(isset($company_email) ? $company_email : '') ?>">
                     </div>
-                    <div class="form-row">
-                        <div class="form-group col-md-8">
-                            <label for="company_city">Kota (opsional)</label>
-                            <input type="text" class="form-control form-control-sm" name="company_city" id="company_city" maxlength="60" placeholder="cth. JAKARTA" value="<?= e(isset($company_city) ? $company_city : '') ?>">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label for="company_postal">Kode Pos (opsional)</label>
-                            <input type="text" class="form-control form-control-sm" name="company_postal" id="company_postal" maxlength="10" placeholder="cth. 10110" value="<?= e(isset($company_postal) ? $company_postal : '') ?>">
-                        </div>
-                    </div>
                     <div class="form-group">
                         <label for="company_logo">Logo Perusahaan</label>
                         <?php if (!empty($company_logo_url)): ?>

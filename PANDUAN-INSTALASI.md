@@ -68,8 +68,6 @@ Buka `application/config/absensi.php` dan sesuaikan **semua** nilai:
 | `absensi_company_logo` | Logo perusahaan untuk kop surat (path relatif, mis. `uploads/logo/logo-perusahaan.png`). Boleh dikosongkan — kop tetap rapi tanpa logo. Cara termudah: upload lewat dashboard admin (kartu **Kop Surat Laporan**, PNG/JPG/GIF maks. 2 MB). |
 | `absensi_company_kop_atas` | Baris kecil di atas nama perusahaan pada kop surat (mis. instansi induk/yayasan). Boleh dua baris, boleh dikosongkan. |
 | `absensi_company_email` | Email perusahaan pada kop surat. Boleh dikosongkan. |
-| `absensi_company_city` | Kota pada kop surat (tampil berjarak huruf, mis. `J A K A R T A`). Boleh dikosongkan. |
-| `absensi_company_postal` | Kode pos pada kop surat. Boleh dikosongkan. |
 | `absensi_office_lat` / `absensi_office_lng` | Koordinat kantor. Ambil dari Google Maps: klik kanan titik kantor → salin koordinatnya. Contoh bawaan adalah Monas, Jakarta — **wajib diganti**. |
 | `absensi_max_radius_m` | Radius maksimum absensi dari kantor, dalam meter (bawaan 100). Perbesar bila GPS karyawan sering meleset, mis. 150–200. |
 | `absensi_work_start` | Jam masuk kerja, format `HH:MM:SS`. Check-in setelah jam ini dicatat terlambat. |

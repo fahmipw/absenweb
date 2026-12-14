@@ -2,7 +2,7 @@
    ABSENSI QR+GPS — Export laporan informatif (khusus admin)
    Kop surat gaya surat resmi: logo di kiri, teks rata tengah
    bertingkat (baris atas kecil, nama perusahaan BESAR tebal,
-   alamat, email, kota berjarak huruf, kode pos), garis tebal +
+   alamat, email), garis tebal +
    tipis di bawah kop, lalu judul laporan, periode, tanggal cetak,
    keterangan filter aktif, ringkasan total.
    Footer: keterangan sumber dokumen.
@@ -30,9 +30,6 @@ window.tombolExportLaporan = function (cfg) {
     var kopAtasBaris = barisDari(cfg.kopAtas);
     var alamatBaris = barisDari(alamat);
     var emailBaris = cfg.email ? 'Email : ' + cfg.email : '';
-    // Kota tampil berjarak huruf seperti kop surat resmi: J A K A R T A
-    var kotaBaris = cfg.kota ? String(cfg.kota).toUpperCase().split('').join(' ') : '';
-    var kodePosBaris = cfg.kodePos ? 'Kode Pos : ' + cfg.kodePos : '';
     var perusahaanKop = String(perusahaan).toUpperCase();
 
     // Keterangan di bawah garis kop: judul, periode, tanggal cetak,
@@ -44,14 +41,11 @@ window.tombolExportLaporan = function (cfg) {
     // Versi teks polos (Salin + judul pesan tombol bawaan).
     var kopBaris = kopAtasBaris.concat(alamatBaris);
     if (emailBaris) { kopBaris.push(emailBaris); }
-    if (kotaBaris) { kopBaris.push(kotaBaris); }
-    if (kodePosBaris) { kopBaris.push(kodePosBaris); }
     kopBaris = kopBaris.concat(infoBaris);
     var kopTeks = kopBaris.join('\n');
     var kopData = {
         kopAtasBaris: kopAtasBaris, perusahaanKop: perusahaanKop,
         alamatBaris: alamatBaris, emailBaris: emailBaris,
-        kotaBaris: kotaBaris, kodePosBaris: kodePosBaris,
         infoBaris: infoBaris, judul: judul, filter: filter
     };
     var brand = cfg.brand || 'ABSENSI QR+GPS';
@@ -109,7 +103,6 @@ window.tombolExportLaporan = function (cfg) {
                         teksKop.push({ text: b, fontSize: 10, alignment: 'center' });
                     });
                     if (kopData.emailBaris) { teksKop.push({ text: kopData.emailBaris, fontSize: 10, alignment: 'center' }); }
-                    if (kopData.kotaBaris) { teksKop.push({ text: kopData.kotaBaris, fontSize: 11, alignment: 'center' }); }
                     var lebarLogo = logo ? 76 : 0;
                     var blokKop = logo ? {
                         columns: [
@@ -127,9 +120,6 @@ window.tombolExportLaporan = function (cfg) {
                         margin: [0, 6, 0, 2]
                     };
                     var blokInfo = { stack: [], margin: [0, 4, 0, 8] };
-                    if (kopData.kodePosBaris) {
-                        blokInfo.stack.push({ text: kopData.kodePosBaris, fontSize: 9, alignment: 'right' });
-                    }
                     kopData.infoBaris.forEach(function (b, i) {
                         blokInfo.stack.push({
                             text: b, fontSize: i === 0 ? 12 : 10,
@@ -184,9 +174,7 @@ window.tombolExportLaporan = function (cfg) {
                     '.kop-atas{font-size:15px;line-height:1.25}' +
                     '.kop-perusahaan{font-size:22px;font-weight:800;line-height:1.2;margin:1px 0}' +
                     '.kop-alamat,.kop-email{font-size:13px;line-height:1.3}' +
-                    '.kop-kota{font-size:15px;letter-spacing:2px;line-height:1.3}' +
                     '.kop-garis{border-top:3px solid #000;border-bottom:1px solid #000;height:2px;margin-top:8px}' +
-                    '.kop-kodepos{text-align:right;font-size:12px;margin-top:2px}' +
                     '.info-laporan{text-align:center;margin:10px 0 4px}' +
                     '.info-laporan .info-judul{font-size:16px;font-weight:800}' +
                     '.info-laporan div{font-size:12.5px;line-height:1.45;color:#1e293b}' +
@@ -217,7 +205,6 @@ window.tombolExportLaporan = function (cfg) {
                 teks.appendChild(el('div', 'kop-perusahaan', kopData.perusahaanKop));
                 kopData.alamatBaris.forEach(function (b) { teks.appendChild(el('div', 'kop-alamat', b)); });
                 if (kopData.emailBaris) { teks.appendChild(el('div', 'kop-email', kopData.emailBaris)); }
-                if (kopData.kotaBaris) { teks.appendChild(el('div', 'kop-kota', kopData.kotaBaris)); }
                 kop.appendChild(wadahLogo);
                 kop.appendChild(teks);
                 kop.appendChild(el('div', 'kop-penyeimbang'));
@@ -230,9 +217,6 @@ window.tombolExportLaporan = function (cfg) {
                 });
                 h1.parentNode.insertBefore(kop, h1);
                 h1.parentNode.insertBefore(garis, h1);
-                if (kopData.kodePosBaris) {
-                    h1.parentNode.insertBefore(el('div', 'kop-kodepos', kopData.kodePosBaris), h1);
-                }
                 h1.parentNode.insertBefore(info, h1);
                 h1.remove();
                 if (pesan && pesan.tagName !== 'TABLE') { pesan.remove(); }
@@ -431,19 +415,9 @@ window.buatExcelKop = function (dt, cfg) {
     barisXml.push(barisKop(r++, kop.perusahaanKop || cfg.perusahaan, 1));
     (kop.alamatBaris || []).forEach(function (b) { barisXml.push(barisKop(r++, b, 2)); });
     if (kop.emailBaris) { barisXml.push(barisKop(r++, kop.emailBaris, 2)); }
-    if (kop.kotaBaris) { barisXml.push(barisKop(r++, kop.kotaBaris, 5)); }
-    // Baris terakhir kop diberi garis bawah ganda. Bila ada kode pos,
-    // ia tampil rata kanan tepat di atas garis seperti contoh kop.
-    if (kop.kodePosBaris) {
-        merge.push('A' + r + ':' + kolomTerakhir + r);
-        barisXml.push('<row r="' + r + '"><c r="A' + r + '" t="inlineStr" s="7">' +
-            '<is><t xml:space="preserve">' + esc(kop.kodePosBaris) + '</t></is></c></row>');
-        r++;
-    } else {
-        // Tempelkan garis ganda ke baris kop terakhir yang sudah dibuat.
-        barisXml[barisXml.length - 1] = barisXml[barisXml.length - 1]
-            .replace(/s="\d+"/, 's="6"');
-    }
+    // Baris terakhir kop diberi garis bawah ganda (tebal+tipis).
+    barisXml[barisXml.length - 1] = barisXml[barisXml.length - 1]
+        .replace(/s="\d+"/, 's="6"');
     (kop.infoBaris || cfg.kopBaris || []).forEach(function (teks, i) {
         var style = i === 0 ? 8 : ((cfg.filter && cfg.filter.indexOf(teks) >= 0) ? 4 : 2);
         barisXml.push(barisKop(r++, teks, style));

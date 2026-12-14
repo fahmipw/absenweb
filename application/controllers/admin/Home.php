@@ -73,8 +73,6 @@ class Home extends CI_Controller {
         $kop = kop_perusahaan();
         $data['company_kop_atas'] = $kop['kopAtas'];
         $data['company_email'] = $kop['email'];
-        $data['company_city'] = $kop['kota'];
-        $data['company_postal'] = $kop['kodePos'];
         $data['company_logo_url'] = logo_perusahaan_url();
         $data['pending_izin'] = $this->Model_izin->countdataby(array('status' => 'Pending'));
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
@@ -262,8 +260,6 @@ class Home extends CI_Controller {
             'absensi_company_logo' => (string) $this->config->item('absensi_company_logo', 'absensi'),
             'absensi_company_kop_atas' => (string) $this->config->item('absensi_company_kop_atas', 'absensi'),
             'absensi_company_email' => (string) $this->config->item('absensi_company_email', 'absensi'),
-            'absensi_company_city' => (string) $this->config->item('absensi_company_city', 'absensi'),
-            'absensi_company_postal' => (string) $this->config->item('absensi_company_postal', 'absensi'),
             'absensi_office_lat' => $this->config->item('absensi_office_lat', 'absensi'),
             'absensi_office_lng' => $this->config->item('absensi_office_lng', 'absensi'),
             'absensi_max_radius_m' => $this->config->item('absensi_max_radius_m', 'absensi'),
@@ -294,10 +290,7 @@ class Home extends CI_Controller {
         $alamat = trim((string) $this->input->post('company_address'));
         $kop_atas = trim((string) $this->input->post('company_kop_atas'));
         $email_kop = trim((string) $this->input->post('company_email'));
-        $kota_kop = trim((string) $this->input->post('company_city'));
-        $kode_pos = trim((string) $this->input->post('company_postal'));
         if (mb_strlen($kop_atas) > 255 || mb_strlen($email_kop) > 100
-            || mb_strlen($kota_kop) > 60 || mb_strlen($kode_pos) > 10
             || ($email_kop !== '' && !filter_var($email_kop, FILTER_VALIDATE_EMAIL))) {
             $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Periksa isian kop surat: email harus valid dan teks tidak terlalu panjang.</div>');
             redirect(site_url('admin/home'));
@@ -346,8 +339,6 @@ class Home extends CI_Controller {
             'absensi_company_logo' => $logo_baru,
             'absensi_company_kop_atas' => $kop_atas,
             'absensi_company_email' => $email_kop,
-            'absensi_company_city' => $kota_kop,
-            'absensi_company_postal' => $kode_pos,
         ))) {
             if ($file_baru !== '') { @unlink($file_baru); }
             $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Gagal menyimpan kop surat. Periksa permission file config.</div>');
