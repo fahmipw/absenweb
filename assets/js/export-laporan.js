@@ -1,8 +1,10 @@
 /* ============================================================
    ABSENSI QR+GPS — Export laporan informatif (khusus admin)
-   Kop surat: logo perusahaan (kiri), nama perusahaan, alamat,
-   judul laporan, periode, tanggal cetak, keterangan filter aktif
-   (termasuk nama karyawan bila difilter), ringkasan total.
+   Kop surat gaya surat resmi: logo di kiri, teks rata tengah
+   bertingkat (baris atas kecil, nama perusahaan BESAR tebal,
+   alamat, email, kota berjarak huruf, kode pos), garis tebal +
+   tipis di bawah kop, lalu judul laporan, periode, tanggal cetak,
+   keterangan filter aktif, ringkasan total.
    Footer: keterangan sumber dokumen.
    Dipakai DataTables Buttons: Copy, Excel, PDF, Print.
    ============================================================ */
@@ -20,16 +22,38 @@ window.tombolExportLaporan = function (cfg) {
     var filter = cfg.filter || [];
     if (typeof filter === 'string') { filter = filter ? [filter] : []; }
 
-    // Baris kop di bawah nama perusahaan (title): alamat lebih dulu,
-    // lalu judul/periode/tanggal, keterangan filter, ringkasan.
-    var kopBaris = [];
-    if (alamat) { kopBaris.push(alamat); }
-    kopBaris.push(judul);
-    kopBaris.push('Periode: ' + periode);
-    kopBaris.push('Tanggal cetak: ' + tanggalCetak);
-    filter.forEach(function (f) { if (f) { kopBaris.push(f); } });
-    if (ringkasan) { kopBaris.push('Ringkasan: ' + ringkasan); }
+    // --- Susunan kop surat (gaya surat resmi) ---
+    function barisDari(teks) {
+        return String(teks || '').split(/\r?\n/).map(function (b) { return b.trim(); })
+            .filter(function (b) { return b; });
+    }
+    var kopAtasBaris = barisDari(cfg.kopAtas);
+    var alamatBaris = barisDari(alamat);
+    var emailBaris = cfg.email ? 'Email : ' + cfg.email : '';
+    // Kota tampil berjarak huruf seperti kop surat resmi: J A K A R T A
+    var kotaBaris = cfg.kota ? String(cfg.kota).toUpperCase().split('').join(' ') : '';
+    var kodePosBaris = cfg.kodePos ? 'Kode Pos : ' + cfg.kodePos : '';
+    var perusahaanKop = String(perusahaan).toUpperCase();
+
+    // Keterangan di bawah garis kop: judul, periode, tanggal cetak,
+    // filter aktif (termasuk nama karyawan), ringkasan.
+    var infoBaris = [judul, 'Periode: ' + periode, 'Tanggal cetak: ' + tanggalCetak];
+    filter.forEach(function (f) { if (f) { infoBaris.push(f); } });
+    if (ringkasan) { infoBaris.push('Ringkasan: ' + ringkasan); }
+
+    // Versi teks polos (Salin + judul pesan tombol bawaan).
+    var kopBaris = kopAtasBaris.concat(alamatBaris);
+    if (emailBaris) { kopBaris.push(emailBaris); }
+    if (kotaBaris) { kopBaris.push(kotaBaris); }
+    if (kodePosBaris) { kopBaris.push(kodePosBaris); }
+    kopBaris = kopBaris.concat(infoBaris);
     var kopTeks = kopBaris.join('\n');
+    var kopData = {
+        kopAtasBaris: kopAtasBaris, perusahaanKop: perusahaanKop,
+        alamatBaris: alamatBaris, emailBaris: emailBaris,
+        kotaBaris: kotaBaris, kodePosBaris: kodePosBaris,
+        infoBaris: infoBaris, judul: judul, filter: filter
+    };
     var brand = cfg.brand || 'ABSENSI QR+GPS';
     var kakiTeks = 'Dokumen ini dihasilkan otomatis oleh aplikasi ' + brand + ' ' +
         perusahaan + ' pada ' + tanggalCetak + '.';
@@ -45,29 +69,16 @@ window.tombolExportLaporan = function (cfg) {
             messageBottom: kakiTeks,
             exportOptions: opsiEkspor
         },
-        logo ? {
-            // Excel berlogo: dibuat sendiri (Buttons bawaan tidak bisa
-            // menyematkan gambar). Logo di kiri kop, teks kop di kanannya.
+        {
+            // Excel dibuat sendiri (Buttons bawaan tidak bisa
+            // menyematkan logo + kop rata tengah bergaris).
             text: 'Excel',
             action: function (e, dt) {
                 window.buatExcelKop(dt, {
                     perusahaan: perusahaan, kopBaris: kopBaris, kakiTeks: kakiTeks,
-                    berkas: berkas, kolom: kolom, logo: logo, filter: filter
+                    berkas: berkas, kolom: kolom, logo: logo, filter: filter,
+                    kop: kopData
                 });
-            }
-        } : {
-            extend: 'excel',
-            text: 'Excel',
-            title: perusahaan,
-            messageTop: kopTeks,
-            messageBottom: kakiTeks,
-            filename: berkas,
-            exportOptions: opsiEkspor,
-            customize: function (xlsx) {
-                var sheet = xlsx.xl.worksheets['sheet1.xml'];
-                // Judul perusahaan (baris 1) ditebalkan & diperbesar.
-                var baris1 = sheet.querySelector('row[r="1"] c');
-                if (baris1) { baris1.setAttribute('s', '2'); }
             }
         },
         {
@@ -81,28 +92,53 @@ window.tombolExportLaporan = function (cfg) {
             pageSize: 'A4',
             exportOptions: opsiEkspor,
             customize: function (doc) {
-                doc.styles.title = { fontSize: 16, bold: true, color: '#0a3d52', alignment: logo ? 'left' : 'center' };
-                doc.styles.message = { fontSize: 10, color: '#334155', alignment: logo ? 'left' : 'center' };
-                if (logo) {
-                    // Kop: logo di kiri, nama perusahaan + alamat + info
-                    // laporan (title & message) di kanannya.
-                    var idxJudul = -1, idxPesan = -1;
-                    for (var k = 0; k < doc.content.length; k++) {
-                        if (doc.content[k].style === 'title') { idxJudul = k; }
-                        if (doc.content[k].style === 'message' && idxPesan < 0) { idxPesan = k; }
+                // Kop surat resmi: logo kiri, teks rata tengah
+                // bertingkat, garis tebal + tipis, lalu info laporan.
+                var idxJudul = -1, idxPesan = -1;
+                for (var k = 0; k < doc.content.length; k++) {
+                    if (doc.content[k].style === 'title') { idxJudul = k; }
+                    if (doc.content[k].style === 'message' && idxPesan < 0) { idxPesan = k; }
+                }
+                if (idxJudul >= 0) {
+                    var teksKop = [];
+                    kopData.kopAtasBaris.forEach(function (b) {
+                        teksKop.push({ text: b, fontSize: 11, alignment: 'center' });
+                    });
+                    teksKop.push({ text: kopData.perusahaanKop, fontSize: 16, bold: true, alignment: 'center', margin: [0, 1, 0, 1] });
+                    kopData.alamatBaris.forEach(function (b) {
+                        teksKop.push({ text: b, fontSize: 10, alignment: 'center' });
+                    });
+                    if (kopData.emailBaris) { teksKop.push({ text: kopData.emailBaris, fontSize: 10, alignment: 'center' }); }
+                    if (kopData.kotaBaris) { teksKop.push({ text: kopData.kotaBaris, fontSize: 11, alignment: 'center' }); }
+                    var lebarLogo = logo ? 76 : 0;
+                    var blokKop = logo ? {
+                        columns: [
+                            { image: logo, width: 72, height: 72, fit: [72, 72] },
+                            { stack: teksKop, width: '*' },
+                            { text: '', width: lebarLogo }
+                        ],
+                        columnGap: 8
+                    } : { stack: teksKop };
+                    var garisKop = {
+                        canvas: [
+                            { type: 'line', x1: 0, y1: 0, x2: 762, y2: 0, lineWidth: 2.5, lineColor: '#000000' },
+                            { type: 'line', x1: 0, y1: 3.5, x2: 762, y2: 3.5, lineWidth: 0.8, lineColor: '#000000' }
+                        ],
+                        margin: [0, 6, 0, 2]
+                    };
+                    var blokInfo = { stack: [], margin: [0, 4, 0, 8] };
+                    if (kopData.kodePosBaris) {
+                        blokInfo.stack.push({ text: kopData.kodePosBaris, fontSize: 9, alignment: 'right' });
                     }
-                    if (idxJudul >= 0) {
-                        var teksKop = [doc.content[idxJudul]];
-                        if (idxPesan > idxJudul) { teksKop.push(doc.content[idxPesan]); }
-                        doc.content.splice(idxJudul, teksKop.length, {
-                            columns: [
-                                { image: logo, width: 64, height: 64, fit: [64, 64] },
-                                { stack: teksKop, width: '*' }
-                            ],
-                            columnGap: 12,
-                            margin: [0, 0, 0, 10]
+                    kopData.infoBaris.forEach(function (b, i) {
+                        blokInfo.stack.push({
+                            text: b, fontSize: i === 0 ? 12 : 10,
+                            bold: i === 0 || filter.indexOf(b) >= 0,
+                            alignment: 'center', color: '#1e293b'
                         });
-                    }
+                    });
+                    var jmlGanti = (idxPesan > idxJudul) ? (idxPesan - idxJudul + 1) : 1;
+                    doc.content.splice(idxJudul, jmlGanti, blokKop, garisKop, blokInfo);
                 }
                 // Kepala tabel biru-teal mengikuti tema aplikasi.
                 var tabel = null;
@@ -139,34 +175,67 @@ window.tombolExportLaporan = function (cfg) {
                 var doc = win.document;
                 var gaya = doc.createElement('style');
                 gaya.textContent =
-                    'body{font-family:Arial,sans-serif;color:#1e293b}' +
-                    'h1{font-size:18px;text-align:' + (logo ? 'left' : 'center') + ';color:#0a3d52;margin:0 0 2px}' +
-                    'div{text-align:' + (logo ? 'left' : 'center') + ';color:#334155;font-size:12px;white-space:pre-line}' +
-                    '.kop-surat{display:flex;align-items:flex-start;gap:14px;border-bottom:2px solid #0e7490;padding-bottom:10px;margin-bottom:4px}' +
-                    '.kop-surat img{width:72px;height:72px;object-fit:contain}' +
+                    'body{font-family:Arial,sans-serif;color:#000}' +
+                    '.kop-surat{display:flex;align-items:flex-start;gap:10px}' +
+                    '.kop-surat .kop-logo{width:92px;flex:0 0 92px;text-align:left}' +
+                    '.kop-surat .kop-logo img{width:88px;height:88px;object-fit:contain}' +
+                    '.kop-surat .kop-penyeimbang{width:92px;flex:0 0 92px}' +
+                    '.kop-surat .kop-teks{flex:1;text-align:center}' +
+                    '.kop-atas{font-size:15px;line-height:1.25}' +
+                    '.kop-perusahaan{font-size:22px;font-weight:800;line-height:1.2;margin:1px 0}' +
+                    '.kop-alamat,.kop-email{font-size:13px;line-height:1.3}' +
+                    '.kop-kota{font-size:15px;letter-spacing:2px;line-height:1.3}' +
+                    '.kop-garis{border-top:3px solid #000;border-bottom:1px solid #000;height:2px;margin-top:8px}' +
+                    '.kop-kodepos{text-align:right;font-size:12px;margin-top:2px}' +
+                    '.info-laporan{text-align:center;margin:10px 0 4px}' +
+                    '.info-laporan .info-judul{font-size:16px;font-weight:800}' +
+                    '.info-laporan div{font-size:12.5px;line-height:1.45;color:#1e293b}' +
+                    '.info-laporan .info-filter{font-weight:700}' +
                     'table{border-collapse:collapse;width:100%;font-size:11px;margin-top:12px}' +
                     'th{background:#0e7490!important;color:#fff!important;padding:6px;text-align:left}' +
                     'td{padding:5px 6px;border-bottom:1px solid #dbe7ee}';
                 doc.head.appendChild(gaya);
-                if (logo) {
-                    // Kop: logo di kiri, nama perusahaan + alamat + info
-                    // laporan di kanannya, garis bawah kop surat.
-                    var h1 = doc.querySelector('h1');
-                    var pesan = h1 ? h1.nextElementSibling : null;
-                    if (h1) {
-                        var kop = doc.createElement('div');
-                        kop.className = 'kop-surat';
-                        var img = doc.createElement('img');
-                        img.src = logo;
-                        img.alt = 'Logo perusahaan';
-                        var teks = doc.createElement('div');
-                        h1.parentNode.insertBefore(kop, h1);
-                        teks.appendChild(h1);
-                        if (pesan) { teks.appendChild(pesan); }
-                        kop.appendChild(img);
-                        kop.appendChild(teks);
-                    }
+                var h1 = doc.querySelector('h1');
+                if (!h1) { return; }
+                var pesan = h1.nextElementSibling;
+                function el(tag, kelas, teks) {
+                    var e = doc.createElement(tag);
+                    if (kelas) { e.className = kelas; }
+                    if (teks !== undefined) { e.textContent = teks; }
+                    return e;
                 }
+                var kop = el('div', 'kop-surat');
+                var wadahLogo = el('div', 'kop-logo');
+                if (logo) {
+                    var img = doc.createElement('img');
+                    img.src = logo;
+                    img.alt = 'Logo perusahaan';
+                    wadahLogo.appendChild(img);
+                }
+                var teks = el('div', 'kop-teks');
+                kopData.kopAtasBaris.forEach(function (b) { teks.appendChild(el('div', 'kop-atas', b)); });
+                teks.appendChild(el('div', 'kop-perusahaan', kopData.perusahaanKop));
+                kopData.alamatBaris.forEach(function (b) { teks.appendChild(el('div', 'kop-alamat', b)); });
+                if (kopData.emailBaris) { teks.appendChild(el('div', 'kop-email', kopData.emailBaris)); }
+                if (kopData.kotaBaris) { teks.appendChild(el('div', 'kop-kota', kopData.kotaBaris)); }
+                kop.appendChild(wadahLogo);
+                kop.appendChild(teks);
+                kop.appendChild(el('div', 'kop-penyeimbang'));
+                var garis = el('div', 'kop-garis');
+                var info = el('div', 'info-laporan');
+                kopData.infoBaris.forEach(function (b, i) {
+                    var kelas = i === 0 ? 'info-judul'
+                        : (filter.indexOf(b) >= 0 ? 'info-filter' : '');
+                    info.appendChild(el('div', kelas, b));
+                });
+                h1.parentNode.insertBefore(kop, h1);
+                h1.parentNode.insertBefore(garis, h1);
+                if (kopData.kodePosBaris) {
+                    h1.parentNode.insertBefore(el('div', 'kop-kodepos', kopData.kodePosBaris), h1);
+                }
+                h1.parentNode.insertBefore(info, h1);
+                h1.remove();
+                if (pesan && pesan.tagName !== 'TABLE') { pesan.remove(); }
             }
         },
         { extend: 'colvis', text: 'Kolom' }
@@ -346,23 +415,40 @@ window.buatExcelKop = function (dt, cfg) {
     var jmlKolom = Math.max(headers.length, 4);
     var kolomTerakhir = hurufKolom(jmlKolom - 1);
 
-    // Baris kop: perusahaan, lalu kopBaris (alamat, judul, periode,
-    // tanggal cetak, filter, ringkasan), baris kosong, header, data,
-    // baris kosong, kaki. Teks kop mulai kolom C (logo menempati A-B).
+    // Baris kop surat resmi: teks rata tengah (merge semua kolom),
+    // logo menimpa di kiri, garis ganda (tebal+tipis = border double)
+    // di bawah kop, lalu info laporan rata tengah, tabel, kaki.
+    var kop = cfg.kop || {};
     var barisXml = [];
     var merge = [];
     function barisKop(r, teks, style) {
-        merge.push('C' + r + ':' + kolomTerakhir + r);
-        return '<row r="' + r + '"><c r="C' + r + '" t="inlineStr" s="' + style + '">' +
+        merge.push('A' + r + ':' + kolomTerakhir + r);
+        return '<row r="' + r + '"><c r="A' + r + '" t="inlineStr" s="' + style + '">' +
             '<is><t xml:space="preserve">' + esc(teks) + '</t></is></c></row>';
     }
     var r = 1;
-    barisXml.push(barisKop(r++, cfg.perusahaan, 1));
-    cfg.kopBaris.forEach(function (teks) {
-        var style = (cfg.filter && cfg.filter.indexOf(teks) >= 0) ? 4 : 2;
+    (kop.kopAtasBaris || []).forEach(function (b) { barisXml.push(barisKop(r++, b, 5)); });
+    barisXml.push(barisKop(r++, kop.perusahaanKop || cfg.perusahaan, 1));
+    (kop.alamatBaris || []).forEach(function (b) { barisXml.push(barisKop(r++, b, 2)); });
+    if (kop.emailBaris) { barisXml.push(barisKop(r++, kop.emailBaris, 2)); }
+    if (kop.kotaBaris) { barisXml.push(barisKop(r++, kop.kotaBaris, 5)); }
+    // Baris terakhir kop diberi garis bawah ganda. Bila ada kode pos,
+    // ia tampil rata kanan tepat di atas garis seperti contoh kop.
+    if (kop.kodePosBaris) {
+        merge.push('A' + r + ':' + kolomTerakhir + r);
+        barisXml.push('<row r="' + r + '"><c r="A' + r + '" t="inlineStr" s="7">' +
+            '<is><t xml:space="preserve">' + esc(kop.kodePosBaris) + '</t></is></c></row>');
+        r++;
+    } else {
+        // Tempelkan garis ganda ke baris kop terakhir yang sudah dibuat.
+        barisXml[barisXml.length - 1] = barisXml[barisXml.length - 1]
+            .replace(/s="\d+"/, 's="6"');
+    }
+    (kop.infoBaris || cfg.kopBaris || []).forEach(function (teks, i) {
+        var style = i === 0 ? 8 : ((cfg.filter && cfg.filter.indexOf(teks) >= 0) ? 4 : 2);
         barisXml.push(barisKop(r++, teks, style));
     });
-    r++; // baris kosong pemisah kop dan tabel
+    r++; // baris kosong pemisah info dan tabel
     var rHeader = r;
     barisXml.push('<row r="' + r + '">' + headers.map(function (h, i) {
         return '<c r="' + hurufKolom(i) + r + '" t="inlineStr" s="3"><is><t xml:space="preserve">' + esc(h) + '</t></is></c>';
@@ -393,9 +479,9 @@ window.buatExcelKop = function (dt, cfg) {
     }).join('') + '</cols>';
 
     var cocok = /^data:image\/(png|jpeg|gif);base64,(.+)$/.exec(cfg.logo || '');
-    if (!cocok || !window.JSZip) { return; }
-    var ext = cocok[1] === 'jpeg' ? 'jpg' : cocok[1];
-    var mime = 'image/' + cocok[1];
+    if (!window.JSZip) { return; }
+    var ext = cocok ? (cocok[1] === 'jpeg' ? 'jpg' : cocok[1]) : '';
+    var mime = cocok ? 'image/' + cocok[1] : '';
 
     var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
@@ -405,7 +491,7 @@ window.buatExcelKop = function (dt, cfg) {
         '<sheetData>' + barisXml.join('') + '</sheetData>' +
         '<mergeCells count="' + merge.length + '">' +
         merge.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') +
-        '</mergeCells><drawing r:id="rId1"/></worksheet>';
+        '</mergeCells>' + (cocok ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
 
     var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
@@ -419,14 +505,19 @@ window.buatExcelKop = function (dt, cfg) {
         '<fills count="3"><fill><patternFill patternType="none"/></fill>' +
         '<fill><patternFill patternType="gray125"/></fill>' +
         '<fill><patternFill patternType="solid"><fgColor rgb="FF0E7490"/><bgColor rgb="FF0E7490"/></patternFill></fill></fills>' +
-        '<borders count="1"><border/></borders>' +
+        '<borders count="2"><border/>' +
+        '<border><bottom style="double"><color rgb="FF000000"/></bottom></border></borders>' +
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-        '<cellXfs count="5">' +
+        '<cellXfs count="9">' +
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
-        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
-        '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+        '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
         '<xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
-        '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+        '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+        '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+        '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>' +
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
         '</cellXfs>' +
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
         '</styleSheet>';
@@ -437,11 +528,11 @@ window.buatExcelKop = function (dt, cfg) {
         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
         '<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff>' +
         '<xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>' +
-        '<xdr:ext cx="' + (110 * 9525) + '" cy="' + (80 * 9525) + '"/>' +
+        '<xdr:ext cx="' + (120 * 9525) + '" cy="' + (95 * 9525) + '"/>' +
         '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="1" name="Logo Perusahaan"/>' +
         '<xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>' +
         '<xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
-        '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + (110 * 9525) + '" cy="' + (80 * 9525) + '"/></a:xfrm>' +
+        '<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + (120 * 9525) + '" cy="' + (95 * 9525) + '"/></a:xfrm>' +
         '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>' +
         '<xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
 
@@ -450,11 +541,11 @@ window.buatExcelKop = function (dt, cfg) {
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
         '<Default Extension="xml" ContentType="application/xml"/>' +
-        '<Default Extension="' + ext + '" ContentType="' + mime + '"/>' +
+        (cocok ? '<Default Extension="' + ext + '" ContentType="' + mime + '"/>' : '') +
         '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
         '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
         '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
-        '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' +
+        (cocok ? '<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') +
         '</Types>');
     zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -470,17 +561,21 @@ window.buatExcelKop = function (dt, cfg) {
         '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
         '</Relationships>');
     zip.file('xl/worksheets/sheet1.xml', sheetXml);
-    zip.file('xl/worksheets/_rels/sheet1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>' +
-        '</Relationships>');
+    if (cocok) {
+        zip.file('xl/worksheets/_rels/sheet1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>' +
+            '</Relationships>');
+    }
     zip.file('xl/styles.xml', stylesXml);
-    zip.file('xl/drawings/drawing1.xml', drawingXml);
-    zip.file('xl/drawings/_rels/drawing1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.' + ext + '"/>' +
-        '</Relationships>');
-    zip.file('xl/media/logo.' + ext, cocok[2], { base64: true });
+    if (cocok) {
+        zip.file('xl/drawings/drawing1.xml', drawingXml);
+        zip.file('xl/drawings/_rels/drawing1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.' + ext + '"/>' +
+            '</Relationships>');
+        zip.file('xl/media/logo.' + ext, cocok[2], { base64: true });
+    }
 
     zip.generateAsync({ type: 'blob' }).then(function (blob) {
         var nama = (cfg.berkas || 'laporan-absensi') + '.xlsx';

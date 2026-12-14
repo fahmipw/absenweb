@@ -71,6 +71,18 @@ function nama_perusahaan() {
 }
 
 
+// Baris kop surat perusahaan: baris atas, email, kota, kode pos.
+function kop_perusahaan() {
+    $ci = &get_instance();
+    $ci->config->load('absensi', TRUE);
+    return array(
+        'kopAtas' => trim((string) $ci->config->item('absensi_company_kop_atas', 'absensi')),
+        'email' => trim((string) $ci->config->item('absensi_company_email', 'absensi')),
+        'kota' => trim((string) $ci->config->item('absensi_company_city', 'absensi')),
+        'kodePos' => trim((string) $ci->config->item('absensi_company_postal', 'absensi')),
+    );
+}
+
 // Alamat perusahaan dari config (kop surat laporan/export).
 function alamat_perusahaan() {
     $ci = &get_instance();
@@ -120,7 +132,12 @@ function cfg_export_laporan($judul, $periode, $berkas, $filter = '', $ringkasan 
     } else {
         $filter = array();
     }
+    $kop = kop_perusahaan();
     return array(
+        'kopAtas' => $kop['kopAtas'],
+        'email' => $kop['email'],
+        'kota' => $kop['kota'],
+        'kodePos' => $kop['kodePos'],
         'brand' => brand_name(),
         'perusahaan' => nama_perusahaan(),
         'alamat' => alamat_perusahaan(),

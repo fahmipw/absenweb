@@ -66,6 +66,10 @@ Buka `application/config/absensi.php` dan sesuaikan **semua** nilai:
 | `absensi_company_name` | Nama perusahaan/lembaga Anda (tampil di judul halaman, header, dan kop laporan hasil export). Contoh `PT Contoh Sejahtera`. |
 | `absensi_company_address` | Alamat perusahaan, tampil di kop surat laporan hasil export/cetak di bawah nama perusahaan. Boleh dikosongkan. Lebih mudah diubah lewat dashboard admin (kartu **Kop Surat Laporan**). |
 | `absensi_company_logo` | Logo perusahaan untuk kop surat (path relatif, mis. `uploads/logo/logo-perusahaan.png`). Boleh dikosongkan — kop tetap rapi tanpa logo. Cara termudah: upload lewat dashboard admin (kartu **Kop Surat Laporan**, PNG/JPG/GIF maks. 2 MB). |
+| `absensi_company_kop_atas` | Baris kecil di atas nama perusahaan pada kop surat (mis. instansi induk/yayasan). Boleh dua baris, boleh dikosongkan. |
+| `absensi_company_email` | Email perusahaan pada kop surat. Boleh dikosongkan. |
+| `absensi_company_city` | Kota pada kop surat (tampil berjarak huruf, mis. `J A K A R T A`). Boleh dikosongkan. |
+| `absensi_company_postal` | Kode pos pada kop surat. Boleh dikosongkan. |
 | `absensi_office_lat` / `absensi_office_lng` | Koordinat kantor. Ambil dari Google Maps: klik kanan titik kantor → salin koordinatnya. Contoh bawaan adalah Monas, Jakarta — **wajib diganti**. |
 | `absensi_max_radius_m` | Radius maksimum absensi dari kantor, dalam meter (bawaan 100). Perbesar bila GPS karyawan sering meleset, mis. 150–200. |
 | `absensi_work_start` | Jam masuk kerja, format `HH:MM:SS`. Check-in setelah jam ini dicatat terlambat. |
@@ -106,19 +110,22 @@ sudah berisi secret asli ke tempat publik (mis. repo GitHub publik) —
 siapa pun yang tahu secret bisa membuat kode absensi yang valid dari
 mana saja tanpa datang ke kantor.
 
-### Kop surat laporan (alamat + logo)
+### Kop surat laporan
 
 Semua hasil export/cetak admin (rekap, data absen, pengguna, izin,
 lembur, jadwal, audit — format PDF, Excel, dan Cetak) memakai kop
-surat: logo perusahaan di kiri, nama perusahaan, alamat di bawahnya,
-judul laporan, periode, tanggal cetak, dan keterangan filter yang
-aktif. Bila rekap difilter berdasarkan nama karyawan, nama karyawan
-beserta jabatannya tercantum di bawah kop.
+surat gaya surat resmi: logo perusahaan di kiri, teks rata tengah
+bertingkat (baris atas opsional, nama perusahaan besar tebal, alamat,
+email, kota, kode pos), garis tebal + tipis di bawah kop, lalu judul
+laporan, periode, tanggal cetak, keterangan filter yang aktif, dan
+ringkasan. Bila rekap difilter berdasarkan nama karyawan, nama
+karyawan beserta jabatannya tercantum di bawah kop.
 
-Mengatur alamat dan logo: login sebagai admin, buka **Dashboard**,
-kartu **Kop Surat Laporan**, isi alamat, upload logo (PNG/JPG/GIF,
-maks. 2 MB), lalu **Simpan Kop Surat**. Folder `uploads/logo/` harus
-bisa ditulis web server. Tanpa logo/alamat, kop tetap tampil rapi.
+Mengatur kop: login sebagai admin, buka **Dashboard**, kartu **Kop
+Surat Laporan**, isi baris atas/alamat/email/kota/kode pos, upload
+logo (PNG/JPG/GIF, maks. 2 MB), lalu **Simpan Kop Surat**. Folder
+`uploads/logo/` harus bisa ditulis web server. Tanpa logo/alamat,
+kop tetap tampil rapi rata tengah dengan garis bawah.
 
 Juga ganti `$config['encryption_key']` di `application/config/config.php`
 dengan teks acak milik Anda (boleh generate dengan cara yang sama).

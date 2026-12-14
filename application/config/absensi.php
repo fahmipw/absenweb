@@ -26,6 +26,20 @@ $config['absensi_company_address'] = '';
 // Cara termudah: upload lewat dashboard admin (kartu "Kop Surat Laporan").
 $config['absensi_company_logo'] = '';
 
+// Baris kecil di atas nama perusahaan pada kop surat (mis. nama
+// instansi induk / yayasan). Boleh multi-baris, boleh dikosongkan.
+$config['absensi_company_kop_atas'] = '';
+
+// Email perusahaan pada kop surat. Boleh dikosongkan.
+$config['absensi_company_email'] = '';
+
+// Kota pada kop surat (tampil berjarak huruf di bawah alamat).
+// Boleh dikosongkan.
+$config['absensi_company_city'] = '';
+
+// Kode pos pada kop surat. Boleh dikosongkan.
+$config['absensi_company_postal'] = '';
+
 // Koordinat titik absensi (kantor). Contoh di bawah adalah Monas, Jakarta.
 // WAJIB diganti dengan koordinat kantor Anda (ambil dari Google Maps:
 // klik kanan titik kantor -> salin koordinat latitude, longitude).

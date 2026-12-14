@@ -185,12 +185,31 @@
         <div class="card shadow mb-4">
             <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Kop Surat Laporan</h6></div>
             <div class="card-body">
-                <p class="small text-muted mb-3">Alamat dan logo ini tampil di kop surat semua hasil export/cetak laporan (PDF, Excel, Cetak), di bawah nama perusahaan.</p>
+                <p class="small text-muted mb-3">Isian ini tampil di kop surat semua hasil export/cetak laporan (PDF, Excel, Cetak): logo di kiri, teks rata tengah, garis di bawah kop.</p>
                 <form method="post" enctype="multipart/form-data" action="<?= site_url('admin/home/update_kop_surat'); ?>">
 <?= csrf_field_html() ?>
                     <div class="form-group">
+                        <label for="company_kop_atas">Baris Atas Kop (opsional)</label>
+                        <textarea class="form-control form-control-sm" name="company_kop_atas" id="company_kop_atas" rows="2" maxlength="255" placeholder="cth. PEMERINTAH PROVINSI DKI JAKARTA&#10;DINAS KESEHATAN"><?= e(isset($company_kop_atas) ? $company_kop_atas : '') ?></textarea>
+                        <small class="form-text text-muted">Baris kecil di atas nama perusahaan, mis. instansi induk/yayasan. Boleh dua baris.</small>
+                    </div>
+                    <div class="form-group">
                         <label for="company_address">Alamat Perusahaan</label>
                         <textarea class="form-control form-control-sm" name="company_address" id="company_address" rows="2" maxlength="255" placeholder="cth. Jl. Merdeka No. 10, Jakarta Selatan 10110"><?= e(isset($company_address) ? $company_address : '') ?></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="company_email">Email Perusahaan (opsional)</label>
+                        <input type="email" class="form-control form-control-sm" name="company_email" id="company_email" maxlength="100" placeholder="cth. info@perusahaan.co.id" value="<?= e(isset($company_email) ? $company_email : '') ?>">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-8">
+                            <label for="company_city">Kota (opsional)</label>
+                            <input type="text" class="form-control form-control-sm" name="company_city" id="company_city" maxlength="60" placeholder="cth. JAKARTA" value="<?= e(isset($company_city) ? $company_city : '') ?>">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="company_postal">Kode Pos (opsional)</label>
+                            <input type="text" class="form-control form-control-sm" name="company_postal" id="company_postal" maxlength="10" placeholder="cth. 10110" value="<?= e(isset($company_postal) ? $company_postal : '') ?>">
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="company_logo">Logo Perusahaan</label>
