@@ -356,3 +356,13 @@ footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!
 /* Tombol Setuju/Tolak berteks: lebar mengikuti teks, bukan kotak ikon */
 .table td .btn-aksi-teks{width:auto!important;min-width:4.6rem;height:2rem!important;padding:.32rem .75rem!important;white-space:nowrap;font-weight:700}
 .table td:has(> form > .btn-aksi-teks){white-space:nowrap;width:1%}
+
+/* Pemilih bulan ringkasan kehadiran: rapi di HP */
+.ringkasan-filter{gap:.5rem}
+.ringkasan-filter .form-control{margin-right:0!important}
+@media(max-width:767.98px){
+  .ringkasan-filter{display:grid;grid-template-columns:1fr auto;width:100%;margin-top:.75rem!important}
+  .ringkasan-filter select[name="bulan"]{grid-column:1/-1;width:100%}
+  .ringkasan-filter input[name="tahun"]{width:100%!important;min-width:0}
+  .ringkasan-filter .btn{white-space:nowrap;padding-left:1rem;padding-right:1rem}
+}

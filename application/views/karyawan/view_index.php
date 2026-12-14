@@ -51,7 +51,7 @@
     <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
         <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-calendar-alt mr-1"></i>
             Ringkasan Kehadiran <?= bulan($bulan_pilih) ?> <?= (int) $tahun_pilih ?></h6>
-        <form method="get" action="" class="form-inline mt-2 mt-md-0">
+        <form method="get" action="" class="form-inline mt-2 mt-md-0 ringkasan-filter">
             <select name="bulan" class="form-control form-control-sm mr-2" aria-label="Bulan">
                 <?php for ($i = 1; $i <= 12; $i++): ?>
                 <option value="<?= $i ?>" <?= $i === (int) $bulan_pilih ? 'selected' : '' ?>><?= bulan($i) ?></option>
