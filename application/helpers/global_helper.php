@@ -903,4 +903,26 @@ function dt_rekap_export_rows($rows, $req) {
     return $out;
 }
 
+
+// Wajib ganti password awal (ddmmyyyy): selama penanda aktif, pengguna
+// hanya boleh membuka halaman ganti password / logout.
+function cek_wajib_ganti_password() {
+    $ci = &get_instance();
+    if (!$ci->session->userdata('wajib_ganti_password')) {
+        return;
+    }
+    $seg = $ci->uri->segment_array();
+    $aksi = isset($seg[3]) ? strtolower($seg[3]) : '';
+    if (in_array($aksi, array('ganti_password', 'update_password'), true)) {
+        return;
+    }
+    $level = strtolower((string) $ci->session->userdata('level'));
+    $folder = ($level === 'superadmin') ? 'admin' : $level;
+    if ($folder === '') { return; }
+    $ci->session->set_flashdata('message',
+        '<div class="alert alert-warning" role="alert">Anda memakai password awal. '
+        . 'Buat password baru dulu sebelum memakai aplikasi.</div>');
+    redirect(site_url($folder . '/home/ganti_password'));
+    exit;
+}
 ?>

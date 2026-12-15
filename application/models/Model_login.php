@@ -7,6 +7,7 @@ class Model_login extends CI_Model
     {
         parent::__construct();
         $this->ensure_email_schema();
+        $this->ensure_tanggal_lahir_schema();
     }
 
     // Database lama (sebelum v1.6.0) masih memakai kolom username.
@@ -116,6 +117,30 @@ class Model_login extends CI_Model
             }
         } catch (Throwable $e) {
             log_message('error', 'Migrasi email exception: ' . $e->getMessage());
+        } finally {
+            $this->db->db_debug = $debug;
+        }
+    }
+
+    // Kolom tanggal lahir + penanda wajib ganti password (password awal
+    // ddmmyyyy). Database lama ditambah otomatis, aman tanpa 500;
+    // akun lama wajib_ganti_password=0 sehingga tidak terkunci.
+    public function ensure_tanggal_lahir_schema()
+    {
+        $debug = $this->db->db_debug;
+        try {
+            $this->db->db_debug = false;
+            if (!$this->db->table_exists('login')) {
+                return;
+            }
+            if (!$this->db->field_exists('tanggal_lahir', 'login')) {
+                $this->db->query("ALTER TABLE `login` ADD COLUMN `tanggal_lahir` date NULL DEFAULT NULL");
+            }
+            if (!$this->db->field_exists('wajib_ganti_password', 'login')) {
+                $this->db->query("ALTER TABLE `login` ADD COLUMN `wajib_ganti_password` tinyint(1) NOT NULL DEFAULT 0");
+            }
+        } catch (Throwable $e) {
+            log_message('error', 'Migrasi tanggal lahir exception: ' . $e->getMessage());
         } finally {
             $this->db->db_debug = $debug;
         }

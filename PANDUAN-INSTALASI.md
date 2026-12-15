@@ -140,9 +140,15 @@ Segera setelah login pertama:
 
 1. **Ganti password admin** lewat menu Ganti Password.
 2. Ganti email & nama admin lewat menu **User → Edit**.
-3. Tambahkan jabatan (menu Jabatan) dan data karyawan (menu User →
-   Tambah User, level `karyawan`). Password karyawan yang Anda buat
-   tersimpan ter-hash dan bisa diganti sendiri oleh karyawan.
+3. Tambahkan jabatan (menu Jabatan) dan data karyawan (menu
+   Kepegawaian → Kelola Pengguna → Tambah Pengguna, level `karyawan`).
+   Isi **Tanggal Lahir** karyawan. Bila field Password dikosongkan,
+   password awal karyawan otomatis tanggal lahirnya format `ddmmyyyy`
+   (contoh: lahir 05/03/1998 → password awal `05031998`). Bila admin
+   mengisi password sendiri, password itu yang dipakai. Karyawan
+   **wajib mengganti password awal saat login pertama** — sebelum
+   diganti, karyawan hanya bisa membuka halaman Ganti Password dan
+   belum bisa masuk dashboard/absen. Password tersimpan ter-hash.
 
 ## 6. Cara absensi harian
 

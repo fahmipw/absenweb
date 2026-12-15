@@ -6,6 +6,7 @@ class Jadwal extends CI_Controller
     function __construct()
     {
         parent::__construct();
+        cek_wajib_ganti_password();
         $folder = ($this->session->userdata('level') == "superadmin") ? "admin" : $this->session->userdata('level');
         if (strtolower($folder) != "admin") {
             $this->session->set_flashdata('pesan', 'Anda Belum Login');

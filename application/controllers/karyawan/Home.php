@@ -5,6 +5,7 @@ class Home extends CI_Controller {
 
 	function __construct() {
 		parent :: __construct();
+        cek_wajib_ganti_password();
         $folder = ($this->session->userdata('level') == "superadmin") ? "admin" : $this->session->userdata('level');
 		if (strtolower($folder) != "karyawan") {
 			$this->session->set_flashdata('pesan', 'Anda Belum Login');
@@ -75,17 +76,27 @@ class Home extends CI_Controller {
         );
 		if ($rowlogin) {
 			if ($this->model_login->verify_password($email, (string) $this->input->post('lama'), $rowlogin->password)) {
-				if ($this->input->post('baru') == $this->input->post('konfirmasi')) {
+				$baru = (string) $this->input->post('baru');
+				if ($baru === (string) $this->input->post('lama') || strlen($baru) < 6) {
+					$this->session->set_flashdata('message', '
+					<div class="alert alert-danger" role="alert">
+						Password baru minimal 6 karakter dan tidak boleh sama dengan password awal/lama
+					</div>');
+					redirect(site_url('karyawan/home/ganti_password'));
+				} elseif ($baru == $this->input->post('konfirmasi')) {
 					$data = array(
-						'password'=>password_hash((string) $this->input->post('baru'), PASSWORD_DEFAULT),
+						'password'=>password_hash($baru, PASSWORD_DEFAULT),
+						'wajib_ganti_password' => 0,
 						);
 					$this->load->model('model_login');
 					$this->model_login->updatedata($data, $email);
+					$was_wajib = (bool) $this->session->userdata('wajib_ganti_password');
+					$this->session->set_userdata('wajib_ganti_password', 0);
 					$this->session->set_flashdata('message', '
 					<div class="alert alert-success" role="alert">
 						Password berhasil diubah
 					</div>');
-					redirect(site_url('karyawan/home/ganti_password'));	
+					redirect(site_url($was_wajib ? 'karyawan/home' : 'karyawan/home/ganti_password'));	
 				} else {
 					$this->session->set_flashdata('message', '
 					<div class="alert alert-danger" role="alert">

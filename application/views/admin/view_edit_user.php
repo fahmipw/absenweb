@@ -43,6 +43,11 @@
         <input type="text" name="email" id="email" class="form-control" required readonly value="<?= e($rowuser->email) ?>" />
     </div>
 
+<div class="form-group">
+        <label for="tanggal_lahir">Tanggal Lahir</label>
+        <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control" max="<?= date('Y-m-d') ?>" value="<?= e(isset($rowuser->tanggal_lahir) ? $rowuser->tanggal_lahir : '') ?>" />
+    </div>
+
     <div class="form-group">
         <label for="password">Password</label>
         <input type="password" name="password" id="password" class="form-control" value="" placeholder="Kosongkan bila password tidak diganti" autocomplete="new-password" />

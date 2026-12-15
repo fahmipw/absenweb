@@ -6,6 +6,7 @@ class Jabatan extends CI_Controller
     function __construct()
     {
         parent::__construct();
+        cek_wajib_ganti_password();
         if ($this->session->userdata('level') != "superadmin" && $this->session->userdata('level') != "admin") {
             redirect(site_url('home/login'));
         }

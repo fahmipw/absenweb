@@ -17,6 +17,7 @@
                 <th>Jenis Kelamin</th>
                 <th>Alamat</th>
                 <th>Telepon</th>
+                <th>Tanggal Lahir</th>
                 <th>Email</th>
                 <th>Aksi</th>
             </tr>
@@ -38,10 +39,10 @@
             language: window.bahasaDataTable,
             order: [[1, "asc"]],
             ajax: window.ajaxDataTableServer('<?= site_url('admin/user/datatable') ?>'),
-            columnDefs: [{ targets: '_all', defaultContent: '' }, { targets: [0, 9], orderable: false, searchable: false }],
+            columnDefs: [{ targets: '_all', defaultContent: '' }, { targets: [0, 10], orderable: false, searchable: false }],
             buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
                 url: '<?= site_url('admin/user/export_data') ?>',
-                kolomTabel: [0,1,2,3,4,5,6,7,8]
+                kolomTabel: [0,1,2,3,4,5,6,7,8,9]
             })
         });
     });

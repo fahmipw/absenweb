@@ -7,6 +7,7 @@ class User extends CI_Controller
 	function __construct()
 	{
 		parent::__construct();
+        cek_wajib_ganti_password();
         $folder = ($this->session->userdata('level') == "superadmin") ? "admin" : $this->session->userdata('level');
         if (strtolower($folder) != "admin") {
             $this->session->set_flashdata('pesan', 'Anda Belum Login');
@@ -28,17 +29,17 @@ class User extends CI_Controller
     private function user_query($search)
     {
         // Password tidak pernah ikut dipilih/dikirim ke klien.
-        $this->db->select('level, nik, nama_lengkap, jabatan, jkel, alamat, telepon, email');
+        $this->db->select('level, nik, nama_lengkap, jabatan, jkel, alamat, telepon, tanggal_lahir, email');
         $this->db->from('login');
         dt_search(array('nama_lengkap', 'level', 'nik', 'jabatan',
-            'jkel', 'alamat', 'telepon', 'email'), $search);
+            'jkel', 'alamat', 'telepon', 'tanggal_lahir', 'email'), $search);
     }
 
     private function user_order_map()
     {
         return array(1 => 'nama_lengkap', 2 => 'level', 3 => 'nik',
             4 => 'jabatan', 5 => 'jkel', 6 => 'alamat',
-            7 => 'telepon', 8 => 'email');
+            7 => 'telepon', 8 => 'tanggal_lahir', 9 => 'email');
     }
 
     public function datatable()
@@ -68,7 +69,7 @@ class User extends CI_Controller
                 $req['start'] + $i + 1,
                 e($row->nama_lengkap), e($row->level), e($row->nik),
                 e($row->jabatan), e($row->jkel),
-                e($row->alamat), e($row->telepon), e($row->email),
+                e($row->alamat), e($row->telepon), tgl_id($row->tanggal_lahir), e($row->email),
                 '<div class="d-flex">'
                     . '<a class="btn btn-warning mr-1" href="' . site_url('admin/user/edit/' . urlencode($row->email)) . '"><i class="fas fa-pen"></i></a>'
                     . $tombol_hapus . '</div>',
@@ -87,10 +88,10 @@ class User extends CI_Controller
         foreach ($rows as $i => $row) {
             $out[] = array($i + 1, $row->nama_lengkap, $row->level, $row->nik,
                 $row->jabatan, $row->jkel, $row->alamat,
-                $row->telepon, $row->email);
+                $row->telepon, tgl_id($row->tanggal_lahir), $row->email);
         }
         dt_export_respond(
-            array('No.', 'Nama Karyawan', 'Level', 'ID Karyawan', 'Jabatan', 'Jenis Kelamin', 'Alamat', 'Telepon', 'Email'),
+            array('No.', 'Nama Karyawan', 'Level', 'ID Karyawan', 'Jabatan', 'Jenis Kelamin', 'Alamat', 'Telepon', 'Tanggal Lahir', 'Email'),
             $out, count($out) . ' pengguna');
     }
 
@@ -126,10 +127,13 @@ class User extends CI_Controller
         $this->load->model('model_login');
         $email = trim((string) $this->input->post('email'));
         $level = trim((string) $this->input->post('level'));
+        $tanggal_lahir = trim((string) $this->input->post('tanggal_lahir'));
+        $password_input = (string) $this->input->post('password');
         if ($email === '' || trim((string) $this->input->post('nama_lengkap')) === ''
-            || (string) $this->input->post('password') === '' || !in_array($level, array('admin', 'karyawan'), true)
-            || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Nama, email valid, password, dan level wajib diisi dengan benar.", "error");</script>');
+            || !in_array($level, array('admin', 'karyawan'), true)
+            || !filter_var($email, FILTER_VALIDATE_EMAIL)
+            || !$this->tanggal_lahir_valid($tanggal_lahir)) {
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Nama, email valid, tanggal lahir valid, dan level wajib diisi dengan benar. Password boleh kosong (otomatis tanggal lahir ddmmyyyy).", "error");</script>');
             redirect(site_url('admin/user/add'));
             return;
         }
@@ -146,10 +150,15 @@ class User extends CI_Controller
         }
         $jabatan = $this->input->post('jabatan');
         $nik = $this->buat_id_karyawan($jabatan);
+        // Password kosong = password awal tanggal lahir ddmmyyyy.
+        $password_awal = $password_input !== '' ? $password_input
+            : date('dmY', strtotime($tanggal_lahir));
 
 		$data = array(
             'email' => $email,
-            'password' => password_hash((string) $this->input->post('password'), PASSWORD_DEFAULT),
+            'password' => password_hash($password_awal, PASSWORD_DEFAULT),
+            'tanggal_lahir' => $tanggal_lahir,
+            'wajib_ganti_password' => 1,
             'level' => $level,
             'nama_lengkap' => $this->input->post('nama_lengkap'),
             'alamat' => $this->input->post('alamat'),
@@ -163,9 +172,11 @@ class User extends CI_Controller
 
 		$this->load->model('model_login');
 		$this->model_login->insertdata($data);
-		$this->session->set_flashdata('user_message', '
-				<script>Swal.fire("Berhasil", "Data berhasil disimpan", "success");</script>
-				');
+		$pesan_awal = $password_input !== ''
+			? 'Password awal wajib diganti pengguna saat login pertama.'
+			: 'Password awal pengguna adalah tanggal lahirnya (ddmmyyyy), wajib diganti saat login pertama.';
+		$this->session->set_flashdata('user_message',
+			'<script>Swal.fire("Berhasil", ' . json_encode('Data berhasil disimpan. ' . $pesan_awal) . ', "success");</script>');
 		redirect(site_url('admin/user'));
 	}
 
@@ -223,6 +234,12 @@ class User extends CI_Controller
             redirect(site_url('admin/user/edit/' . urlencode($id)));
             return;
         }
+        $tanggal_lahir = trim((string) $this->input->post('tanggal_lahir'));
+        if ($tanggal_lahir !== '' && !$this->tanggal_lahir_valid($tanggal_lahir)) {
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Tanggal lahir tidak valid.", "error");</script>');
+            redirect(site_url('admin/user/edit/' . urlencode($id)));
+            return;
+        }
         // ID Karyawan tidak bisa diubah manual (termasuk lewat POST
         // langsung): selalu pertahankan ID lama apa adanya.
         $nik = $oldUser->nik;
@@ -236,12 +253,18 @@ class User extends CI_Controller
             'jabatan' => $this->input->post('jabatan'),
             'nik' => $nik,
             'email' => $this->input->post('email'),
+            'tanggal_lahir' => $tanggal_lahir !== '' ? $tanggal_lahir : null,
             'waktu' => date('Y-m-d H:i:s'),
         );
         // Password kosong = tidak diganti. Password baru selalu di-hash.
         $password_baru = trim((string) $this->input->post('password'));
         if ($password_baru !== '') {
             $data['password'] = password_hash($password_baru, PASSWORD_DEFAULT);
+            // Password yang diset admin = password awal, wajib diganti
+            // saat login berikutnya (kecuali admin mengubah akunnya sendiri).
+            if (strtolower($id) !== strtolower((string) $this->session->userdata('email'))) {
+                $data['wajib_ganti_password'] = 1;
+            }
         }
         if (!empty($_FILES["ttd"]["name"])) {
             $data['ttd'] = $this->model_login->uploadfile();
@@ -263,6 +286,17 @@ class User extends CI_Controller
 				');
         redirect(site_url('admin/user'));
     }
+
+	// Tanggal lahir format Y-m-d dari input type=date, masuk akal.
+	private function tanggal_lahir_valid($tanggal)
+	{
+		$dt = DateTime::createFromFormat('Y-m-d', (string) $tanggal);
+		if (!$dt || $dt->format('Y-m-d') !== (string) $tanggal) {
+			return false;
+		}
+		$tahun = (int) $dt->format('Y');
+		return $tahun >= 1900 && $dt <= new DateTime('today');
+	}
 
 	// Nomor telepon: hanya angka, boleh + di awal, spasi/strip/tanda
 	// kurung secukupnya, 7-15 digit, maksimal 20 karakter (kolom telepon).

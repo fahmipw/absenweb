@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS `login` (
   `email` varchar(191) NOT NULL,
   `ttd` varchar(191) NOT NULL DEFAULT '',
   `jabatan` varchar(191) DEFAULT NULL,
+  `tanggal_lahir` date DEFAULT NULL,
+  `wajib_ganti_password` tinyint(1) NOT NULL DEFAULT 0,
   `waktu` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

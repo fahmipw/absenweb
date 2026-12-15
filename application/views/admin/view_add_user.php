@@ -36,9 +36,15 @@
         </select>
     </div>
 
+<div class="form-group">
+        <label for="tanggal_lahir">Tanggal Lahir</label>
+        <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control" required max="<?= date('Y-m-d') ?>" />
+        <small class="form-text text-muted">Password awal karyawan otomatis dari tanggal lahir (ddmmyyyy) bila password dikosongkan, dan wajib diganti saat login pertama.</small>
+    </div>
+
     <div class="form-group">
         <label for="password">Password</label>
-        <input type="password" name="password" id="password" class="form-control" required />
+        <input type="password" name="password" id="password" class="form-control" placeholder="Kosongkan = otomatis tanggal lahir (ddmmyyyy)" autocomplete="new-password" />
     </div>
 
     <div class="form-group">
