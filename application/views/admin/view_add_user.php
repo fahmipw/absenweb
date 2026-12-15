@@ -98,17 +98,7 @@
     });
 })();
 </script>
-<script>
-// Format tanggal lahir Indonesia: ketik angka saja, garis miring otomatis (dd/mm/yyyy).
-(function () {
-    var el = document.getElementById('tanggal_lahir');
-    if (!el) return;
-    el.addEventListener('input', function () {
-        var d = el.value.replace(/\D/g, '').slice(0, 8);
-        var out = d;
-        if (d.length > 4) out = d.slice(0,2) + '/' + d.slice(2,4) + '/' + d.slice(4);
-        else if (d.length > 2) out = d.slice(0,2) + '/' + d.slice(2);
-        el.value = out;
-    });
-})();
-</script>
+<link href="<?= asset_url(); ?>vendor/datetimepicker/bootstrap-datetimepicker.css" rel="stylesheet">
+<script src="<?= asset_url(); ?>vendor/moment.js/moment-with-locales.js"></script>
+<script src="<?= asset_url(); ?>vendor/datetimepicker/bootstrap-datetimepicker.js"></script>
+<script src="<?= asset_url(); ?>js/tanggal-lahir-picker.js?v=1"></script>

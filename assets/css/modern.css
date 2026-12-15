@@ -376,3 +376,20 @@ footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!
   .sidebar .nav-item .collapse .nav-link,
   .sidebar .nav-item .collapsing .nav-link{font-size:.85rem!important}
 }
+
+/* Date picker tanggal lahir: tema biru-teal, rapi di HP */
+.tanggal-lahir-group .btn-tanggal-lahir{background:#e0f2f7;border:1px solid #bae6fd;color:#0e7490;border-radius:0 .35rem .35rem 0;padding:.375rem .8rem}
+.tanggal-lahir-group .btn-tanggal-lahir:hover,.tanggal-lahir-group .btn-tanggal-lahir:focus{background:#0e7490;color:#fff}
+.bootstrap-datetimepicker-widget.dropdown-menu{display:block} /* picker lama + Bootstrap 4: widget dihapus dari DOM saat ditutup */
+.bootstrap-datetimepicker-widget{font-family:inherit;border:1px solid #dbe7ee;border-radius:.75rem;box-shadow:0 .75rem 1.5rem rgba(10,61,82,.18);padding:.5rem;width:20rem;max-width:calc(100vw - 2rem);z-index:1060}
+.bootstrap-datetimepicker-widget table th,.bootstrap-datetimepicker-widget table td{border-radius:.45rem}
+.bootstrap-datetimepicker-widget table thead tr:first-child th:hover{background:#e0f2f7;color:#0a3d52}
+.bootstrap-datetimepicker-widget table td.day:hover,.bootstrap-datetimepicker-widget table td span:hover{background:#e0f2f7;color:#0a3d52}
+.bootstrap-datetimepicker-widget table td.active,.bootstrap-datetimepicker-widget table td.active:hover,.bootstrap-datetimepicker-widget table td span.active{background:#0e7490!important;color:#fff!important;text-shadow:none}
+.bootstrap-datetimepicker-widget table td.today:before{border-bottom-color:#14b8a6}
+.bootstrap-datetimepicker-widget table td.disabled,.bootstrap-datetimepicker-widget table td span.disabled{color:#cbd5e1}
+.bootstrap-datetimepicker-widget .picker-switch{font-weight:700;color:#0a3d52}
+@media(max-width:767.98px){
+  .bootstrap-datetimepicker-widget{width:min(20rem,calc(100vw - 1.5rem))}
+  .bootstrap-datetimepicker-widget table td.day{height:2.4rem;line-height:2.4rem;width:2.4rem}
+}
