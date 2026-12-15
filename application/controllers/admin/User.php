@@ -173,10 +173,10 @@ class User extends CI_Controller
 		$this->load->model('model_login');
 		$this->model_login->insertdata($data);
 		$pesan_awal = $password_input !== ''
-			? 'Password awal wajib diganti pengguna saat login pertama.'
-			: 'Password awal pengguna adalah tanggal lahirnya (ddmmyyyy), wajib diganti saat login pertama.';
+			? ' Password awal wajib diganti pengguna saat login pertama.'
+			: '';
 		$this->session->set_flashdata('user_message',
-			'<script>Swal.fire("Berhasil", ' . json_encode('Data berhasil disimpan. ' . $pesan_awal) . ', "success");</script>');
+			'<script>Swal.fire("Berhasil", ' . json_encode('Data berhasil disimpan.' . $pesan_awal) . ', "success");</script>');
 		redirect(site_url('admin/user'));
 	}
 
