@@ -14,10 +14,35 @@ class Jabatan extends CI_Controller
 
     public function index()
     {
-        $data['jabatan'] = $this->model_jabatan->getdata();
         $data['content'] = 'view_jabatan';
         $data['title'] = 'Data Jabatan';
         $this->load->view('admin/template', $data);
+    }
+
+    // DataTables server-side: pagination/search/sort di server,
+    // 10 baris per halaman seperti tabel admin lain.
+    public function datatable()
+    {
+        $req = dt_request();
+        $total = $this->db->count_all('jabatan');
+        $this->db->from('jabatan');
+        dt_search(array('nama_jabatan'), $req['search']);
+        $filtered = $this->db->count_all_results();
+        $this->db->from('jabatan');
+        dt_search(array('nama_jabatan'), $req['search']);
+        dt_order(array(1 => 'nama_jabatan'), $req, array(array('nama_jabatan', 'asc')));
+        $this->db->limit($req['length'], $req['start']);
+        $rows = $this->db->get()->result();
+
+        $data = array();
+        foreach ($rows as $i => $row) {
+            $aksi = '<a class="btn btn-warning mr-1" href="' . site_url('admin/jabatan/edit/' . (int) $row->id) . '" title="Edit"><i class="fas fa-pen"></i></a>'
+                . '<form method="post" action="' . site_url('admin/jabatan/delete/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Hapus jabatan ini?\');">'
+                . csrf_field_html()
+                . '<button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button></form>';
+            $data[] = array($req['start'] + $i + 1, e($row->nama_jabatan), $aksi);
+        }
+        dt_respond($req, $total, $filtered, $data);
     }
 
     public function add()
