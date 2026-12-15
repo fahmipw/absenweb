@@ -23,7 +23,7 @@ class Home extends CI_Controller {
         $this->load->model('Model_izin');
         $this->load->model('Model_audit');
 		$data['totalkaryawan'] = $this->model_login->countdata();
-        $data['rowuser'] = $this->model_login->selectdata($this->session->userdata('username'));
+        $data['rowuser'] = $this->model_login->selectdata($this->session->userdata('email'));
         $today = date('Y-m-d');
         $today_absen = $this->model_absen->getdataby([
             'DATE(waktu)' => $today,
@@ -32,11 +32,11 @@ class Home extends CI_Controller {
         $today_checkout = array_filter($today_absen, function ($row) { return $row->checkinout == 'Out'; });
         $today_checkin_by_user = array();
         foreach ($today_checkin as $row) {
-            $today_checkin_by_user[$row->username] = $row;
+            $today_checkin_by_user[$row->email] = $row;
         }
         $today_checkout_by_user = array();
         foreach ($today_checkout as $row) {
-            $today_checkout_by_user[$row->username] = $row;
+            $today_checkout_by_user[$row->email] = $row;
         }
         $data['total_hadir_hari_ini'] = count($today_checkin_by_user);
         $work_start = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
@@ -47,8 +47,8 @@ class Home extends CI_Controller {
             }
         }
         $data['belum_pulang'] = 0;
-        foreach ($today_checkin_by_user as $username => $row) {
-            if (!isset($today_checkout_by_user[$username])) {
+        foreach ($today_checkin_by_user as $email => $row) {
+            if (!isset($today_checkout_by_user[$email])) {
                 $data['belum_pulang']++;
             }
         }
@@ -102,7 +102,7 @@ class Home extends CI_Controller {
         $grafik_label = array(); $grafik_data = array();
         $mulai7 = date('Y-m-d', strtotime('-6 day'));
         $per_hari = array();
-        $this->db->select('DATE(waktu) AS tgl, COUNT(DISTINCT username) AS jml');
+        $this->db->select('DATE(waktu) AS tgl, COUNT(DISTINCT email) AS jml');
         $this->db->from('absen');
         $this->db->where('checkinout', 'In');
         $this->db->where('DATE(waktu) >=', $mulai7);
@@ -121,7 +121,7 @@ class Home extends CI_Controller {
         if ($this->db->table_exists('pengajuan_izin')) {
             $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
             foreach ($this->db->get('pengajuan_izin')->result() as $row) {
-                $menunggu[] = array('jenis' => $row->jenis, 'username' => $row->username,
+                $menunggu[] = array('jenis' => $row->jenis, 'email' => $row->email,
                     'tanggal' => $row->tanggal_mulai, 'dibuat' => $row->created_at,
                     'url' => site_url('admin/izin'));
             }
@@ -129,7 +129,7 @@ class Home extends CI_Controller {
         if ($this->db->table_exists('lembur')) {
             $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
             foreach ($this->db->get('lembur')->result() as $row) {
-                $menunggu[] = array('jenis' => 'Lembur', 'username' => $row->username,
+                $menunggu[] = array('jenis' => 'Lembur', 'email' => $row->email,
                     'tanggal' => $row->tanggal, 'dibuat' => $row->created_at,
                     'url' => site_url('admin/lembur'));
             }
@@ -137,7 +137,7 @@ class Home extends CI_Controller {
         if ($this->db->table_exists('tukar_shift')) {
             $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
             foreach ($this->db->get('tukar_shift')->result() as $row) {
-                $menunggu[] = array('jenis' => 'Tukar Shift', 'username' => $row->username,
+                $menunggu[] = array('jenis' => 'Tukar Shift', 'email' => $row->email,
                     'tanggal' => $row->tanggal, 'dibuat' => $row->created_at,
                     'url' => site_url('admin/jadwal'));
             }
@@ -162,21 +162,21 @@ class Home extends CI_Controller {
 	
 	public function update_password()
 	{
-		$username = $this->session->userdata('username');
+		$email = $this->session->userdata('email');
 		$this->load->model('model_login');
 		$rowlogin = $this->model_login->selectdataby(
             [
-                'username' => $username,
+                'email' => $email,
             ]
         );
 		if ($rowlogin) {
-			if ($this->model_login->verify_password($username, (string) $this->input->post('lama'), $rowlogin->password)) {
+			if ($this->model_login->verify_password($email, (string) $this->input->post('lama'), $rowlogin->password)) {
 				if ($this->input->post('baru') == $this->input->post('konfirmasi')) {
 					$data = array(
 						'password'=>password_hash((string) $this->input->post('baru'), PASSWORD_DEFAULT),
 						);
 					$this->load->model('model_login');
-					$this->model_login->updatedata($data, $username);
+					$this->model_login->updatedata($data, $email);
 					$this->session->set_flashdata('message', '
 					<div class="alert alert-success" role="alert">
 						Password berhasil diubah
@@ -201,7 +201,7 @@ class Home extends CI_Controller {
 
 			$this->session->set_flashdata('message', '
 			<div class="alert alert-danger" role="alert">
-				Username/Email tidak ditemukan
+				Email/Email tidak ditemukan
 			</div>');
 			redirect(site_url('admin/home/ganti_password'));
 
@@ -239,7 +239,7 @@ class Home extends CI_Controller {
         ))) {
             $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Gagal menyimpan lokasi absensi. Periksa permission file config.</div>');
         } else {
-            $this->Model_audit->log($this->session->userdata('username'), 'Update Lokasi Absensi', 'lat=' . $lat . ', lng=' . $lng . ', radius=' . $radius);
+            $this->Model_audit->log($this->session->userdata('email'), 'Update Lokasi Absensi', 'lat=' . $lat . ', lng=' . $lng . ', radius=' . $radius);
             $this->session->set_flashdata('message', '<div class="alert alert-success" role="alert">Lokasi pusat absensi berhasil disimpan.</div>');
         }
 
@@ -322,7 +322,7 @@ class Home extends CI_Controller {
             && strpos($logo_lama, 'uploads/logo/') === 0 && is_file(FCPATH . $logo_lama)) {
             @unlink(FCPATH . $logo_lama);
         }
-        $this->Model_audit->log($this->session->userdata('username'), 'Update Kop Surat',
+        $this->Model_audit->log($this->session->userdata('email'), 'Update Kop Surat',
             'alamat=' . ($alamat !== '' ? $alamat : '(kosong)') . ', logo=' . ($logo_baru !== '' ? $logo_baru : '(tidak ada)'));
         $this->session->set_flashdata('message', '<div class="alert alert-success" role="alert">Kop surat laporan berhasil disimpan.</div>');
         redirect(site_url('admin/home'));

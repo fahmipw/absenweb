@@ -74,8 +74,8 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label for="username">Nama Karyawan</label>
-                                    <input type="text" class="form-control" name="username" required value="<?= e($this->session->userdata('username')) ?>" readonly>
+                                    <label for="nama_karyawan">Nama Karyawan</label>
+                                    <input type="text" class="form-control" name="nama_karyawan" required value="<?= e(getnama($this->session->userdata('email'))) ?>" readonly>
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -155,8 +155,8 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                 <tr title="<?= e($rowabsen->id_absen) ?>">
                     <td><?= $no++; ?></td>
                     <td><?= e($rowabsen->id_absen) ?> </td>
-                    <td><?= e(getnama($rowabsen->username)) ?> </td>
-                    <td><?= e(getjabatan($rowabsen->username)) ?> </td>
+                    <td><?= e(getnama($rowabsen->email)) ?> </td>
+                    <td><?= e(getjabatan($rowabsen->email)) ?> </td>
                     <td data-order="<?= e($rowabsen->waktu) ?>"><?= tgl_id($rowabsen->waktu, true) ?></td>
                     <td><?= $rowabsen->checkinout === 'In' ? 'Check In' : ($rowabsen->checkinout === 'Out' ? 'Check Out' : e($rowabsen->checkinout)) ?></td>
                     <td><small><?= htmlspecialchars($rowabsen->device_info) ?></small></td>

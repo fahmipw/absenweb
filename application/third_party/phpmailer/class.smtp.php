@@ -207,7 +207,7 @@ class SMTP {
    * @access public
    * @return bool
    */
-  public function Authenticate($username, $password) {
+  public function Authenticate($email, $password) {
     // Start authentication
     fputs($this->smtp_conn,"AUTH LOGIN" . $this->CRLF);
 
@@ -225,15 +225,15 @@ class SMTP {
       return false;
     }
 
-    // Send encoded username
-    fputs($this->smtp_conn, base64_encode($username) . $this->CRLF);
+    // Send encoded email
+    fputs($this->smtp_conn, base64_encode($email) . $this->CRLF);
 
     $rply = $this->get_lines();
     $code = substr($rply,0,3);
 
     if($code != 334) {
       $this->error =
-        array("error" => "Username not accepted from server",
+        array("error" => "Email not accepted from server",
               "smtp_code" => $code,
               "smtp_msg" => substr($rply,4));
       if($this->do_debug >= 1) {

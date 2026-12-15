@@ -17,7 +17,7 @@ class Izin extends CI_Controller
 
     public function index()
     {
-        $data['izin'] = $this->Model_izin->getdata(array('username' => $this->session->userdata('username')));
+        $data['izin'] = $this->Model_izin->getdata(array('email' => $this->session->userdata('email')));
         $data['content'] = 'view_izin';
         $data['title'] = 'Izin / Cuti / Sakit';
         $this->load->view('karyawan/template', $data);
@@ -32,7 +32,7 @@ class Izin extends CI_Controller
 
     public function save()
     {
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $jenis = trim($this->input->post('jenis'));
         $mulai = trim($this->input->post('tanggal_mulai'));
         $selesai = trim($this->input->post('tanggal_selesai'));
@@ -58,7 +58,7 @@ class Izin extends CI_Controller
 
         $data = array(
             'id_izin' => uniqid('IZN'),
-            'username' => $username,
+            'email' => $email,
             'jenis' => $jenis,
             'tanggal_mulai' => $mulai,
             'tanggal_selesai' => $selesai,

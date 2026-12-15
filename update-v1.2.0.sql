@@ -39,12 +39,12 @@ WHERE (SELECT COUNT(*) FROM `shift_kerja`) = 2;
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `jadwal_karyawan` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `username` varchar(191) NOT NULL,
+  `email` varchar(191) NOT NULL,
   `tanggal` date NOT NULL,
   `shift_id` int(11) NOT NULL,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_jadwal_user_tgl` (`username`, `tanggal`),
+  UNIQUE KEY `uq_jadwal_user_tgl` (`email`, `tanggal`),
   KEY `idx_jadwal_tanggal` (`tanggal`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS `hari_libur` (
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `lembur` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `username` varchar(191) NOT NULL,
+  `email` varchar(191) NOT NULL,
   `tanggal` date NOT NULL,
   `jam_mulai` datetime NOT NULL,
   `jam_selesai` datetime NOT NULL,
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS `lembur` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `idx_lembur_user_tgl` (`username`, `tanggal`)
+  KEY `idx_lembur_user_tgl` (`email`, `tanggal`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ------------------------------------------------------------
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS `lembur` (
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `tukar_shift` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `username` varchar(191) NOT NULL,
+  `email` varchar(191) NOT NULL,
   `tanggal` date NOT NULL,
   `shift_id_baru` int(11) NOT NULL,
   `shift_id_lama` int(11) DEFAULT NULL,
@@ -94,5 +94,5 @@ CREATE TABLE IF NOT EXISTS `tukar_shift` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `idx_tukar_user_tgl` (`username`, `tanggal`)
+  KEY `idx_tukar_user_tgl` (`email`, `tanggal`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -14,7 +14,7 @@ class Model_audit extends CI_Model
         if (!$this->db->table_exists('audit_log')) {
             $this->db->query("CREATE TABLE audit_log (
                 id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(191) NOT NULL,
+                email VARCHAR(191) NOT NULL,
                 action VARCHAR(100) NOT NULL,
                 detail TEXT,
                 ip_address VARCHAR(50),
@@ -23,10 +23,10 @@ class Model_audit extends CI_Model
         }
     }
 
-    public function log($username, $action, $detail = '')
+    public function log($email, $action, $detail = '')
     {
         $this->db->insert('audit_log', array(
-            'username' => $username,
+            'email' => $email,
             'action' => $action,
             'detail' => $detail,
             'ip_address' => $this->input->ip_address(),

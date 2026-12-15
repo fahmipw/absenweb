@@ -37,7 +37,7 @@ class Libur extends CI_Controller
             return;
         }
         $this->Model_shift->insert_libur($tanggal, $nama);
-        $this->Model_audit->log($this->session->userdata('username'), 'Tambah Hari Libur', $tanggal . ' ' . $nama);
+        $this->Model_audit->log($this->session->userdata('email'), 'Tambah Hari Libur', $tanggal . ' ' . $nama);
         $this->session->set_flashdata('message', '<div class="alert alert-success">Hari libur berhasil disimpan.</div>');
         redirect(site_url('admin/libur'));
     }
@@ -70,7 +70,7 @@ class Libur extends CI_Controller
             $this->Model_shift->insert_libur($item['tanggal'], $item['nama']);
             $ditambah++;
         }
-        $this->Model_audit->log($this->session->userdata('username'), 'Impor Libur Nasional', $tahun . ': ' . $ditambah . ' ditambah, ' . $dilewati . ' dilewati');
+        $this->Model_audit->log($this->session->userdata('email'), 'Impor Libur Nasional', $tahun . ': ' . $ditambah . ' ditambah, ' . $dilewati . ' dilewati');
         $this->session->set_flashdata('message', '<div class="alert alert-success">Impor libur nasional ' . $tahun . ' selesai: <strong>' . $ditambah . ' tanggal ditambah</strong>, ' . $dilewati . ' dilewati (sudah ada).</div>');
         redirect(site_url('admin/libur?tahun=' . $tahun));
     }

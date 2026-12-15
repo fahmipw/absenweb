@@ -1,44 +1,11 @@
-<script>
-    function setUsername() {
-        var namauser = document.getElementById('nama_lengkap').value;
-        document.getElementById('username').value = namauser.replaceAll(" ", "_").toLowerCase();
-    }
 
-    // Fungsi untuk mengubah format nomor telepon menjadi +62
-    function formatPhoneNumber() {
-        var teleponInput = document.getElementById('telepon');
-        var nomorhp = teleponInput.value.trim();
-        
-        // Bersihkan dari karakter yang tidak perlu
-        nomorhp = nomorhp.replace(/[^\d]/g, '');
-
-        // Cek apakah nomorhp diawali dengan 08 atau 8
-        if (nomorhp.startsWith('08')) {
-            nomorhp = '+62' + nomorhp.slice(1);
-        }
-
-        // Update nilai pada input telepon
-        teleponInput.value = nomorhp;
-    }
-
-    // Panggil formatPhoneNumber saat halaman dimuat (untuk memastikan nomor telepon sudah dalam format yang diinginkan)
-    document.addEventListener('DOMContentLoaded', function() {
-        formatPhoneNumber();
-
-        // Tambahkan event listener untuk membatasi input hanya angka
-        var teleponInput = document.getElementById('telepon');
-        teleponInput.addEventListener('input', function() {
-            this.value = this.value.replace(/[^\d]/g, ''); // Hapus karakter selain angka
-        });
-    });
-</script>
 
 <br />
 <?php if($this->session->flashdata('user_message')): ?>
     <?= $this->session->flashdata('user_message'); ?>
     <?php $this->session->unset_userdata('user_message'); ?>
 <?php endif; ?>
-<form id="form1" name="form1" method="post" action="<?= site_url('admin/user/update/' . urlencode($rowuser->username)); ?>" enctype="multipart/form-data">
+<form id="form1" name="form1" method="post" action="<?= site_url('admin/user/update/' . urlencode($rowuser->email)); ?>" enctype="multipart/form-data">
 <?= csrf_field_html() ?>
 
     <div class="form-group">
@@ -48,7 +15,7 @@
     
     <div class="form-group">
         <label for="nama_lengkap">Nama Lengkap</label>
-        <input type="text" name="nama_lengkap" id="nama_lengkap" class="form-control" required value="<?= e($rowuser->nama_lengkap) ?>" onkeyup="setUsername();" />
+        <input type="text" name="nama_lengkap" id="nama_lengkap" class="form-control" required value="<?= e($rowuser->nama_lengkap) ?>" />
     </div>
 
     <div class="form-group">
@@ -72,8 +39,8 @@
     </div>
 
     <div class="form-group">
-        <label for="username">Username</label>
-        <input type="text" name="username" id="username" class="form-control" required readonly value="<?= e($rowuser->username) ?>" />
+        <label for="email">Email</label>
+        <input type="text" name="email" id="email" class="form-control" required readonly value="<?= e($rowuser->email) ?>" />
     </div>
 
     <div class="form-group">

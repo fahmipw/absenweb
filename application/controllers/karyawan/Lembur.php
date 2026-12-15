@@ -17,7 +17,7 @@ class Lembur extends CI_Controller
 
     public function index()
     {
-        $data['lembur'] = $this->Model_shift->get_lembur(array('username' => $this->session->userdata('username')));
+        $data['lembur'] = $this->Model_shift->get_lembur(array('email' => $this->session->userdata('email')));
         $data['content'] = 'view_lembur';
         $data['title'] = 'Lembur Saya';
         $this->load->view('karyawan/template', $data);
@@ -26,7 +26,7 @@ class Lembur extends CI_Controller
     public function save()
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $tanggal = trim((string) $this->input->post('tanggal'));
         $jam_mulai = trim((string) $this->input->post('jam_mulai'));
         $jam_selesai = trim((string) $this->input->post('jam_selesai'));
@@ -47,7 +47,7 @@ class Lembur extends CI_Controller
             return;
         }
         $this->Model_shift->insert_lembur(array(
-            'username' => $username,
+            'email' => $email,
             'tanggal' => $tanggal,
             'jam_mulai' => date('Y-m-d H:i:s', $mulai),
             'jam_selesai' => date('Y-m-d H:i:s', $selesai),

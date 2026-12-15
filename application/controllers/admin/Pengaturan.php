@@ -133,7 +133,7 @@ class Pengaturan extends CI_Controller
             @unlink(FCPATH . $logo_lama);
         }
         // Audit tanpa nilai sensitif (koordinat & secret tidak dicatat).
-        $this->Model_audit->log($this->session->userdata('username'), 'Update Pengaturan',
+        $this->Model_audit->log($this->session->userdata('email'), 'Update Pengaturan',
             'perusahaan=' . $company_name . ', brand=' . $brand_name
             . ', radius=' . (int) $radius . 'm, jam_mulai=' . substr($work_start, 0, 5)
             . ', logo=' . ($logo_baru !== '' ? 'ada' : 'tidak ada'));

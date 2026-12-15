@@ -52,7 +52,7 @@ class Shift extends CI_Controller
             return;
         }
         $this->Model_shift->insert_shift($data);
-        $this->Model_audit->log($this->session->userdata('username'), 'Tambah Shift', $data['nama']);
+        $this->Model_audit->log($this->session->userdata('email'), 'Tambah Shift', $data['nama']);
         $this->session->set_flashdata('message', '<div class="alert alert-success">Shift berhasil ditambahkan.</div>');
         redirect(site_url('admin/shift'));
     }
@@ -67,7 +67,7 @@ class Shift extends CI_Controller
             return;
         }
         $this->Model_shift->update_shift($data, $id);
-        $this->Model_audit->log($this->session->userdata('username'), 'Ubah Shift', $data['nama']);
+        $this->Model_audit->log($this->session->userdata('email'), 'Ubah Shift', $data['nama']);
         $this->session->set_flashdata('message', '<div class="alert alert-success">Shift berhasil diubah.</div>');
         redirect(site_url('admin/shift'));
     }
@@ -78,7 +78,7 @@ class Shift extends CI_Controller
         $row = $this->Model_shift->select_shift($id);
         if ($row) {
             $this->Model_shift->delete_shift($id);
-            $this->Model_audit->log($this->session->userdata('username'), 'Hapus Shift', $row->nama);
+            $this->Model_audit->log($this->session->userdata('email'), 'Hapus Shift', $row->nama);
             $this->session->set_flashdata('message', '<div class="alert alert-success">Shift dan jadwal yang memakainya berhasil dihapus.</div>');
         }
         redirect(site_url('admin/shift'));

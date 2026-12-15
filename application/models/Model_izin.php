@@ -14,7 +14,7 @@ class Model_izin extends CI_Model
         if (!$this->db->table_exists('pengajuan_izin')) {
             $this->db->query("CREATE TABLE pengajuan_izin (
                 id_izin VARCHAR(191) NOT NULL PRIMARY KEY,
-                username VARCHAR(191) NOT NULL,
+                email VARCHAR(191) NOT NULL,
                 jenis VARCHAR(50) NOT NULL,
                 tanggal_mulai DATE NOT NULL,
                 tanggal_selesai DATE NOT NULL,
@@ -23,7 +23,7 @@ class Model_izin extends CI_Model
                 catatan_admin TEXT,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME DEFAULT NULL,
-                KEY fk_izin_login (username)
+                KEY fk_izin_login (email)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
         }
     }
@@ -64,9 +64,9 @@ class Model_izin extends CI_Model
     }
 
     // Baris izin berstatus Disetujui yang mencakup tanggal $tgl (Y-m-d), atau null.
-    public function approved_on($username, $tgl)
+    public function approved_on($email, $tgl)
     {
-        $this->db->where('username', $username);
+        $this->db->where('email', $email);
         $this->db->where('status', 'Disetujui');
         $this->db->where('tanggal_mulai <=', $tgl);
         $this->db->where('tanggal_selesai >=', $tgl);

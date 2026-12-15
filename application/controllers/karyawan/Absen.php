@@ -21,7 +21,7 @@ class Absen extends CI_Controller
     {
         $this->load->model('model_absen');
         $data['tabelabsen'] = $this->model_absen->getdataby([
-            'username' => $this->session->userdata('username'),
+            'email' => $this->session->userdata('email'),
             'DATE(waktu)' => date('Y-m-d'),
         ]);
         $data['content'] = 'view_absen';
@@ -36,11 +36,11 @@ class Absen extends CI_Controller
         $data['bulan'] = $data['bulan_dari'];
         $data['tahun'] = $data['tahun_dari'];
         $data['periode_label'] = rekap_periode_label($data['bulan_dari'], $data['tahun_dari'], $data['bulan_sampai'], $data['tahun_sampai']);
-        $data['username'] = $this->session->userdata('username');
+        $data['email'] = $this->session->userdata('email');
 
         $this->load->model('model_login');
         $data['tabellogin'] = $this->model_login->getdataby([
-            'username' => $data['username'],
+            'email' => $data['email'],
         ]);
         // Ringkasan dihitung di sini; baris detail dimuat server-side
         // lewat rekap_datatable().
@@ -64,7 +64,7 @@ class Absen extends CI_Controller
         }
         $this->load->model('model_login');
         $tabellogin = $this->model_login->getdataby(array(
-            'username' => $this->session->userdata('username'),
+            'email' => $this->session->userdata('email'),
         ));
         $rekap = rekap_absensi_rentang($tabellogin, $bulan, $tahun, $bulan_sampai, $tahun_sampai);
         list($total, $filtered, $page) = dt_rekap_page($rekap['rows'], $req);
@@ -75,7 +75,7 @@ class Absen extends CI_Controller
 
     public function save()
     {
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $checkinout = trim($this->input->post('checkinout'));
         $keterangan = trim($this->input->post('keterangan'));
         $barcode_code = strtoupper(trim($this->input->post('barcode_code')));
@@ -98,26 +98,26 @@ class Absen extends CI_Controller
         // ke Check In shift malam hari sebelumnya.
         $this->load->model('Model_shift');
         $now = time();
-        $in_terbuka = $this->cari_in_terbuka($username);
+        $in_terbuka = $this->cari_in_terbuka($email);
         $tanggal_kerja = date('Y-m-d');
         if ($checkinout === 'Out' && $in_terbuka) {
             $tanggal_kerja = date('Y-m-d', strtotime($in_terbuka->waktu));
         }
         if ($checkinout === 'In') {
             // Check In lewat tengah malam untuk shift malam kemarin.
-            $shift_kemarin = $this->Model_shift->shift_pada($username, date('Y-m-d', strtotime('-1 day')));
+            $shift_kemarin = $this->Model_shift->shift_pada($email, date('Y-m-d', strtotime('-1 day')));
             if ($shift_kemarin && Model_shift::lintas_hari($shift_kemarin)) {
                 list($mulai_kemarin, $selesai_kemarin) = Model_shift::rentang_shift($shift_kemarin, date('Y-m-d', strtotime('-1 day')));
-                if ($now >= $mulai_kemarin && $now <= $selesai_kemarin && !$this->Model_shift->shift_pada($username, $tanggal_kerja)) {
+                if ($now >= $mulai_kemarin && $now <= $selesai_kemarin && !$this->Model_shift->shift_pada($email, $tanggal_kerja)) {
                     $tanggal_kerja = date('Y-m-d', strtotime('-1 day'));
                 }
             }
         }
-        $shift_hari_ini = $this->Model_shift->shift_pada($username, $tanggal_kerja);
+        $shift_hari_ini = $this->Model_shift->shift_pada($email, $tanggal_kerja);
 
         // Sedang izin/cuti/sakit yang disetujui pada tanggal kerja: ditolak.
         $this->load->model('Model_izin');
-        $izin = $this->Model_izin->approved_on($username, $tanggal_kerja);
+        $izin = $this->Model_izin->approved_on($email, $tanggal_kerja);
         if ($izin) {
             $this->output->set_content_type('application/json');
             $this->output->set_status_header(400);
@@ -195,7 +195,7 @@ class Absen extends CI_Controller
         // Audit: deteksi akurasi GPS buruk / potensi fake GPS
         $this->load->model('Model_audit');
         if ((!empty($accuracy) && (float) $accuracy > 150) || $distance == 0) {
-            $this->Model_audit->log($username, 'Suspicious GPS', 'accuracy=' . $accuracy . 'm, distance=' . round($distance) . 'm');
+            $this->Model_audit->log($email, 'Suspicious GPS', 'accuracy=' . $accuracy . 'm, distance=' . round($distance) . 'm');
         }
 
         if ($distance > $allowed_radius) {
@@ -207,7 +207,7 @@ class Absen extends CI_Controller
 
         $data = array(
             'id_absen' => uniqid(),
-            'username' => $username,
+            'email' => $email,
             'waktu' => date('Y-m-d H:i:s'),
             'checkinout' => $checkinout,
             'keterangan' => $keterangan,
@@ -222,7 +222,7 @@ class Absen extends CI_Controller
 
         if ($checkinout === 'In') {
             $sudah = $this->model_absen->countdataby([
-                'username' => $username,
+                'email' => $email,
                 'DATE(waktu)' => $tanggal_kerja,
                 'checkinout' => 'In',
             ]);
@@ -230,7 +230,7 @@ class Absen extends CI_Controller
             // kalender hari ini, jadi cek juga hari ini.
             if ($tanggal_kerja !== date('Y-m-d')) {
                 $sudah += $this->model_absen->countdataby([
-                    'username' => $username,
+                    'email' => $email,
                     'DATE(waktu)' => date('Y-m-d'),
                     'checkinout' => 'In',
                 ]);
@@ -247,7 +247,7 @@ class Absen extends CI_Controller
 
         $pesan_lembur = '';
         if ($checkinout === 'Out' && $in_terbuka) {
-            $pesan_lembur = $this->catat_lembur_setelah_checkout($username, $tanggal_kerja, $shift_hari_ini, strtotime($in_terbuka->waktu), $now);
+            $pesan_lembur = $this->catat_lembur_setelah_checkout($email, $tanggal_kerja, $shift_hari_ini, strtotime($in_terbuka->waktu), $now);
         }
 
         $this->output->set_content_type('application/json');
@@ -281,9 +281,9 @@ class Absen extends CI_Controller
     }
 
     // Check In terakhir (maks 36 jam) yang belum ada Check Out sesudahnya.
-    private function cari_in_terbuka($username)
+    private function cari_in_terbuka($email)
     {
-        $this->db->where('username', $username);
+        $this->db->where('email', $email);
         $this->db->where('waktu >=', date('Y-m-d H:i:s', time() - 36 * 3600));
         $this->db->order_by('waktu', 'asc');
         $terbuka = null;
@@ -297,19 +297,19 @@ class Absen extends CI_Controller
     // Setelah Check Out: catat kandidat lembur (status Pending, divalidasi
     // admin). Hari libur -> seluruh durasi kerja jadi lembur hari libur.
     // Hari biasa -> kelebihan dari jam selesai shift (min. 30 menit).
-    private function catat_lembur_setelah_checkout($username, $tanggal_kerja, $shift, $in_ts, $out_ts)
+    private function catat_lembur_setelah_checkout($email, $tanggal_kerja, $shift, $in_ts, $out_ts)
     {
         $libur = $this->Model_shift->libur_pada($tanggal_kerja);
         $akhir_pekan = ((int) date('N', strtotime($tanggal_kerja)) >= 6);
         if (($libur || $akhir_pekan) && !$shift) {
             $nama = $libur ? $libur->nama : 'akhir pekan';
-            $id = $this->Model_shift->catat_lembur_otomatis($username, $tanggal_kerja, $in_ts, $out_ts, 'Hari Libur', 'Bekerja di hari libur (' . $nama . '), tercatat otomatis dari Check In/Out.');
+            $id = $this->Model_shift->catat_lembur_otomatis($email, $tanggal_kerja, $in_ts, $out_ts, 'Hari Libur', 'Bekerja di hari libur (' . $nama . '), tercatat otomatis dari Check In/Out.');
             return $id ? 'Kerja di hari libur tercatat sebagai lembur dan menunggu persetujuan admin.' : '';
         }
         if ($shift) {
             list($mulai_shift, $selesai_shift) = Model_shift::rentang_shift($shift, $tanggal_kerja);
             if ($out_ts - $selesai_shift >= 30 * 60) {
-                $id = $this->Model_shift->catat_lembur_otomatis($username, $tanggal_kerja, $selesai_shift, $out_ts, 'Otomatis', 'Check Out melewati jam selesai ' . $shift->nama . ', tercatat otomatis.');
+                $id = $this->Model_shift->catat_lembur_otomatis($email, $tanggal_kerja, $selesai_shift, $out_ts, 'Otomatis', 'Check Out melewati jam selesai ' . $shift->nama . ', tercatat otomatis.');
                 return $id ? 'Kelebihan jam kerja tercatat sebagai lembur dan menunggu persetujuan admin.' : '';
             }
         }

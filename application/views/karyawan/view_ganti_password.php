@@ -4,8 +4,8 @@
 <?= csrf_field_html() ?>
     <table class="table">
         <tr>
-            <td width="147">Username</td>
-            <td width="180"><input type="text" name="username" id="username" value="<?php echo $this->session->userdata('username'); ?>" readonly class="form-control" required /></td>
+            <td width="147">Email</td>
+            <td width="180"><input type="text" name="email" id="email" value="<?php echo $this->session->userdata('email'); ?>" readonly class="form-control" required /></td>
         </tr>
         <tr>
             <td>Password Lama</td>

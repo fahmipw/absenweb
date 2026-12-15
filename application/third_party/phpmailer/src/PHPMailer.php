@@ -319,9 +319,9 @@ class PHPMailer
 
     /**
      * Whether to use SMTP authentication.
-     * Uses the Username and Password properties.
+     * Uses the Email and Password properties.
      *
-     * @see PHPMailer::$Username
+     * @see PHPMailer::$Email
      * @see PHPMailer::$Password
      *
      * @var bool
@@ -336,11 +336,11 @@ class PHPMailer
     public $SMTPOptions = [];
 
     /**
-     * SMTP username.
+     * SMTP email.
      *
      * @var string
      */
-    public $Username = '';
+    public $Email = '';
 
     /**
      * SMTP password.
@@ -1067,7 +1067,7 @@ class PHPMailer
      *
      * @param string $kind    One of 'to', 'cc', 'bcc', or 'ReplyTo'
      * @param string $address The email address
-     * @param string $name    An optional username associated with the address
+     * @param string $name    An optional email associated with the address
      *
      * @throws Exception
      *
@@ -2177,7 +2177,7 @@ class PHPMailer
                     }
                     if (
                         $this->SMTPAuth && !$this->smtp->authenticate(
-                            $this->Username,
+                            $this->Email,
                             $this->Password,
                             $this->AuthType,
                             $this->oauth

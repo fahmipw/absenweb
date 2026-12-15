@@ -32,7 +32,7 @@ class Absen extends CI_Controller
         $data['bulan'] = $data['bulan_dari'];
         $data['tahun'] = $data['tahun_dari'];
         $data['periode_label'] = rekap_periode_label($data['bulan_dari'], $data['tahun_dari'], $data['bulan_sampai'], $data['tahun_sampai']);
-        $data['username'] = isset($_GET['username']) ? trim($_GET['username']) : '';
+        $data['email'] = isset($_GET['email']) ? trim($_GET['email']) : '';
         $this->load->model('model_login');
         // Rekap hanya untuk karyawan; akun admin/superadmin tidak dihitung.
         $semua = $this->model_login->getdata();
@@ -40,9 +40,9 @@ class Absen extends CI_Controller
             return !in_array(strtolower((string) $u->level), array('admin', 'superadmin'), true);
         }));
         $dipilih = $data['tabellogin'];
-        if ($data['username'] !== '') {
+        if ($data['email'] !== '') {
             $dipilih = array_values(array_filter($dipilih, function ($u) use ($data) {
-                return $u->username === $data['username'];
+                return $u->email === $data['email'];
             }));
         }
         // Ringkasan dihitung di sini; baris detail dimuat server-side
@@ -64,8 +64,8 @@ class Absen extends CI_Controller
     {
         $this->db->select('absen.*, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
         $this->db->from('absen');
-        $this->db->join('login', 'login.username = absen.username', 'left');
-        dt_search(array('absen.id_absen', 'absen.username', 'login.nama_lengkap',
+        $this->db->join('login', 'login.email = absen.email', 'left');
+        dt_search(array('absen.id_absen', 'absen.email', 'login.nama_lengkap',
             'login.jabatan', "DATE_FORMAT(absen.waktu, '%d/%m/%Y %H:%i')",
             'absen.checkinout', 'absen.barcode_code', 'absen.status_absen',
             'absen.keterangan'), $search);
@@ -96,7 +96,7 @@ class Absen extends CI_Controller
             $data[] = array(
                 $req['start'] + $i + 1,
                 e($row->id_absen),
-                e($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->username),
+                e($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email),
                 e(!empty($row->jabatan_karyawan) ? $row->jabatan_karyawan : '-'),
                 tgl_id($row->waktu, true),
                 $row->checkinout === 'In' ? 'Check In' : ($row->checkinout === 'Out' ? 'Check Out' : e($row->checkinout)),
@@ -121,7 +121,7 @@ class Absen extends CI_Controller
         $out = array();
         foreach ($rows as $i => $row) {
             $out[] = array($i + 1, $row->id_absen,
-                $row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->username,
+                $row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email,
                 !empty($row->jabatan_karyawan) ? $row->jabatan_karyawan : '-',
                 tgl_id($row->waktu, true),
                 $row->checkinout === 'In' ? 'Check In' : ($row->checkinout === 'Out' ? 'Check Out' : $row->checkinout),
@@ -145,15 +145,15 @@ class Absen extends CI_Controller
             echo json_encode(array('error' => $error));
             exit;
         }
-        $username = trim((string) $this->input->post('username'));
+        $email = trim((string) $this->input->post('email'));
         $this->load->model('model_login');
         $semua = $this->model_login->getdata();
         $karyawan = array_values(array_filter($semua, function ($u) {
             return !in_array(strtolower((string) $u->level), array('admin', 'superadmin'), true);
         }));
-        if ($username !== '') {
-            $karyawan = array_values(array_filter($karyawan, function ($u) use ($username) {
-                return $u->username === $username;
+        if ($email !== '') {
+            $karyawan = array_values(array_filter($karyawan, function ($u) use ($email) {
+                return $u->email === $email;
             }));
         }
         $rekap = rekap_absensi_rentang($karyawan, $bulan, $tahun, $bulan_sampai, $tahun_sampai);
@@ -218,7 +218,7 @@ class Absen extends CI_Controller
 
     public function save()
     {
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $checkinout = trim($this->input->post('checkinout'));
         $keterangan = trim($this->input->post('keterangan'));
         $barcode_code = strtoupper(trim($this->input->post('barcode_code')));
@@ -233,7 +233,7 @@ class Absen extends CI_Controller
         }
         // Pasangan Check In/Out: Check Out dini hari nyambung ke Check In
         // shift malam sebelumnya (maks 36 jam).
-        $this->db->where('username', $username);
+        $this->db->where('email', $email);
         $this->db->where('waktu >=', date('Y-m-d H:i:s', time() - 36 * 3600));
         $this->db->order_by('waktu', 'asc');
         $in_terbuka = null;
@@ -260,7 +260,7 @@ class Absen extends CI_Controller
 
         $data = array(
             'id_absen' => uniqid(),
-            'username' => $username,
+            'email' => $email,
             'waktu' => date('Y-m-d H:i:s'),
             'checkinout' => $checkinout,
             'keterangan' => $keterangan,
@@ -270,7 +270,7 @@ class Absen extends CI_Controller
 
         if ($checkinout === 'In') {
             $checkexisting = $this->model_absen->countdataby([
-                'username' => $username,
+                'email' => $email,
                 'DATE(waktu)' => date('Y-m-d'),
                 'checkinout' => 'In',
             ]);

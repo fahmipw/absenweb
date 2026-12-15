@@ -19,8 +19,8 @@
                         </div>
                         <?php foreach ($karyawan as $u): ?>
                             <div class="form-check item-karyawan">
-                                <input type="checkbox" class="form-check-input" name="usernames[]" value="<?= e($u->username) ?>" id="karyawan-jadwal-<?= e($u->username) ?>">
-                                <label class="form-check-label" for="karyawan-jadwal-<?= e($u->username) ?>"><?= e($u->nama_lengkap) ?> (<?= e($u->username) ?>)</label>
+                                <input type="checkbox" class="form-check-input" name="emails[]" value="<?= e($u->email) ?>" id="karyawan-jadwal-<?= e(md5($u->email)) ?>">
+                                <label class="form-check-label" for="karyawan-jadwal-<?= e(md5($u->email)) ?>"><?= e($u->nama_lengkap) ?></label>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -65,8 +65,8 @@
                         </div>
                         <?php foreach ($karyawan as $u): ?>
                             <div class="form-check item-karyawan">
-                                <input type="checkbox" class="form-check-input" name="usernames[]" value="<?= e($u->username) ?>" id="karyawan-hapus-<?= e($u->username) ?>">
-                                <label class="form-check-label" for="karyawan-hapus-<?= e($u->username) ?>"><?= e($u->nama_lengkap) ?> (<?= e($u->username) ?>)</label>
+                                <input type="checkbox" class="form-check-input" name="emails[]" value="<?= e($u->email) ?>" id="karyawan-hapus-<?= e(md5($u->email)) ?>">
+                                <label class="form-check-label" for="karyawan-hapus-<?= e(md5($u->email)) ?>"><?= e($u->nama_lengkap) ?></label>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -97,7 +97,7 @@
     <tbody>
         <?php foreach ($tukar as $row): ?>
         <tr>
-            <td><?= e(getnama($row->username)) ?> (<?= e($row->username) ?>)</td>
+            <td><?= e(getnama($row->email)) ?></td>
             <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
             <td><?= e($row->nama_shift_baru) ?></td>
             <td><?= e($row->alasan) ?></td>
@@ -115,7 +115,7 @@
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
                             <div class="modal-body">
                                 <div class="form-group"><label>Karyawan</label>
-                                    <input type="text" class="form-control" value="<?= e(getnama($row->username)) ?> (<?= e($row->username) ?>)" readonly></div>
+                                    <input type="text" class="form-control" value="<?= e(getnama($row->email)) ?>" readonly></div>
                                 <div class="form-group"><label>Tanggal</label>
                                     <input type="date" name="tanggal" class="form-control" value="<?= e($row->tanggal) ?>" required></div>
                                 <div class="form-group"><label>Shift Tujuan</label>
@@ -170,7 +170,7 @@
 <script type="text/javascript">
     document.querySelectorAll('.pilih-semua').forEach(function (cb) {
         cb.addEventListener('change', function () {
-            document.querySelectorAll('#' + cb.dataset.target + ' input[name="usernames[]"]').forEach(function (item) {
+            document.querySelectorAll('#' + cb.dataset.target + ' input[name="emails[]"]').forEach(function (item) {
                 if (item.closest('.item-karyawan').style.display !== 'none') { item.checked = cb.checked; }
             });
         });

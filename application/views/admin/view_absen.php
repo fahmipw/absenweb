@@ -45,8 +45,8 @@
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label for="username">Nama Karyawan</label>
-                                    <input type="text" class="form-control" name="username" required value="<?= e($this->session->userdata('username')) ?>" readonly>
+                                    <label for="nama_karyawan">Nama Karyawan</label>
+                                    <input type="text" class="form-control" name="nama_karyawan" required value="<?= e(getnama($this->session->userdata('email'))) ?>" readonly>
                                 </div>
                             </div>
                             <div class="col-md-12">

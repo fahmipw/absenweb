@@ -263,10 +263,21 @@ Pastikan folder berikut writable oleh web server (di hosting biasanya
 - **Lupa password admin:** buat hash baru lalu update lewat phpMyAdmin:
   jalankan `php -r "echo password_hash('passwordbaru', PASSWORD_DEFAULT);"`
   (atau minta bantuan penjual), kemudian
-  `UPDATE login SET password='<hash>' WHERE username='admin';`
+  `UPDATE login SET password='<hash>' WHERE email='admin@contoh.com';`
 
 ## Lisensi
 
 1 pembelian untuk 1 perusahaan/domain. Dilarang menjual ulang,
 menyebarluaskan, atau mengunggah source code ini ke publik.
 Lihat `LISENSI.txt`.
+
+
+## Update ke login email (v1.6.0)
+
+Versi ini menghapus username: login dan identitas karyawan memakai email unik.
+Database lama WAJIB dimigrasi sekali sebelum memakai kode baru:
+
+1. Backup database dulu.
+2. Import `update-v1.6.0-email.sql` lewat phpMyAdmin ke database aplikasi.
+3. Login dengan email yang sudah terdaftar (admin awal: `admin@contoh.com` / `admin123` bila belum diganti).
+   Akun lama yang emailnya kosong dibuatkan email `username@contoh.com` oleh migrasi — admin wajib menggantinya lewat Kelola Pengguna.

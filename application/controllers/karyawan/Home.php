@@ -19,16 +19,16 @@ class Home extends CI_Controller {
         $data['tahun'] = date('Y');
         $this->load->model('model_login');
 		$data['totalkaryawan'] = $this->model_login->countdata();
-        $data['rowuser'] = $this->model_login->selectdata($this->session->userdata('username'));
+        $data['rowuser'] = $this->model_login->selectdata($this->session->userdata('email'));
 
         // ---- Dashboard karyawan v1.4.0: status hari ini + ringkasan bulanan.
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $data['sapaan'] = sapaan_waktu();
         $data['tanggal_hari_ini'] = format_hari_tanggal(date('Y-m-d'));
         $data['tanggal_hari_ini_id'] = tgl_id(date('Y-m-d'));
         $this->load->model('model_absen');
         $hari_ini = $this->model_absen->getdataby(array(
-            'username' => $username, 'DATE(waktu)' => date('Y-m-d'),
+            'email' => $email, 'DATE(waktu)' => date('Y-m-d'),
         ));
         $data['checkin_hari_ini'] = null;
         $data['checkout_hari_ini'] = null;
@@ -49,8 +49,8 @@ class Home extends CI_Controller {
         $data['tahun_pilih'] = isset($_GET['tahun']) && $_GET['tahun'] !== ''
             ? max(2000, min(2100, (int) $_GET['tahun'])) : (int) date('Y');
         $rekap = rekap_absensi_bulan(array($data['rowuser']), $data['bulan_pilih'], $data['tahun_pilih']);
-        $data['ringkasan_bulan'] = isset($rekap['ringkasan'][$username])
-            ? $rekap['ringkasan'][$username]
+        $data['ringkasan_bulan'] = isset($rekap['ringkasan'][$email])
+            ? $rekap['ringkasan'][$email]
             : array('hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'tidak_hadir' => 0, 'libur' => 0, 'lembur' => '0 menit');
 		$data['content'] = 'view_index';
 		$data['title'] = 'Dashboard';
@@ -66,21 +66,21 @@ class Home extends CI_Controller {
 	
 	public function update_password()
 	{
-		$username = $this->session->userdata('username');
+		$email = $this->session->userdata('email');
 		$this->load->model('model_login');
 		$rowlogin = $this->model_login->selectdataby(
             [
-                'username' => $username,
+                'email' => $email,
             ]
         );
 		if ($rowlogin) {
-			if ($this->model_login->verify_password($username, (string) $this->input->post('lama'), $rowlogin->password)) {
+			if ($this->model_login->verify_password($email, (string) $this->input->post('lama'), $rowlogin->password)) {
 				if ($this->input->post('baru') == $this->input->post('konfirmasi')) {
 					$data = array(
 						'password'=>password_hash((string) $this->input->post('baru'), PASSWORD_DEFAULT),
 						);
 					$this->load->model('model_login');
-					$this->model_login->updatedata($data, $username);
+					$this->model_login->updatedata($data, $email);
 					$this->session->set_flashdata('message', '
 					<div class="alert alert-success" role="alert">
 						Password berhasil diubah
@@ -105,7 +105,7 @@ class Home extends CI_Controller {
 
 			$this->session->set_flashdata('message', '
 			<div class="alert alert-danger" role="alert">
-				Username/Email tidak ditemukan
+				Email/Email tidak ditemukan
 			</div>');
 			redirect(site_url('karyawan/home/ganti_password'));
 

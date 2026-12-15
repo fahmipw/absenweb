@@ -38,11 +38,11 @@ class Home extends CI_Controller
 		);
 		if ($rowlogin) {
 			$folder = ($rowlogin->level == "superadmin") ? "admin" : $rowlogin->level;
-			if ($this->model_login->verify_password($rowlogin->username, (string) $this->input->post('password'), $rowlogin->password)) {
+			if ($this->model_login->verify_password($rowlogin->email, (string) $this->input->post('password'), $rowlogin->password)) {
 				$this->session->sess_regenerate(TRUE);
 				$this->session->unset_userdata('message');
 				$data = array(
-                    'username' => $rowlogin->username,
+                    'email' => $rowlogin->email,
 					'nama' => $rowlogin->nama_lengkap,
 					'level' => $rowlogin->level,
 				);

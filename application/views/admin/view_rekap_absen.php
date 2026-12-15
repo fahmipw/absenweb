@@ -10,11 +10,11 @@
 	<div class="row">
 		<div class="col-md-4">
 			<div class="form-group">
-				<label for="username">Nama Karyawan</label>
-				<select name="username" id="username" class="form-control selectpicker" data-live-search="true">
+				<label for="email">Nama Karyawan</label>
+				<select name="email" id="email" class="form-control selectpicker" data-live-search="true">
 					<option value="">Semua Karyawan</option>
 					<?php foreach ($tabellogin as $rowkaryawan) { ?>
-						<option value="<?= e($rowkaryawan->username) ?>" <?= $rowkaryawan->username == $username ? "selected" : "" ?>><?= e($rowkaryawan->nik . ' - ' . $rowkaryawan->nama_lengkap) ?></option>
+						<option value="<?= e($rowkaryawan->email) ?>" <?= $rowkaryawan->email == $email ? "selected" : "" ?>><?= e($rowkaryawan->nik . ' - ' . $rowkaryawan->nama_lengkap) ?></option>
 					<?php } ?>
 				</select>
 			</div>
@@ -122,9 +122,9 @@
     // Keterangan filter di bawah kop: nama karyawan bila difilter.
     // Blok keterangan rata kiri di bawah kop: Nama / Jabatan.
     $filter_karyawan = array('Nama : Semua Karyawan');
-    if (!empty($username)) {
+    if (!empty($email)) {
         foreach ($tabellogin as $rk) {
-            if ($rk->username == $username) {
+            if ($rk->email == $email) {
                 $filter_karyawan = array('Nama : ' . $rk->nama_lengkap);
                 if (!empty($rk->jabatan)) {
                     $filter_karyawan[] = 'Jabatan : ' . $rk->jabatan;
@@ -145,7 +145,7 @@
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {
-        var filterTambahan = function (d) { d.bulan_dari = <?= (int) $bulan_dari ?>; d.tahun_dari = <?= (int) $tahun_dari ?>; d.bulan_sampai = <?= (int) $bulan_sampai ?>; d.tahun_sampai = <?= (int) $tahun_sampai ?>; d.username = <?= json_encode($username) ?>; };
+        var filterTambahan = function (d) { d.bulan_dari = <?= (int) $bulan_dari ?>; d.tahun_dari = <?= (int) $tahun_dari ?>; d.bulan_sampai = <?= (int) $bulan_sampai ?>; d.tahun_sampai = <?= (int) $tahun_sampai ?>; d.email = <?= json_encode($email) ?>; };
         $('#dataTable').DataTable({
             serverSide: true, processing: true, pageLength: 10,
             lengthMenu: [10, 25, 50, 100],

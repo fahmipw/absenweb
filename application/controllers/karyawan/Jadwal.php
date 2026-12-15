@@ -21,9 +21,9 @@ class Jadwal extends CI_Controller
         $tahun = isset($_GET['tahun']) && $_GET['tahun'] !== '' ? max(2000, min(2100, (int) $_GET['tahun'])) : (int) date('Y');
         $awal = sprintf('%04d-%02d-01', $tahun, $bulan);
         $akhir = date('Y-m-t', strtotime($awal));
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $jadwal = array();
-        foreach ($this->Model_shift->get_jadwal_bulan($awal, $akhir, $username) as $row) {
+        foreach ($this->Model_shift->get_jadwal_bulan($awal, $akhir, $email) as $row) {
             $jadwal[$row->tanggal] = $row;
         }
         $libur = array();
@@ -37,7 +37,7 @@ class Jadwal extends CI_Controller
         $data['jadwal'] = $jadwal;
         $data['libur'] = $libur;
         $data['shift'] = $this->Model_shift->get_shift(true);
-        $data['tukar'] = $this->Model_shift->get_tukar(array('tukar_shift.username' => $username));
+        $data['tukar'] = $this->Model_shift->get_tukar(array('tukar_shift.email' => $email));
         $data['content'] = 'view_jadwal';
         $data['title'] = 'Jadwal Shift Saya';
         $this->load->view('karyawan/template', $data);
@@ -47,7 +47,7 @@ class Jadwal extends CI_Controller
     public function tukar()
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $tanggal = trim((string) $this->input->post('tanggal'));
         $shift_id = (int) $this->input->post('shift_id_baru');
         $alasan = trim((string) $this->input->post('alasan'));
@@ -57,7 +57,7 @@ class Jadwal extends CI_Controller
             return;
         }
         $this->Model_shift->insert_tukar(array(
-            'username' => $username,
+            'email' => $email,
             'tanggal' => $tanggal,
             'shift_id_baru' => $shift_id,
             'alasan' => $alasan,
@@ -72,12 +72,12 @@ class Jadwal extends CI_Controller
     public function edit_tukar($id)
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $row = $this->Model_shift->select_tukar($id);
         $tanggal = trim((string) $this->input->post('tanggal'));
         $shift_id = (int) $this->input->post('shift_id_baru');
         $alasan = trim((string) $this->input->post('alasan'));
-        if (!$row || $row->username !== $username || $row->status !== 'Pending'
+        if (!$row || $row->email !== $email || $row->status !== 'Pending'
             || !DateTime::createFromFormat('Y-m-d', $tanggal)
             || !$this->Model_shift->select_shift($shift_id)) {
             $this->session->set_flashdata('message', '<div class="alert alert-danger">Pengajuan tidak bisa diubah. Hanya pengajuan sendiri yang masih Pending yang bisa diedit.</div>');
@@ -98,9 +98,9 @@ class Jadwal extends CI_Controller
     public function delete_tukar($id)
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
-        $username = $this->session->userdata('username');
+        $email = $this->session->userdata('email');
         $row = $this->Model_shift->select_tukar($id);
-        if (!$row || $row->username !== $username || $row->status !== 'Pending') {
+        if (!$row || $row->email !== $email || $row->status !== 'Pending') {
             $this->session->set_flashdata('message', '<div class="alert alert-danger">Pengajuan tidak bisa dihapus. Hanya pengajuan sendiri yang masih Pending yang bisa dihapus.</div>');
             redirect(site_url('karyawan/jadwal'));
             return;

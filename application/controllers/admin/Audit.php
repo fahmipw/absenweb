@@ -25,15 +25,15 @@ class Audit extends CI_Controller
     // ---------- DataTables server-side: Audit Log ----------
     private function audit_query($search)
     {
-        $this->db->select('id, created_at, username, action, detail, ip_address');
+        $this->db->select('id, created_at, email, action, detail, ip_address');
         $this->db->from('audit_log');
-        dt_search(array("DATE_FORMAT(created_at, '%d/%m/%Y %H:%i')", 'username',
+        dt_search(array("DATE_FORMAT(created_at, '%d/%m/%Y %H:%i')", 'email',
             'action', 'detail', 'ip_address'), $search);
     }
 
     private function audit_order_map()
     {
-        return array(1 => 'created_at', 2 => 'username', 3 => 'action',
+        return array(1 => 'created_at', 2 => 'email', 3 => 'action',
             4 => 'detail', 5 => 'ip_address');
     }
 
@@ -52,7 +52,7 @@ class Audit extends CI_Controller
         $data = array();
         foreach ($rows as $i => $row) {
             $data[] = array($req['start'] + $i + 1, tgl_id($row->created_at, true),
-                e($row->username), e($row->action), e($row->detail), e($row->ip_address));
+                e($row->email), e($row->action), e($row->detail), e($row->ip_address));
         }
         dt_respond($req, $total, $filtered, $data);
     }
@@ -65,7 +65,7 @@ class Audit extends CI_Controller
         $rows = $this->db->get()->result();
         $out = array();
         foreach ($rows as $i => $row) {
-            $out[] = array($i + 1, tgl_id($row->created_at, true), $row->username,
+            $out[] = array($i + 1, tgl_id($row->created_at, true), $row->email,
                 $row->action, $row->detail, $row->ip_address);
         }
         dt_export_respond(array('No', 'Waktu', 'User', 'Aksi', 'Detail', 'IP'),

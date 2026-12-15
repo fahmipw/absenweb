@@ -2,37 +2,6 @@
     <?= $this->session->flashdata('user_message'); ?>
     <?php $this->session->unset_userdata('user_message'); ?>
 <?php endif; ?>
-<script>
-    function setUsername() {
-        var namauser = document.getElementById('nama_lengkap').value;
-        document.getElementById('username').value = namauser.replaceAll(" ", "_").toLowerCase();
-    }
-
-    // Fungsi untuk mengubah format nomor telepon menjadi +62
-    function formatPhoneNumber() {
-        var teleponInput = document.getElementById('telepon');
-        var nomorhp = teleponInput.value.trim();
-        
-        // Bersihkan dari karakter yang tidak perlu
-        nomorhp = nomorhp.replace(/[^\d]/g, '');
-
-        // Cek apakah nomorhp diawali dengan 08 atau 8
-        if (nomorhp.startsWith('08')) {
-            nomorhp = '+62' + nomorhp.slice(1);
-        }
-
-        // Update nilai pada input telepon
-        teleponInput.value = nomorhp;
-    }
-
-    // Tambahkan event listener untuk membatasi input hanya numerik
-    document.addEventListener("DOMContentLoaded", function() {
-        var teleponInput = document.getElementById('telepon');
-        teleponInput.addEventListener('input', function() {
-            this.value = this.value.replace(/\D/g, '');
-        });
-    });
-</script>
 
 <br />
 <strong>Tambah Data User</strong><br />
@@ -44,7 +13,7 @@
 
     <div class="form-group">
         <label for="nama_lengkap">Nama Lengkap</label>
-        <input type="text" name="nama_lengkap" id="nama_lengkap" class="form-control" required onkeyup="setUsername();" />
+        <input type="text" name="nama_lengkap" id="nama_lengkap" class="form-control" required />
     </div>
 
     <div class="form-group">
@@ -65,11 +34,6 @@
                 <option value="<?= e($item->nama_jabatan) ?>"><?= e($item->nama_jabatan) ?></option>
             <?php endforeach ?>
         </select>
-    </div>
-
-    <div class="form-group">
-        <label for="username">Username</label>
-        <input type="text" name="username" id="username" class="form-control" required readonly />
     </div>
 
     <div class="form-group">

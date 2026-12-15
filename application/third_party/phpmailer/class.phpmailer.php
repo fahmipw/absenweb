@@ -160,16 +160,16 @@ class PHPMailer {
   public $SMTPSecure    = '';
 
   /**
-   * Sets SMTP authentication. Utilizes the Username and Password variables.
+   * Sets SMTP authentication. Utilizes the Email and Password variables.
    * @var bool
    */
   public $SMTPAuth      = false;
 
   /**
-   * Sets SMTP username.
+   * Sets SMTP email.
    * @var string
    */
-  public $Username      = '';
+  public $Email      = '';
 
   /**
    * Sets SMTP password.
@@ -771,7 +771,7 @@ class PHPMailer {
 
           $connection = true;
           if ($this->SMTPAuth) {
-            if (!$this->smtp->Authenticate($this->Username, $this->Password)) {
+            if (!$this->smtp->Authenticate($this->Email, $this->Password)) {
               throw new phpmailerException($this->Lang('authenticate'));
             }
           }

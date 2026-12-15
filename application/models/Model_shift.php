@@ -35,11 +35,11 @@ class Model_shift extends CI_Model
         if (!$this->db->table_exists('jadwal_karyawan')) {
             $this->db->query("CREATE TABLE jadwal_karyawan (
                 id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(191) NOT NULL,
+                email VARCHAR(191) NOT NULL,
                 tanggal DATE NOT NULL,
                 shift_id INT NOT NULL,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE KEY uq_jadwal_user_tgl (username, tanggal),
+                UNIQUE KEY uq_jadwal_user_tgl (email, tanggal),
                 KEY idx_jadwal_tanggal (tanggal)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         }
@@ -54,7 +54,7 @@ class Model_shift extends CI_Model
         if (!$this->db->table_exists('lembur')) {
             $this->db->query("CREATE TABLE lembur (
                 id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(191) NOT NULL,
+                email VARCHAR(191) NOT NULL,
                 tanggal DATE NOT NULL,
                 jam_mulai DATETIME NOT NULL,
                 jam_selesai DATETIME NOT NULL,
@@ -65,13 +65,13 @@ class Model_shift extends CI_Model
                 catatan_admin TEXT,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME DEFAULT NULL,
-                KEY idx_lembur_user_tgl (username, tanggal)
+                KEY idx_lembur_user_tgl (email, tanggal)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         }
         if (!$this->db->table_exists('tukar_shift')) {
             $this->db->query("CREATE TABLE tukar_shift (
                 id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(191) NOT NULL,
+                email VARCHAR(191) NOT NULL,
                 tanggal DATE NOT NULL,
                 shift_id_baru INT NOT NULL,
                 alasan TEXT,
@@ -79,7 +79,7 @@ class Model_shift extends CI_Model
                 catatan_admin TEXT,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 updated_at DATETIME DEFAULT NULL,
-                KEY idx_tukar_user_tgl (username, tanggal)
+                KEY idx_tukar_user_tgl (email, tanggal)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         }
         // Shift asal sebelum tukar disetujui, untuk mengembalikan jadwal
@@ -130,34 +130,34 @@ class Model_shift extends CI_Model
     }
 
     // ---------- Jadwal ----------
-    public function set_jadwal($username, $tanggal, $shift_id)
+    public function set_jadwal($email, $tanggal, $shift_id)
     {
         $this->db->query(
-            "INSERT INTO jadwal_karyawan (username, tanggal, shift_id) VALUES (?, ?, ?)
+            "INSERT INTO jadwal_karyawan (email, tanggal, shift_id) VALUES (?, ?, ?)
              ON DUPLICATE KEY UPDATE shift_id = VALUES(shift_id)",
-            array($username, $tanggal, (int) $shift_id)
+            array($email, $tanggal, (int) $shift_id)
         );
     }
 
-    public function get_jadwal_bulan($awal, $akhir, $username = null)
+    public function get_jadwal_bulan($awal, $akhir, $email = null)
     {
         $this->db->select('jadwal_karyawan.*, shift_kerja.nama AS nama_shift, shift_kerja.jam_mulai, shift_kerja.jam_selesai, shift_kerja.toleransi_menit');
         $this->db->from('jadwal_karyawan');
         $this->db->join('shift_kerja', 'shift_kerja.id = jadwal_karyawan.shift_id', 'left');
         $this->db->where('jadwal_karyawan.tanggal >=', $awal);
         $this->db->where('jadwal_karyawan.tanggal <=', $akhir);
-        if ($username !== null) { $this->db->where('jadwal_karyawan.username', $username); }
+        if ($email !== null) { $this->db->where('jadwal_karyawan.email', $email); }
         $this->db->order_by('jadwal_karyawan.tanggal', 'asc');
         return $this->db->get()->result();
     }
 
     // Shift terjadwal seorang karyawan pada tanggal tertentu, atau null.
-    public function shift_pada($username, $tanggal)
+    public function shift_pada($email, $tanggal)
     {
         $this->db->select('shift_kerja.*');
         $this->db->from('jadwal_karyawan');
         $this->db->join('shift_kerja', 'shift_kerja.id = jadwal_karyawan.shift_id', 'inner');
-        $this->db->where('jadwal_karyawan.username', $username);
+        $this->db->where('jadwal_karyawan.email', $email);
         $this->db->where('jadwal_karyawan.tanggal', $tanggal);
         return $this->db->get()->row();
     }
@@ -171,9 +171,9 @@ class Model_shift extends CI_Model
     // Hapus jadwal massal: karyawan terpilih x rentang tanggal.
     // Bila $hanya_libur, hanya tanggal Sabtu/Minggu & hari libur kalender
     // yang dihapus (mis. membatalkan jadwal akhir pekan yang terlanjur dibuat).
-    public function delete_jadwal_massal($usernames, $mulai, $selesai, $hanya_libur = false)
+    public function delete_jadwal_massal($emails, $mulai, $selesai, $hanya_libur = false)
     {
-        $this->db->where_in('username', $usernames);
+        $this->db->where_in('email', $emails);
         $this->db->where('tanggal >=', $mulai);
         $this->db->where('tanggal <=', $selesai);
         if ($hanya_libur) {
@@ -237,11 +237,11 @@ class Model_shift extends CI_Model
 
     // Catat kandidat lembur otomatis (status Pending, divalidasi admin).
     // Satu baris per karyawan+tanggal+jenis agar tidak dobel.
-    public function catat_lembur_otomatis($username, $tanggal, $mulai_ts, $selesai_ts, $jenis, $alasan)
+    public function catat_lembur_otomatis($email, $tanggal, $mulai_ts, $selesai_ts, $jenis, $alasan)
     {
         if ($selesai_ts <= $mulai_ts) { return false; }
         $menit = max(1, (int) ceil(($selesai_ts - $mulai_ts) / 60));
-        $this->db->where('username', $username);
+        $this->db->where('email', $email);
         $this->db->where('tanggal', $tanggal);
         $this->db->where('jenis', $jenis);
         $ada = $this->db->get('lembur')->row();
@@ -257,7 +257,7 @@ class Model_shift extends CI_Model
             return $ada->id;
         }
         return $this->insert_lembur(array_merge($data, array(
-            'username' => $username,
+            'email' => $email,
             'tanggal' => $tanggal,
             'jenis' => $jenis,
             'status' => 'Pending',
@@ -287,16 +287,16 @@ class Model_shift extends CI_Model
     public function delete_tukar($id) { $this->db->where('id', (int) $id); $this->db->delete('tukar_shift'); }
 
     // Baris jadwal seorang karyawan pada satu tanggal, atau null.
-    public function jadwal_pada($username, $tanggal)
+    public function jadwal_pada($email, $tanggal)
     {
-        $this->db->where('username', $username);
+        $this->db->where('email', $email);
         $this->db->where('tanggal', $tanggal);
         return $this->db->get('jadwal_karyawan')->row();
     }
 
-    public function delete_jadwal_user_tgl($username, $tanggal)
+    public function delete_jadwal_user_tgl($email, $tanggal)
     {
-        $this->db->where('username', $username);
+        $this->db->where('email', $email);
         $this->db->where('tanggal', $tanggal);
         $this->db->delete('jadwal_karyawan');
     }

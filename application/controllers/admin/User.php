@@ -28,17 +28,17 @@ class User extends CI_Controller
     private function user_query($search)
     {
         // Password tidak pernah ikut dipilih/dikirim ke klien.
-        $this->db->select('username, level, nik, nama_lengkap, jabatan, jkel, alamat, telepon, email');
+        $this->db->select('level, nik, nama_lengkap, jabatan, jkel, alamat, telepon, email');
         $this->db->from('login');
-        dt_search(array('username', 'level', 'nik', 'nama_lengkap', 'jabatan',
+        dt_search(array('nama_lengkap', 'level', 'nik', 'jabatan',
             'jkel', 'alamat', 'telepon', 'email'), $search);
     }
 
     private function user_order_map()
     {
-        return array(1 => 'username', 2 => 'level', 3 => 'nik',
-            4 => 'nama_lengkap', 5 => 'jabatan', 6 => 'jkel',
-            7 => 'alamat', 8 => 'telepon', 9 => 'email');
+        return array(1 => 'nama_lengkap', 2 => 'level', 3 => 'nik',
+            4 => 'jabatan', 5 => 'jkel', 6 => 'alamat',
+            7 => 'telepon', 8 => 'email');
     }
 
     public function datatable()
@@ -57,12 +57,12 @@ class User extends CI_Controller
         foreach ($rows as $i => $row) {
             $data[] = array(
                 $req['start'] + $i + 1,
-                e($row->username), e($row->level), e($row->nik),
-                e($row->nama_lengkap), e($row->jabatan), e($row->jkel),
+                e($row->nama_lengkap), e($row->level), e($row->nik),
+                e($row->jabatan), e($row->jkel),
                 e($row->alamat), e($row->telepon), e($row->email),
                 '<div class="d-flex">'
-                    . '<a class="btn btn-warning mr-1" href="' . site_url('admin/user/edit/' . urlencode($row->username)) . '"><i class="fas fa-pen"></i></a>'
-                    . '<form method="post" action="' . site_url('admin/user/delete/' . urlencode($row->username)) . '" onsubmit="return confirm(\'Hapus data pengguna ini? Data tidak bisa dikembalikan.\');">'
+                    . '<a class="btn btn-warning mr-1" href="' . site_url('admin/user/edit/' . urlencode($row->email)) . '"><i class="fas fa-pen"></i></a>'
+                    . '<form method="post" action="' . site_url('admin/user/delete/' . urlencode($row->email)) . '" onsubmit="return confirm(\'Hapus data pengguna ini? Data tidak bisa dikembalikan.\');">'
                     . csrf_field_html()
                     . '<button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button></form></div>',
             );
@@ -78,18 +78,18 @@ class User extends CI_Controller
         $rows = $this->db->get()->result();
         $out = array();
         foreach ($rows as $i => $row) {
-            $out[] = array($i + 1, $row->username, $row->level, $row->nik,
-                $row->nama_lengkap, $row->jabatan, $row->jkel, $row->alamat,
+            $out[] = array($i + 1, $row->nama_lengkap, $row->level, $row->nik,
+                $row->jabatan, $row->jkel, $row->alamat,
                 $row->telepon, $row->email);
         }
         dt_export_respond(
-            array('No.', 'Nama Karyawan', 'Level', 'ID Karyawan', 'Nama Lengkap', 'Jabatan', 'Jenis Kelamin', 'Alamat', 'Telepon', 'Email'),
+            array('No.', 'Nama Karyawan', 'Level', 'ID Karyawan', 'Jabatan', 'Jenis Kelamin', 'Alamat', 'Telepon', 'Email'),
             $out, count($out) . ' pengguna');
     }
 
 	public function detail()
 	{
-		$id = $this->uri->segment(4);
+		$id = urldecode((string) $this->uri->segment(4));
         $this->load->model('model_login');
         $data['tabellogin'] = $this->model_login->getdata();
 		$data['content'] = 'view_detail_user';
@@ -117,18 +117,17 @@ class User extends CI_Controller
 	public function save()
     {
         $this->load->model('model_login');
-        $username = trim((string) $this->input->post('username'));
         $email = trim((string) $this->input->post('email'));
         $level = trim((string) $this->input->post('level'));
-        if ($username === '' || $email === '' || trim((string) $this->input->post('nama_lengkap')) === ''
+        if ($email === '' || trim((string) $this->input->post('nama_lengkap')) === ''
             || (string) $this->input->post('password') === '' || !in_array($level, array('admin', 'karyawan'), true)
             || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Username, nama, email valid, password, dan level wajib diisi dengan benar.", "error");</script>');
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Nama, email valid, password, dan level wajib diisi dengan benar.", "error");</script>');
             redirect(site_url('admin/user/add'));
             return;
         }
-        if ($this->model_login->selectdata($username) || $this->model_login->selectdataby(array('email' => $email))) {
-            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Username atau email sudah dipakai pengguna lain.", "error");</script>');
+        if ($this->model_login->selectdata($email)) {
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Email sudah dipakai pengguna lain.", "error");</script>');
             redirect(site_url('admin/user/add'));
             return;
         }
@@ -137,7 +136,7 @@ class User extends CI_Controller
         $nik = $prefix . rand(10000, 99999);
 
 		$data = array(
-            'username' => $username,
+            'email' => $email,
             'password' => password_hash((string) $this->input->post('password'), PASSWORD_DEFAULT),
             'level' => $level,
             'nama_lengkap' => $this->input->post('nama_lengkap'),
@@ -146,7 +145,6 @@ class User extends CI_Controller
             'jkel' => $this->input->post('jkel'),
             'jabatan' => $jabatan,
             'nik' => $nik,
-            'email' => $email,
             'ttd' => (!empty($_FILES["ttd"]["name"])) ? $this->model_login->uploadfile() : "",
             'waktu' => date('Y-m-d H:i:s'),
 		);
@@ -161,7 +159,7 @@ class User extends CI_Controller
 
     public function edit()
     {
-        $id = $this->uri->segment(4);
+        $id = urldecode((string) $this->uri->segment(4));
         $this->load->model('model_jabatan');
         $data['arr_jabatan'] = $this->model_jabatan->getdata();
         $data['arr_level'] = [
@@ -182,14 +180,14 @@ class User extends CI_Controller
 	public function update()
     {
         $this->load->model('model_login');
-        $id = $this->uri->segment(4);
+        $id = urldecode((string) $this->uri->segment(4));
         $oldUser = $this->model_login->selectdata($id);
         $email = trim((string) $this->input->post('email'));
         $level = trim((string) $this->input->post('level'));
         $pemilik_email = $this->model_login->selectdataby(array('email' => $email));
         if (!$oldUser || $email === '' || trim((string) $this->input->post('nama_lengkap')) === ''
             || !in_array($level, array('admin', 'karyawan'), true) || !filter_var($email, FILTER_VALIDATE_EMAIL)
-            || ($pemilik_email && $pemilik_email->username !== $id)) {
+            || ($pemilik_email && $pemilik_email->email !== $id)) {
             $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Data tidak valid atau email sudah dipakai pengguna lain.", "error");</script>');
             redirect(site_url('admin/user/edit/' . urlencode($id)));
             return;
@@ -217,6 +215,16 @@ class User extends CI_Controller
         }
 
         $this->model_login->updatedata($data, $id);
+        if ($email !== $id) {
+            foreach (array('absen', 'pengajuan_izin', 'jadwal_karyawan', 'lembur', 'tukar_shift', 'audit_log') as $tabel) {
+                if ($this->db->table_exists($tabel)) {
+                    $this->db->where('email', $id)->update($tabel, array('email' => $email));
+                }
+            }
+            if ($this->session->userdata('email') === $id) {
+                $this->session->set_userdata('email', $email);
+            }
+        }
         $this->session->set_flashdata('user_message', '
 				<script>Swal.fire("Berhasil", "Data berhasil diubah", "success");</script>
 				');
@@ -229,7 +237,7 @@ class User extends CI_Controller
 			show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405);
 			return;
 		}
-		$id = $this->uri->segment(4);
+		$id = urldecode((string) $this->uri->segment(4));
 		$this->load->model('model_login');
 		$this->model_login->deletedata($id);
 

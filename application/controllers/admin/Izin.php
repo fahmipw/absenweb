@@ -31,11 +31,11 @@ class Izin extends CI_Controller
     {
         $this->db->select('pengajuan_izin.*, login.nama_lengkap AS nama_karyawan');
         $this->db->from('pengajuan_izin');
-        $this->db->join('login', 'login.username = pengajuan_izin.username', 'left');
+        $this->db->join('login', 'login.email = pengajuan_izin.email', 'left');
         if (in_array($status, array('Pending', 'Disetujui', 'Ditolak'), true)) {
             $this->db->where('pengajuan_izin.status', $status);
         }
-        dt_search(array('pengajuan_izin.username', 'login.nama_lengkap',
+        dt_search(array('pengajuan_izin.email', 'login.nama_lengkap',
             'pengajuan_izin.jenis',
             "DATE_FORMAT(pengajuan_izin.tanggal_mulai, '%d/%m/%Y')",
             "DATE_FORMAT(pengajuan_izin.tanggal_selesai, '%d/%m/%Y')",
@@ -44,7 +44,7 @@ class Izin extends CI_Controller
 
     private function izin_order_map()
     {
-        return array(1 => 'pengajuan_izin.username', 2 => 'pengajuan_izin.jenis',
+        return array(1 => 'pengajuan_izin.email', 2 => 'pengajuan_izin.jenis',
             3 => 'pengajuan_izin.tanggal_mulai', 4 => 'pengajuan_izin.alasan',
             5 => 'pengajuan_izin.status');
     }
@@ -72,7 +72,7 @@ class Izin extends CI_Controller
             } else {
                 $aksi = '-';
             }
-            $data[] = array($req['start'] + $i + 1, e($row->username), e($row->jenis),
+            $data[] = array($req['start'] + $i + 1, e($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email), e($row->jenis),
                 tgl_id($row->tanggal_mulai) . ' s/d ' . tgl_id($row->tanggal_selesai),
                 e($row->alasan), e($row->status), $aksi);
         }
@@ -88,7 +88,7 @@ class Izin extends CI_Controller
         $rows = $this->db->get()->result();
         $out = array();
         foreach ($rows as $i => $row) {
-            $out[] = array($i + 1, $row->username, $row->jenis,
+            $out[] = array($i + 1, $row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email, $row->jenis,
                 tgl_id($row->tanggal_mulai) . ' s/d ' . tgl_id($row->tanggal_selesai),
                 $row->alasan, $row->status);
         }
@@ -105,7 +105,7 @@ class Izin extends CI_Controller
         $row = $this->Model_izin->selectdata($id);
         if ($row) {
             $this->Model_izin->updatedata(array('status' => 'Disetujui', 'updated_at' => date('Y-m-d H:i:s')), $id);
-            $this->Model_audit->log($this->session->userdata('username'), 'Approve Izin', 'ID: ' . $id . ' User: ' . $row->username);
+            $this->Model_audit->log($this->session->userdata('email'), 'Approve Izin', 'ID: ' . $id . ' User: ' . $row->email);
             $this->session->set_flashdata('message', '<div class="alert alert-success">Pengajuan disetujui.</div>');
         }
         redirect(site_url('admin/izin'));
@@ -120,7 +120,7 @@ class Izin extends CI_Controller
         $row = $this->Model_izin->selectdata($id);
         if ($row) {
             $this->Model_izin->updatedata(array('status' => 'Ditolak', 'updated_at' => date('Y-m-d H:i:s')), $id);
-            $this->Model_audit->log($this->session->userdata('username'), 'Reject Izin', 'ID: ' . $id . ' User: ' . $row->username);
+            $this->Model_audit->log($this->session->userdata('email'), 'Reject Izin', 'ID: ' . $id . ' User: ' . $row->email);
             $this->session->set_flashdata('message', '<div class="alert alert-warning">Pengajuan ditolak.</div>');
         }
         redirect(site_url('admin/izin'));

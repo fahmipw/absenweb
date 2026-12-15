@@ -34,7 +34,7 @@ class Model_login extends CI_Model
 
     public function deletedata($id)
     {
-        $this->db->where('username', $id);
+        $this->db->where('email', $id);
         $this->db->delete('login');
     }
 
@@ -46,7 +46,7 @@ class Model_login extends CI_Model
 
 	public function selectdata($id)
 	{
-		$this->db->where('username', $id);
+		$this->db->where('email', $id);
 		return $this->db->get('login')->row();
 	}
 
@@ -58,14 +58,14 @@ class Model_login extends CI_Model
 	
 	public function updatedata($data, $id)
 	{
-		$this->db->where('username', $id);
+		$this->db->where('email', $id);
 		$this->db->update('login', $data);
 	}
 	
 	// Periksa password terhadap nilai tersimpan.
 	// Akun lama yang password-nya masih teks biasa tetap bisa login;
 	// setelah berhasil, password-nya otomatis diganti menjadi hash.
-	public function verify_password($username, $plain, $stored)
+	public function verify_password($email, $plain, $stored)
 	{
 		if ($stored === null || $stored === '') {
 			return false;
@@ -76,7 +76,7 @@ class Model_login extends CI_Model
 				return false;
 			}
 			if (password_needs_rehash($stored, PASSWORD_DEFAULT)) {
-				$this->updatedata(array('password' => password_hash($plain, PASSWORD_DEFAULT)), $username);
+				$this->updatedata(array('password' => password_hash($plain, PASSWORD_DEFAULT)), $email);
 			}
 			return true;
 		}
@@ -84,13 +84,13 @@ class Model_login extends CI_Model
 		if (!hash_equals((string) $stored, (string) $plain)) {
 			return false;
 		}
-		$this->updatedata(array('password' => password_hash($plain, PASSWORD_DEFAULT)), $username);
+		$this->updatedata(array('password' => password_hash($plain, PASSWORD_DEFAULT)), $email);
 		return true;
 	}
 	
-	public function cek_username($username)
+	public function cek_email($email)
 	{
-		$this->db->where('username', $username);
+		$this->db->where('email', $email);
 		return $this->db->get('login')->row();
         //print_r($this->db->get('login')->row()); exit;
     }
@@ -133,12 +133,12 @@ class Model_login extends CI_Model
         if ($this->db->get('login')->num_rows() > 0) {
             return;
         }
-        $this->db->where('username', 'admin@contoh.com');
+        $this->db->where('email', 'admin@contoh.com');
         if ($this->db->get('login')->num_rows() > 0) {
             return;
         }
         $this->db->insert('login', array(
-            'username' => 'admin@contoh.com',
+            'email' => 'admin@contoh.com',
             'password' => password_hash('admin123', PASSWORD_DEFAULT),
             'level' => 'admin',
             'nama_lengkap' => 'Administrator',
