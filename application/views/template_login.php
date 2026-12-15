@@ -20,7 +20,7 @@
 	<!-- Custom styles for this template-->
 	<link href="<?= asset_url(); ?>vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 	<link href="<?= asset_url(); ?>css/sb-admin-2.min.css" rel="stylesheet">
-	<link href="<?= asset_url(); ?>css/modern.css?v=1.5.19" rel="stylesheet">	
+	<link href="<?= asset_url(); ?>css/modern.css?v=1.5.20" rel="stylesheet">	
 	<!-- SweetAlert2 -->
 	<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 

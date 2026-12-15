@@ -366,3 +366,13 @@ footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!
   .ringkasan-filter input[name="tahun"]{width:100%!important;min-width:0}
   .ringkasan-filter .btn{white-space:nowrap;padding-left:1rem;padding-right:1rem}
 }
+
+/* Submenu sidebar lebih kecil dari menu utama */
+.sidebar .nav-item .collapse .nav-link,
+.sidebar .nav-item .collapsing .nav-link{font-size:.82rem;line-height:1.35}
+.sidebar .nav-item .collapse .nav-link i,
+.sidebar .nav-item .collapsing .nav-link i{font-size:.8rem}
+@media(max-width:767.98px){
+  .sidebar .nav-item .collapse .nav-link,
+  .sidebar .nav-item .collapsing .nav-link{font-size:.85rem!important}
+}
