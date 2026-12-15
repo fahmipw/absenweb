@@ -275,9 +275,22 @@ Lihat `LISENSI.txt`.
 ## Update ke login email (v1.6.0)
 
 Versi ini menghapus username: login dan identitas karyawan memakai email unik.
-Database lama WAJIB dimigrasi sekali sebelum memakai kode baru:
+Database lama dimigrasi **otomatis sekali** oleh aplikasi saat pertama kali
+dipakai — tidak perlu import SQL migrasi manual:
 
 1. Backup database dulu.
-2. Import `update-v1.6.0-email.sql` lewat phpMyAdmin ke database aplikasi.
-3. Login dengan email yang sudah terdaftar (admin awal: `admin@contoh.com` / `admin123` bila belum diganti).
-   Akun lama yang emailnya kosong dibuatkan email `username@contoh.com` oleh migrasi — admin wajib menggantinya lewat Kelola Pengguna.
+2. Ganti file aplikasi dengan versi baru ini (jangan timpa
+   `application/config/absensi.php` dan `application/config/database.php`
+   milik instalasi lama).
+3. Login dengan email yang sudah terdaftar (admin awal:
+   `admin@contoh.com` / `admin123` bila belum diganti). Migrasi berjalan
+   otomatis pada pemakaian pertama ini.
+   Akun lama yang emailnya kosong dibuatkan email `username@contoh.com`
+   oleh migrasi — admin wajib menggantinya lewat Kelola Pengguna, lalu
+   beri tahu karyawan email barunya untuk login.
+4. Setelah login, cek Kelola Pengguna dan coba simpan satu jadwal untuk
+   memastikan migrasi selesai.
+
+File `update-v1.6.0-email.sql` tetap disertakan hanya sebagai cadangan
+untuk instalasi lama yang belum pernah membuka versi baru sama sekali;
+bila migrasi otomatis sudah berjalan, file itu tidak perlu diimport.
