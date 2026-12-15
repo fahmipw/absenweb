@@ -73,3 +73,22 @@
 </form>
 <br />
 <br />
+
+<script>
+// Filter langsung nomor telepon: hanya angka, + di awal, spasi, strip, tanda kurung.
+(function () {
+    var el = document.getElementById('telepon');
+    if (!el) return;
+    el.addEventListener('input', function () {
+        var v = el.value;
+        var plus = v.replace(/^\s+/, '').charAt(0) === '+';
+        var clean = v.replace(/[^0-9\s\-()]/g, '');
+        if (plus) clean = '+' + clean.replace(/^\s+/, '');
+        if (clean !== v) {
+            var pos = el.selectionStart - (v.length - clean.length);
+            el.value = clean;
+            try { el.setSelectionRange(Math.max(0, pos), Math.max(0, pos)); } catch (e) {}
+        }
+    });
+})();
+</script>
