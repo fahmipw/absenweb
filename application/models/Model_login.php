@@ -14,47 +14,109 @@ class Model_login extends CI_Model
     // "Unknown column email" bila update-v1.6.0-email.sql belum diimport.
     public function ensure_email_schema()
     {
-        if (!$this->db->table_exists('login') || !$this->db->field_exists('username', 'login')) {
-            return;
-        }
-        $ref_tables = array('absen', 'pengajuan_izin', 'jadwal_karyawan', 'lembur', 'tukar_shift', 'audit_log');
-        $this->db->query("UPDATE `login` SET `email` = CONCAT(`username`, '@contoh.com') WHERE `email` IS NULL OR `email` = ''");
-        // Lepas FK absen -> login(username) bila ada.
-        $fk = $this->db->query(
-            "SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'absen'
-               AND REFERENCED_TABLE_NAME = 'login' LIMIT 1"
-        )->row();
-        if ($fk) {
-            $this->db->query('ALTER TABLE `absen` DROP FOREIGN KEY `' . $fk->CONSTRAINT_NAME . '`');
-        }
-        foreach ($ref_tables as $t) {
-            if ($this->db->table_exists($t) && $this->db->field_exists('username', $t)) {
-                $this->db->query("UPDATE `$t` x JOIN `login` l ON l.`username` = x.`username` SET x.`username` = l.`email`");
-            }
-        }
-        // Email jadi primary key, username dihapus.
-        $indexes = $this->db->query(
-            "SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'login'
-               AND INDEX_NAME <> 'PRIMARY' AND COLUMN_NAME = 'email'"
-        )->result();
-        $drop = array('DROP PRIMARY KEY');
-        foreach ($indexes as $ix) { $drop[] = 'DROP INDEX `' . $ix->INDEX_NAME . '`'; }
-        $drop[] = 'DROP COLUMN `username`';
-        $drop[] = 'ADD PRIMARY KEY (`email`)';
-        $this->db->query('ALTER TABLE `login` ' . implode(', ', $drop));
-        foreach ($ref_tables as $t) {
-            if ($this->db->table_exists($t) && $this->db->field_exists('username', $t)) {
-                $this->db->query("ALTER TABLE `$t` CHANGE `username` `email` varchar(191) NOT NULL");
-            }
-        }
-        // Pasang lagi FK absen -> login(email); abaikan bila ada data yatim.
-        if ($this->db->table_exists('absen')) {
-            $debug = $this->db->db_debug;
+        $debug = $this->db->db_debug;
+        try {
             $this->db->db_debug = false;
-            $this->db->query("ALTER TABLE `absen` ADD CONSTRAINT `fk_absen_login` FOREIGN KEY (`email`)
-                REFERENCES `login` (`email`) ON DELETE CASCADE ON UPDATE CASCADE");
+            if (!$this->db->table_exists('login') || !$this->db->field_exists('username', 'login')) {
+                return;
+            }
+            $q = function ($sql) {
+                try { $ok = $this->db->query($sql); } catch (Throwable $e) { $ok = false; log_message('error', 'Migrasi email gagal: ' . $e->getMessage()); return false; }
+                if (!$ok) {
+                    $err = $this->db->error();
+                    log_message('error', 'Migrasi email gagal: ' . (isset($err['message']) ? $err['message'] : $sql));
+                }
+                return $ok;
+            };
+            // 1. Kolom email mungkin belum ada di database sangat lama.
+            if (!$this->db->field_exists('email', 'login')) {
+                $q("ALTER TABLE `login` ADD COLUMN `email` varchar(191) NULL");
+            }
+            // Index unik email lama dilepas dulu agar perbaikan duplikat tidak gagal.
+            $early = $this->db->query(
+                "SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'login'
+                   AND INDEX_NAME <> 'PRIMARY' AND COLUMN_NAME IN ('email','username')"
+            )->result();
+            foreach ($early as $ix) { $q('ALTER TABLE `login` DROP INDEX `' . $ix->INDEX_NAME . '`'); }
+            // 2. Email kosong/duplikat dibuat unik agar bisa jadi primary key.
+            $rows = $this->db->query("SELECT `username`, `email` FROM `login`")->result();
+            $seen = array();
+            // Tahap 1: email yang sudah terisi dipertahankan pemiliknya.
+            foreach ($rows as $r) {
+                $e = trim((string) $r->email);
+                if ($e !== '' && !isset($seen[strtolower($e)])) { $seen[strtolower($e)] = $r->username; }
+            }
+            foreach ($rows as $r) {
+                $email = trim((string) $r->email);
+                if ($email === '') {
+                    $email = preg_replace('/[^A-Za-z0-9._-]/', '.', (string) $r->username) . '@contoh.com';
+                }
+                $base = $email; $n = 1;
+                while (isset($seen[strtolower($email)]) && $seen[strtolower($email)] !== $r->username) {
+                    $n++;
+                    $parts = explode('@', $base, 2);
+                    $email = $parts[0] . '+' . preg_replace('/[^A-Za-z0-9._-]/', '.', (string) $r->username) . ($n > 2 ? $n : '') . '@' . (isset($parts[1]) ? $parts[1] : 'contoh.com');
+                }
+                $seen[strtolower($email)] = $r->username;
+                if ($email !== (string) $r->email) {
+                    try { $this->db->where('username', $r->username)->update('login', array('email' => $email)); }
+                    catch (Throwable $e) { log_message('error', 'Migrasi email update gagal: ' . $e->getMessage()); }
+                }
+            }
+            // 3. Lepas SEMUA FK yang mereferensikan login.
+            $fks = $this->db->query(
+                "SELECT TABLE_NAME, CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+                 WHERE TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME = 'login'"
+            )->result();
+            foreach ($fks as $fk) {
+                $q('ALTER TABLE `' . $fk->TABLE_NAME . '` DROP FOREIGN KEY `' . $fk->CONSTRAINT_NAME . '`');
+            }
+            // 4. Pindahkan referensi username -> email, lalu rename kolom.
+            $ref_tables = array('absen', 'pengajuan_izin', 'jadwal_karyawan', 'lembur', 'tukar_shift', 'audit_log');
+            foreach ($ref_tables as $t) {
+                if ($this->db->table_exists($t) && $this->db->field_exists('username', $t)) {
+                    $q("UPDATE `$t` x JOIN `login` l ON l.`username` = x.`username` SET x.`username` = l.`email`");
+                    if (!$this->db->field_exists('email', $t)) {
+                        $q("ALTER TABLE `$t` CHANGE `username` `email` varchar(191) NOT NULL");
+                    }
+                }
+            }
+            // 5. Login: email NOT NULL + primary key, username dihapus (bertahap).
+            $q("ALTER TABLE `login` MODIFY `email` varchar(191) NOT NULL");
+            $indexes = $this->db->query(
+                "SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'login'
+                   AND INDEX_NAME <> 'PRIMARY' AND COLUMN_NAME IN ('email','username')"
+            )->result();
+            foreach ($indexes as $ix) { $q('ALTER TABLE `login` DROP INDEX `' . $ix->INDEX_NAME . '`'); }
+            $pk = $this->db->query(
+                "SELECT COLUMN_NAME FROM information_schema.STATISTICS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'login' AND INDEX_NAME = 'PRIMARY'"
+            )->result();
+            $pk_cols = array_map(function ($x) { return $x->COLUMN_NAME; }, $pk);
+            if ($pk_cols !== array('email')) {
+                if (!empty($pk_cols)) { $q('ALTER TABLE `login` DROP PRIMARY KEY'); }
+                $q('ALTER TABLE `login` ADD PRIMARY KEY (`email`)');
+            }
+            if ($this->db->field_exists('username', 'login')) {
+                $q('ALTER TABLE `login` DROP COLUMN `username`');
+            }
+            // 6. Pasang ulang FK absen bila data valid; gagal = log saja.
+            if ($this->db->table_exists('absen') && $this->db->field_exists('email', 'absen')) {
+                $exists = $this->db->query(
+                    "SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'absen'
+                       AND REFERENCED_TABLE_NAME = 'login' LIMIT 1"
+                )->row();
+                if (!$exists) {
+                    $q("ALTER TABLE `absen` ADD CONSTRAINT `fk_absen_login` FOREIGN KEY (`email`)
+                        REFERENCES `login` (`email`) ON DELETE CASCADE ON UPDATE CASCADE");
+                }
+            }
+        } catch (Throwable $e) {
+            log_message('error', 'Migrasi email exception: ' . $e->getMessage());
+        } finally {
             $this->db->db_debug = $debug;
         }
     }
