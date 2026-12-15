@@ -182,7 +182,8 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
             paging: true,
             searching: true,
             bInfo: true,
-            language: window.bahasaDataTable
+            language: window.bahasaDataTable,
+            columnDefs: [{ targets: '_all', defaultContent: '' }]
         });
     });
 </script>

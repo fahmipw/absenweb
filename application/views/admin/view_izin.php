@@ -33,7 +33,7 @@
             language: window.bahasaDataTable,
             order: [],
             ajax: window.ajaxDataTableServer('<?= site_url('admin/izin/datatable') ?>', filterTambahan),
-            columnDefs: [{ targets: [0, 6], orderable: false, searchable: false }],
+            columnDefs: [{ targets: '_all', defaultContent: '' }, { targets: [0, 6], orderable: false, searchable: false }],
             buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
                 url: '<?= site_url('admin/izin/export_data') ?>',
                 kolomTabel: [0,1,2,3,4,5], extraFn: filterTambahan

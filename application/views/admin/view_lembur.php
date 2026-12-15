@@ -40,7 +40,7 @@ melewati jam selesai shift (minimal 30 menit), dan kerja di hari libur. Semua be
             language: window.bahasaDataTable,
             order: [[0, "desc"]],
             ajax: window.ajaxDataTableServer('<?= site_url('admin/lembur/datatable') ?>', filterTambahan),
-            columnDefs: [{ targets: [8], orderable: false, searchable: false }],
+            columnDefs: [{ targets: '_all', defaultContent: '' }, { targets: [8], orderable: false, searchable: false }],
             buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
                 url: '<?= site_url('admin/lembur/export_data') ?>',
                 kolomTabel: [0,1,2,3,4,5,6,7], extraFn: filterTambahan

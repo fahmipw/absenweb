@@ -27,7 +27,7 @@
             language: window.bahasaDataTable,
             order: [[1, "desc"]],
             ajax: window.ajaxDataTableServer('<?= site_url('admin/audit/datatable') ?>'),
-            columnDefs: [{ targets: [0], orderable: false, searchable: false }],
+            columnDefs: [{ targets: '_all', defaultContent: '' }, { targets: [0], orderable: false, searchable: false }],
             buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
                 url: '<?= site_url('admin/audit/export_data') ?>',
                 kolomTabel: [0,1,2,3,4,5]

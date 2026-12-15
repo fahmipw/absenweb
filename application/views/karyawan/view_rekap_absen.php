@@ -114,7 +114,7 @@
             ajax: window.ajaxDataTableServer('<?= site_url('karyawan/absen/rekap_datatable') ?>', function (d) {
                 d.bulan_dari = <?= (int) $bulan_dari ?>; d.tahun_dari = <?= (int) $tahun_dari ?>; d.bulan_sampai = <?= (int) $bulan_sampai ?>; d.tahun_sampai = <?= (int) $tahun_sampai ?>;
             }),
-            columnDefs: [{ targets: [0], orderable: false, searchable: false }]
+            columnDefs: [{ targets: '_all', defaultContent: '' }, { targets: [0], orderable: false, searchable: false }]
         });
     });
 </script>

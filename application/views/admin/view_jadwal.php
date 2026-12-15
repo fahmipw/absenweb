@@ -196,7 +196,7 @@
             language: window.bahasaDataTable,
             order: [[0, "asc"]],
             ajax: window.ajaxDataTableServer('<?= site_url('admin/jadwal/datatable') ?>', filterTambahan),
-            columnDefs: [{ targets: [1, 5], orderable: false, searchable: false }],
+            columnDefs: [{ targets: '_all', defaultContent: '' }, { targets: [1, 5], orderable: false, searchable: false }],
             buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
                 url: '<?= site_url('admin/jadwal/export_data') ?>', kolomTabel: [0,1,2,3,4], extraFn: filterTambahan
             })
