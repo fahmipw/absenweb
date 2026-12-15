@@ -53,8 +53,17 @@ class User extends CI_Controller
         $this->db->limit($req['length'], $req['start']);
         $rows = $this->db->get()->result();
 
+        $saya = strtolower((string) $this->session->userdata('email'));
+        $jml_admin = $this->jumlah_admin();
         $data = array();
         foreach ($rows as $i => $row) {
+            $terlindung = strtolower($row->email) === $saya
+                || (in_array(strtolower((string) $row->level), array('admin', 'superadmin'), true) && $jml_admin <= 1);
+            $tombol_hapus = $terlindung
+                ? '<button type="button" class="btn btn-danger" disabled title="Akun ini tidak bisa dihapus (akun Anda sendiri / admin terakhir)"><i class="fas fa-trash text-white"></i></button>'
+                : '<form method="post" action="' . site_url('admin/user/delete/' . urlencode($row->email)) . '" onsubmit="return confirm(\'Hapus data pengguna ini? Data tidak bisa dikembalikan.\');">'
+                    . csrf_field_html()
+                    . '<button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button></form>';
             $data[] = array(
                 $req['start'] + $i + 1,
                 e($row->nama_lengkap), e($row->level), e($row->nik),
@@ -62,9 +71,7 @@ class User extends CI_Controller
                 e($row->alamat), e($row->telepon), e($row->email),
                 '<div class="d-flex">'
                     . '<a class="btn btn-warning mr-1" href="' . site_url('admin/user/edit/' . urlencode($row->email)) . '"><i class="fas fa-pen"></i></a>'
-                    . '<form method="post" action="' . site_url('admin/user/delete/' . urlencode($row->email)) . '" onsubmit="return confirm(\'Hapus data pengguna ini? Data tidak bisa dikembalikan.\');">'
-                    . csrf_field_html()
-                    . '<button type="submit" class="btn btn-danger" title="Hapus"><i class="fas fa-trash text-white"></i></button></form></div>',
+                    . $tombol_hapus . '</div>',
             );
         }
         dt_respond($req, $total, $filtered, $data);
@@ -192,6 +199,19 @@ class User extends CI_Controller
             redirect(site_url('admin/user/edit/' . urlencode($id)));
             return;
         }
+        // Perlindungan sama seperti hapus: admin terakhir tidak boleh
+        // diturunkan jadi karyawan, dan admin tidak menurunkan dirinya.
+        if (in_array(strtolower((string) $oldUser->level), array('admin', 'superadmin'), true)
+            && $level === 'karyawan') {
+            if (strtolower($id) === strtolower((string) $this->session->userdata('email'))) {
+                $this->tolak('Anda tidak bisa menurunkan level akun Anda sendiri. Minta admin lain yang melakukannya bila memang perlu.');
+                return;
+            }
+            if ($this->jumlah_admin() <= 1) {
+                $this->tolak('Tidak bisa menurunkan admin terakhir. Buat akun admin lain dulu.');
+                return;
+            }
+        }
         $nik = $oldUser ? $oldUser->nik : $this->input->post('nik');
 
         $data = array(
@@ -231,6 +251,19 @@ class User extends CI_Controller
         redirect(site_url('admin/user'));
     }
 
+	private function jumlah_admin()
+	{
+		return $this->db->where_in('level', array('admin', 'superadmin'))
+			->count_all_results('login');
+	}
+
+	private function tolak($pesan)
+	{
+		$this->session->set_flashdata('user_message',
+			'<script>Swal.fire("Tidak bisa", ' . json_encode($pesan) . ', "error");</script>');
+		redirect(site_url('admin/user'));
+	}
+
 	public function delete()
 	{
 		if (strtoupper($this->input->method()) !== 'POST') {
@@ -239,6 +272,21 @@ class User extends CI_Controller
 		}
 		$id = urldecode((string) $this->uri->segment(4));
 		$this->load->model('model_login');
+		$target = $this->model_login->selectdata($id);
+		if (!$target) {
+			$this->tolak('Pengguna tidak ditemukan.');
+			return;
+		}
+		// Perlindungan: jangan sampai terkunci keluar dari aplikasi.
+		if (strtolower($id) === strtolower((string) $this->session->userdata('email'))) {
+			$this->tolak('Anda tidak bisa menghapus akun Anda sendiri. Minta admin lain yang menghapusnya bila memang perlu.');
+			return;
+		}
+		if (in_array(strtolower((string) $target->level), array('admin', 'superadmin'), true)
+			&& $this->jumlah_admin() <= 1) {
+			$this->tolak('Tidak bisa menghapus admin terakhir. Buat akun admin lain dulu sebelum menghapus admin ini.');
+			return;
+		}
 		$this->model_login->deletedata($id);
 
 		$this->session->set_flashdata('user_message', '<script>Swal.fire("Berhasil", "Data berhasil dihapus", "success");</script>');
