@@ -142,7 +142,7 @@ Segera setelah login pertama:
 2. Ganti email & nama admin lewat menu **User → Edit**.
 3. Tambahkan jabatan (menu Jabatan) dan data karyawan (menu
    Kepegawaian → Kelola Pengguna → Tambah Pengguna, level `karyawan`).
-   Isi **Tanggal Lahir** karyawan. Bila field Password dikosongkan,
+   Isi **Tanggal Lahir** karyawan dengan format Indonesia `dd/mm/yyyy` (contoh: `05/03/1998`). Bila field Password dikosongkan,
    password awal karyawan otomatis tanggal lahirnya format `ddmmyyyy`
    (contoh: lahir 05/03/1998 → password awal `05031998`). Bila admin
    mengisi password sendiri, password itu yang dipakai. Karyawan

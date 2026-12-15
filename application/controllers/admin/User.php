@@ -127,7 +127,7 @@ class User extends CI_Controller
         $this->load->model('model_login');
         $email = trim((string) $this->input->post('email'));
         $level = trim((string) $this->input->post('level'));
-        $tanggal_lahir = trim((string) $this->input->post('tanggal_lahir'));
+        $tanggal_lahir = $this->parse_tanggal_lahir($this->input->post('tanggal_lahir'));
         $password_input = (string) $this->input->post('password');
         if ($email === '' || trim((string) $this->input->post('nama_lengkap')) === ''
             || !in_array($level, array('admin', 'karyawan'), true)
@@ -234,9 +234,9 @@ class User extends CI_Controller
             redirect(site_url('admin/user/edit/' . urlencode($id)));
             return;
         }
-        $tanggal_lahir = trim((string) $this->input->post('tanggal_lahir'));
+        $tanggal_lahir = $this->parse_tanggal_lahir($this->input->post('tanggal_lahir'));
         if ($tanggal_lahir !== '' && !$this->tanggal_lahir_valid($tanggal_lahir)) {
-            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Tanggal lahir tidak valid.", "error");</script>');
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Tanggal lahir tidak valid. Isi dengan format dd/mm/yyyy, contoh 05/03/1998.", "error");</script>');
             redirect(site_url('admin/user/edit/' . urlencode($id)));
             return;
         }
@@ -287,15 +287,30 @@ class User extends CI_Controller
         redirect(site_url('admin/user'));
     }
 
-	// Tanggal lahir format Y-m-d dari input type=date, masuk akal.
+	// Input tanggal lahir format Indonesia dd/mm/yyyy (mis. 05/03/1998),
+	// disimpan tetap sebagai date Y-m-d. Format Y-m-d lama tetap diterima.
+	// Kosong -> '', tidak valid -> null, valid -> Y-m-d.
+	private function parse_tanggal_lahir($tanggal)
+	{
+		$tanggal = trim((string) $tanggal);
+		if ($tanggal === '') {
+			return '';
+		}
+		foreach (array('d/m/Y', 'Y-m-d') as $format) {
+			$dt = DateTime::createFromFormat($format, $tanggal);
+			if ($dt && $dt->format($format) === $tanggal) {
+				$tahun = (int) $dt->format('Y');
+				return ($tahun >= 1900 && $dt <= new DateTime('today'))
+					? $dt->format('Y-m-d') : null;
+			}
+		}
+		return null;
+	}
+
 	private function tanggal_lahir_valid($tanggal)
 	{
-		$dt = DateTime::createFromFormat('Y-m-d', (string) $tanggal);
-		if (!$dt || $dt->format('Y-m-d') !== (string) $tanggal) {
-			return false;
-		}
-		$tahun = (int) $dt->format('Y');
-		return $tahun >= 1900 && $dt <= new DateTime('today');
+		return is_string($tanggal) && $tanggal !== ''
+			&& $this->parse_tanggal_lahir($tanggal) === $tanggal;
 	}
 
 	// Nomor telepon: hanya angka, boleh + di awal, spasi/strip/tanda

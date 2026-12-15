@@ -45,7 +45,7 @@
 
 <div class="form-group">
         <label for="tanggal_lahir">Tanggal Lahir</label>
-        <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control" max="<?= date('Y-m-d') ?>" value="<?= e(isset($rowuser->tanggal_lahir) ? $rowuser->tanggal_lahir : '') ?>" />
+        <input type="text" name="tanggal_lahir" id="tanggal_lahir" class="form-control" inputmode="numeric" autocomplete="bday" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" title="Tanggal lahir format dd/mm/yyyy, contoh 05/03/1998" placeholder="dd/mm/yyyy, contoh: 05/03/1998" value="<?= e(!empty($rowuser->tanggal_lahir) ? date('d/m/Y', strtotime($rowuser->tanggal_lahir)) : '') ?>" />
     </div>
 
     <div class="form-group">
@@ -108,6 +108,20 @@
             el.value = clean;
             try { el.setSelectionRange(Math.max(0, pos), Math.max(0, pos)); } catch (e) {}
         }
+    });
+})();
+</script>
+<script>
+// Format tanggal lahir Indonesia: ketik angka saja, garis miring otomatis (dd/mm/yyyy).
+(function () {
+    var el = document.getElementById('tanggal_lahir');
+    if (!el) return;
+    el.addEventListener('input', function () {
+        var d = el.value.replace(/\D/g, '').slice(0, 8);
+        var out = d;
+        if (d.length > 4) out = d.slice(0,2) + '/' + d.slice(2,4) + '/' + d.slice(4);
+        else if (d.length > 2) out = d.slice(0,2) + '/' + d.slice(2);
+        el.value = out;
     });
 })();
 </script>
