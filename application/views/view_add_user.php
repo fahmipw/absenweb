@@ -6,10 +6,7 @@
 <form id="form1" name="form1" method="post" action="<?php echo site_url('admin/user/save'); ?>" enctype="multipart/form-data">
 <?= csrf_field_html() ?>
 
-    <div class="form-group">
-        <label for="nik">ID Karyawan </label>
-        <input type="text" name="nik" id="nik" class="form-control" required />
-    </div>
+    <!-- ID Karyawan dibuat otomatis oleh sistem, tanpa spasi -->
 
     <div class="form-group">
         <label for="nama_lengkap">Nama Lengkap</label>

@@ -211,7 +211,9 @@ class User extends CI_Controller
                 return;
             }
         }
-        $nik = $oldUser ? $oldUser->nik : $this->input->post('nik');
+        // ID Karyawan tidak bisa diubah manual (termasuk lewat POST
+        // langsung): selalu pertahankan ID lama apa adanya.
+        $nik = $oldUser->nik;
 
         $data = array(
             'level' => $level,
