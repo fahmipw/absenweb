@@ -139,8 +139,7 @@ class User extends CI_Controller
             return;
         }
         $jabatan = $this->input->post('jabatan');
-        $prefix = strtoupper(substr($jabatan, 0, 4));
-        $nik = $prefix . rand(10000, 99999);
+        $nik = $this->buat_id_karyawan($jabatan);
 
 		$data = array(
             'email' => $email,
@@ -250,6 +249,30 @@ class User extends CI_Controller
 				');
         redirect(site_url('admin/user'));
     }
+
+	// ID karyawan otomatis: 4 huruf pertama jabatan (tanpa spasi/simbol,
+	// mis. "IT Programmer" -> ITPR) + 5 angka acak. Dicek ke database dan
+	// diulang bila bentrok, jadi ID selalu unik. Data lama tidak diubah.
+	private function buat_id_karyawan($jabatan)
+	{
+		$huruf = preg_replace('/[^A-Za-z]/', '', (string) $jabatan);
+		$prefix = strtoupper(substr($huruf, 0, 4));
+		if ($prefix === '') {
+			$prefix = 'KARY';
+		}
+		for ($percobaan = 0; $percobaan < 100; $percobaan++) {
+			$nik = $prefix . random_int(10000, 99999);
+			$ada = $this->db->where('nik', $nik)->count_all_results('login');
+			if ($ada === 0) {
+				return $nik;
+			}
+		}
+		// Sangat jarang: 100x bentrok berturut-turut. Lebarkan angkanya.
+		do {
+			$nik = $prefix . random_int(100000, 999999);
+		} while ($this->db->where('nik', $nik)->count_all_results('login') > 0);
+		return $nik;
+	}
 
 	private function jumlah_admin()
 	{
