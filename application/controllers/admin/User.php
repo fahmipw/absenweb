@@ -138,6 +138,12 @@ class User extends CI_Controller
             redirect(site_url('admin/user/add'));
             return;
         }
+        $telepon = trim((string) $this->input->post('telepon'));
+        if (!$this->telepon_valid($telepon)) {
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Nomor telepon hanya boleh berisi angka, boleh diawali + dan memakai spasi, strip, atau tanda kurung (7-15 digit).", "error");</script>');
+            redirect(site_url('admin/user/add'));
+            return;
+        }
         $jabatan = $this->input->post('jabatan');
         $nik = $this->buat_id_karyawan($jabatan);
 
@@ -147,7 +153,7 @@ class User extends CI_Controller
             'level' => $level,
             'nama_lengkap' => $this->input->post('nama_lengkap'),
             'alamat' => $this->input->post('alamat'),
-            'telepon' => $this->input->post('telepon'),
+            'telepon' => $telepon,
             'jkel' => $this->input->post('jkel'),
             'jabatan' => $jabatan,
             'nik' => $nik,
@@ -211,6 +217,12 @@ class User extends CI_Controller
                 return;
             }
         }
+        $telepon = trim((string) $this->input->post('telepon'));
+        if (!$this->telepon_valid($telepon)) {
+            $this->session->set_flashdata('user_message', '<script>Swal.fire("Gagal", "Nomor telepon hanya boleh berisi angka, boleh diawali + dan memakai spasi, strip, atau tanda kurung (7-15 digit).", "error");</script>');
+            redirect(site_url('admin/user/edit/' . urlencode($id)));
+            return;
+        }
         // ID Karyawan tidak bisa diubah manual (termasuk lewat POST
         // langsung): selalu pertahankan ID lama apa adanya.
         $nik = $oldUser->nik;
@@ -219,7 +231,7 @@ class User extends CI_Controller
             'level' => $level,
             'nama_lengkap' => $this->input->post('nama_lengkap'),
             'alamat' => $this->input->post('alamat'),
-            'telepon' => $this->input->post('telepon'),
+            'telepon' => $telepon,
             'jkel' => $this->input->post('jkel'),
             'jabatan' => $this->input->post('jabatan'),
             'nik' => $nik,
@@ -251,6 +263,22 @@ class User extends CI_Controller
 				');
         redirect(site_url('admin/user'));
     }
+
+	// Nomor telepon: hanya angka, boleh + di awal, spasi/strip/tanda
+	// kurung secukupnya, 7-15 digit, maksimal 20 karakter (kolom telepon).
+	// Huruf atau simbol lain ditolak di server, bukan hanya di browser.
+	private function telepon_valid($telepon)
+	{
+		$telepon = trim((string) $telepon);
+		if ($telepon === '' || strlen($telepon) > 20) {
+			return false;
+		}
+		if (!preg_match('/^\+?\(?[0-9][0-9\s\-()]*[0-9]\)?$/', $telepon)) {
+			return false;
+		}
+		$jml_digit = strlen(preg_replace('/\D/', '', $telepon));
+		return $jml_digit >= 7 && $jml_digit <= 15;
+	}
 
 	// ID karyawan otomatis: 4 huruf pertama jabatan (tanpa spasi/simbol,
 	// mis. "IT Programmer" -> ITPR) + 5 angka acak. Dicek ke database dan

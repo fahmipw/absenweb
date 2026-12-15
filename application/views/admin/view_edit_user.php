@@ -65,7 +65,7 @@
 
     <div class="form-group">
     <label for="telepon">Nomor Telepon </label>
-    <input type="text" name="telepon" id="telepon" class="form-control" required onchange="formatPhoneNumber();" placeholder="Input menggunakan angka" value="<?= e($rowuser->telepon) ?>" />
+    <input type="tel" name="telepon" inputmode="tel" autocomplete="tel" maxlength="20" pattern="\+?[0-9\s\-()]{7,20}" title="Nomor telepon hanya boleh berisi angka, boleh diawali +, spasi, strip, atau tanda kurung (7-15 digit)." id="telepon" class="form-control" required placeholder="Contoh: 081234567890" value="<?= e($rowuser->telepon) ?>" />
 </div>
 
 
