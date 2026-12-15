@@ -3,6 +3,61 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Model_login extends CI_Model
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->ensure_email_schema();
+    }
+
+    // Database lama (sebelum v1.6.0) masih memakai kolom username.
+    // Migrasikan otomatis sekali agar simpan jadwal/absen tidak error
+    // "Unknown column email" bila update-v1.6.0-email.sql belum diimport.
+    public function ensure_email_schema()
+    {
+        if (!$this->db->table_exists('login') || !$this->db->field_exists('username', 'login')) {
+            return;
+        }
+        $ref_tables = array('absen', 'pengajuan_izin', 'jadwal_karyawan', 'lembur', 'tukar_shift', 'audit_log');
+        $this->db->query("UPDATE `login` SET `email` = CONCAT(`username`, '@contoh.com') WHERE `email` IS NULL OR `email` = ''");
+        // Lepas FK absen -> login(username) bila ada.
+        $fk = $this->db->query(
+            "SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'absen'
+               AND REFERENCED_TABLE_NAME = 'login' LIMIT 1"
+        )->row();
+        if ($fk) {
+            $this->db->query('ALTER TABLE `absen` DROP FOREIGN KEY `' . $fk->CONSTRAINT_NAME . '`');
+        }
+        foreach ($ref_tables as $t) {
+            if ($this->db->table_exists($t) && $this->db->field_exists('username', $t)) {
+                $this->db->query("UPDATE `$t` x JOIN `login` l ON l.`username` = x.`username` SET x.`username` = l.`email`");
+            }
+        }
+        // Email jadi primary key, username dihapus.
+        $indexes = $this->db->query(
+            "SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'login'
+               AND INDEX_NAME <> 'PRIMARY' AND COLUMN_NAME = 'email'"
+        )->result();
+        $drop = array('DROP PRIMARY KEY');
+        foreach ($indexes as $ix) { $drop[] = 'DROP INDEX `' . $ix->INDEX_NAME . '`'; }
+        $drop[] = 'DROP COLUMN `username`';
+        $drop[] = 'ADD PRIMARY KEY (`email`)';
+        $this->db->query('ALTER TABLE `login` ' . implode(', ', $drop));
+        foreach ($ref_tables as $t) {
+            if ($this->db->table_exists($t) && $this->db->field_exists('username', $t)) {
+                $this->db->query("ALTER TABLE `$t` CHANGE `username` `email` varchar(191) NOT NULL");
+            }
+        }
+        // Pasang lagi FK absen -> login(email); abaikan bila ada data yatim.
+        if ($this->db->table_exists('absen')) {
+            $debug = $this->db->db_debug;
+            $this->db->db_debug = false;
+            $this->db->query("ALTER TABLE `absen` ADD CONSTRAINT `fk_absen_login` FOREIGN KEY (`email`)
+                REFERENCES `login` (`email`) ON DELETE CASCADE ON UPDATE CASCADE");
+            $this->db->db_debug = $debug;
+        }
+    }
 
     public function getdata()
     {

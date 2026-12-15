@@ -152,7 +152,11 @@ class Jadwal extends CI_Controller
             }
         }
         $this->Model_audit->log($this->session->userdata('email'), 'Tetapkan Jadwal', $jumlah . ' jadwal, shift ID ' . $shift_id . ', ' . $mulai . ' s/d ' . $selesai);
-        $this->session->set_flashdata('message', '<div class="alert alert-success">' . $jumlah . ' jadwal berhasil ditetapkan.</div>');
+        if ($jumlah === 0) {
+            $this->session->set_flashdata('message', '<div class="alert alert-warning">Tidak ada jadwal yang tersimpan. Rentang tanggal terpilih seluruhnya Sabtu/Minggu atau hari libur dan opsi lewati akhir pekan/libur aktif, atau karyawan terpilih tidak valid. Hilangkan centang opsi tersebut bila memang ingin menjadwalkan hari libur.</div>');
+        } else {
+            $this->session->set_flashdata('message', '<div class="alert alert-success">' . $jumlah . ' jadwal berhasil ditetapkan.</div>');
+        }
         redirect(site_url('admin/jadwal'));
     }
 
