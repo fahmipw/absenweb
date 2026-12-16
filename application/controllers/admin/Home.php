@@ -23,32 +23,67 @@ class Home extends CI_Controller {
         $this->load->model('model_absen');
         $this->load->model('Model_izin');
         $this->load->model('Model_audit');
-		$data['totalkaryawan'] = $this->model_login->countdata();
+		// Jumlah karyawan saja; admin tidak absen dan tidak dihitung
+		// di kartu kehadiran Dashboard.
+		$data['totalkaryawan'] = (int) $this->db->where('level', 'karyawan')
+			->count_all_results('login');
         $data['rowuser'] = $this->model_login->selectdata($this->session->userdata('email'));
         $today = date('Y-m-d');
         // Hanya absen milik pengguna yang masih ada (baris yatim tidak dihitung).
         $today_absen = $this->absen_pengguna_ada(array('DATE(absen.waktu)' => $today));
-        $today_checkin = array_filter($today_absen, function ($row) { return $row->checkinout == 'In'; });
-        $today_checkout = array_filter($today_absen, function ($row) { return $row->checkinout == 'Out'; });
+        // Satu karyawan dihitung sekali, dari Check In pertamanya hari ini
+        // (baris duplikat tidak menambah hadir/terlambat).
+        $today_asc = $today_absen;
+        usort($today_asc, function ($a, $b) { return strcmp((string) $a->waktu, (string) $b->waktu); });
         $today_checkin_by_user = array();
-        foreach ($today_checkin as $row) {
-            $today_checkin_by_user[$row->email] = $row;
-        }
         $today_checkout_by_user = array();
-        foreach ($today_checkout as $row) {
-            $today_checkout_by_user[$row->email] = $row;
-        }
-        $data['total_hadir_hari_ini'] = count($today_checkin_by_user);
-        $work_start = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
-        $data['terlambat'] = 0;
-        foreach ($today_checkin as $row) {
-            if (date('H:i:s', strtotime($row->waktu)) > $work_start) {
-                $data['terlambat']++;
+        foreach ($today_asc as $row) {
+            if ($row->checkinout == 'In' && !isset($today_checkin_by_user[$row->email])) {
+                $today_checkin_by_user[$row->email] = $row;
+            }
+            if ($row->checkinout == 'Out') {
+                $today_checkout_by_user[$row->email] = $row;
             }
         }
+        $data['total_hadir_hari_ini'] = count($today_checkin_by_user);
+        // Terlambat = subset hadir yang status Check In-nya memang
+        // terlambat. Status tersimpan saat Check In adalah penentu utama
+        // (dihitung dari shift + toleransi karyawan itu); baris lama tanpa
+        // status dihitung ulang dari shift terjadwal + toleransi, tanpa
+        // jadwal memakai jam masuk bawaan config. Bukan semua yang hadir.
+        $work_start = $this->config->item('absensi_work_start', 'absensi') ?: '08:00:00';
+        $shift_hari_ini = array();
+        if (!empty($today_checkin_by_user) && $this->db->table_exists('jadwal_karyawan')) {
+            $this->db->select('jadwal_karyawan.email, shift_kerja.jam_mulai, shift_kerja.toleransi_menit');
+            $this->db->from('jadwal_karyawan');
+            $this->db->join('shift_kerja', 'shift_kerja.id = jadwal_karyawan.shift_id', 'left');
+            $this->db->where('jadwal_karyawan.tanggal', $today);
+            $this->db->where_in('jadwal_karyawan.email', array_keys($today_checkin_by_user));
+            foreach ($this->db->get()->result() as $row) {
+                if (!empty($row->jam_mulai)) { $shift_hari_ini[$row->email] = $row; }
+            }
+        }
+        $data['terlambat'] = 0;
+        foreach ($today_checkin_by_user as $email => $row) {
+            if (!empty($row->status_absen)) {
+                $terlambat = stripos($row->status_absen, 'Terlambat') !== false;
+            } elseif (isset($shift_hari_ini[$email])) {
+                $shift = $shift_hari_ini[$email];
+                $batas = strtotime($today . ' ' . $shift->jam_mulai)
+                    + ((int) $shift->toleransi_menit * 60);
+                $terlambat = strtotime($row->waktu) > $batas;
+            } else {
+                $terlambat = date('H:i:s', strtotime($row->waktu)) > $work_start;
+            }
+            if ($terlambat) { $data['terlambat']++; }
+        }
+        // Belum Check Out: sudah Check In hari ini dan belum ada Check Out
+        // sesudah Check In pertamanya (Check Out shift malam dini hari
+        // sebelum Check In berikutnya tidak ikut menutupnya).
         $data['belum_pulang'] = 0;
         foreach ($today_checkin_by_user as $email => $row) {
-            if (!isset($today_checkout_by_user[$email])) {
+            if (!isset($today_checkout_by_user[$email])
+                || strtotime($today_checkout_by_user[$email]->waktu) < strtotime($row->waktu)) {
                 $data['belum_pulang']++;
             }
         }
@@ -110,6 +145,7 @@ class Home extends CI_Controller {
         $this->db->select('DATE(absen.waktu) AS tgl, COUNT(DISTINCT absen.email) AS jml');
         $this->db->from('absen');
         $this->db->join('login', 'login.email = absen.email', 'inner');
+        $this->db->where('login.level', 'karyawan');
         $this->db->where('absen.checkinout', 'In');
         $this->db->where('DATE(absen.waktu) >=', $mulai7);
         $this->db->group_by('DATE(absen.waktu)');
@@ -158,6 +194,7 @@ class Home extends CI_Controller {
         $this->db->select('absen.*, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
         $this->db->from('absen');
         $this->db->join('login', 'login.email = absen.email', 'inner');
+        $this->db->where('login.level', 'karyawan');
         $this->db->order_by('absen.waktu', 'desc')->limit(8);
         $data['absen_terbaru'] = $this->db->get()->result();
 		$data['content'] = 'view_index';
@@ -173,6 +210,7 @@ class Home extends CI_Controller {
 		$this->db->select('absen.*');
 		$this->db->from('absen');
 		$this->db->join('login', 'login.email = absen.email', 'inner');
+		$this->db->where('login.level', 'karyawan');
 		$this->db->where($where);
 		$this->db->order_by('absen.waktu', 'desc');
 		return $this->db->get()->result();

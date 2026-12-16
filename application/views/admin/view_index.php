@@ -25,7 +25,7 @@
                 <div class="progress-kehadiran mt-2" style="background:rgba(255,255,255,.25)">
                     <div style="width:<?= (int) $persen_hadir ?>%;background:#2dd4bf"></div>
                 </div>
-                <small style="color:rgba(255,255,255,.82)"><?= (int) $total_hadir_hari_ini ?> dari <?= (int) $totalkaryawan ?> pengguna sudah Check In</small>
+                <small style="color:rgba(255,255,255,.82)"><?= (int) $total_hadir_hari_ini ?> dari <?= (int) $totalkaryawan ?> karyawan sudah Check In</small>
             </div>
         </div>
     </div>
@@ -35,9 +35,9 @@
 <div class="row">
     <?php
     $kartu = array(
-        array('stat-biru', 'fa-users', 'Jumlah Karyawan', (int) $totalkaryawan, 'pengguna terdaftar'),
-        array('stat-teal', 'fa-user-check', 'Hadir Hari Ini', (int) $total_hadir_hari_ini, $persen_hadir . '% dari total pengguna'),
-        array('stat-kuning', 'fa-clock', 'Terlambat', (int) $terlambat, 'Check In melewati jam masuk'),
+        array('stat-biru', 'fa-users', 'Jumlah Karyawan', (int) $totalkaryawan, 'karyawan terdaftar (tanpa admin)'),
+        array('stat-teal', 'fa-user-check', 'Hadir Hari Ini', (int) $total_hadir_hari_ini, $persen_hadir . '% dari total karyawan'),
+        array('stat-kuning', 'fa-clock', 'Terlambat', (int) $terlambat, 'dari yang hadir, melewati jam masuk + toleransi'),
         array('stat-merah', 'fa-door-open', 'Belum Check Out', (int) $belum_pulang, 'masih tercatat di kantor'),
     );
     foreach ($kartu as $k): ?>
