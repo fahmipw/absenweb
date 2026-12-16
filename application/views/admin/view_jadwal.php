@@ -103,14 +103,11 @@
             <td><?= e($row->alasan) ?></td>
             <td><?= badge_status_pengajuan($row->status) ?></td>
             <td class="text-nowrap">
-                <div class="dropdown aksi-dropdown">
-                    <button type="button" class="btn btn-sm btn-aksi-dropdown dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Aksi</button>
-                    <div class="dropdown-menu dropdown-menu-right aksi-dropdown-menu">
-                        <button type="button" class="dropdown-item" data-toggle="modal" data-target="#editTukar<?= (int) $row->id ?>"><i class="fas fa-edit"></i> Edit</button>
-                        <form method="post" action="<?= site_url('admin/jadwal/delete_tukar/' . (int) $row->id) ?>" onsubmit="return confirm('Hapus pengajuan tukar shift ini?');">
-                            <?= csrf_field_html() ?><button type="submit" class="dropdown-item aksi-hapus"><i class="fas fa-trash"></i> Hapus</button>
-                        </form>
-                    </div>
+                <div class="aksi-pengajuan">
+                    <button type="button" class="btn btn-warning" title="Edit" aria-label="Edit" data-toggle="modal" data-target="#editTukar<?= (int) $row->id ?>"><i class="fas fa-pen"></i></button>
+                    <form method="post" action="<?= site_url('admin/jadwal/delete_tukar/' . (int) $row->id) ?>" onsubmit="return confirm('Hapus pengajuan tukar shift ini?');">
+                        <?= csrf_field_html() ?><button type="submit" class="btn btn-danger" title="Hapus" aria-label="Hapus"><i class="fas fa-trash"></i></button>
+                    </form>
                 </div>
                 <div class="modal fade" id="editTukar<?= (int) $row->id ?>" tabindex="-1" role="dialog" aria-hidden="true">
                     <div class="modal-dialog" role="document"><div class="modal-content text-left">

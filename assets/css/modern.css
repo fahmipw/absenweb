@@ -397,13 +397,16 @@ footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!
   .bootstrap-datetimepicker-widget table td.day{height:2.4rem;line-height:2.4rem;width:2.4rem}
 }
 
-/* Dropdown Aksi kolom tabel pengajuan: satu tombol, menu tidak terpotong */
+/* Aksi pengajuan: dropdown Tanggapi (Setuju/Tolak) + tombol Edit/Hapus terpisah */
+.aksi-pengajuan{display:inline-flex;align-items:center;gap:.3rem;flex-wrap:nowrap;white-space:nowrap}
+.aksi-pengajuan form{display:inline-flex;margin:0}
+.aksi-pengajuan .btn{margin:0!important}
 .aksi-dropdown{display:inline-block}
 .btn-aksi-dropdown{background:#e0f2f7!important;border:1px solid #bae6fd!important;color:#0e7490!important;
   font-weight:800;border-radius:.6rem;padding:.32rem .8rem;min-height:2rem}
 .btn-aksi-dropdown:hover,.btn-aksi-dropdown:focus,.show>.btn-aksi-dropdown{background:#0e7490!important;border-color:#0e7490!important;color:#fff!important}
 .aksi-dropdown-menu{min-width:10.5rem;padding:.35rem;z-index:2060!important}
-.aksi-dropdown-menu form{margin:0}
+.table td .aksi-dropdown-menu form{display:block;margin:0}
 .aksi-dropdown-menu .dropdown-item{display:flex;align-items:center;gap:.55rem;width:100%;
   border-radius:.55rem;padding:.5rem .65rem;font-weight:700;color:var(--teks);background:transparent;border:none;text-align:left}
 .aksi-dropdown-menu .dropdown-item i{width:1rem;text-align:center;color:#0e7490}
