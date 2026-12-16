@@ -160,7 +160,7 @@
 </table>
 </div>
 
-<form action="" method="get" class="mb-3">
+<form action="" method="get" class="mb-3 form-filter-standby">
     <div class="form-row align-items-end">
         <div class="form-group col-md-4 col-sm-12 mb-2">
             <label for="filter-nama-jadwal">Nama Karyawan</label>
@@ -185,7 +185,7 @@
         </div>
         <div class="form-group col-md-4 col-12 mb-2">
             <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Filter</button>
-            <a href="<?= site_url('admin/jadwal') ?>" class="btn btn-secondary"><i class="fas fa-undo"></i> Reset Filter</a>
+            <a href="<?= site_url('admin/jadwal') ?>" class="btn btn-secondary reset-filter-standby"><i class="fas fa-undo"></i> Reset Filter</a>
         </div>
     </div>
 </form>

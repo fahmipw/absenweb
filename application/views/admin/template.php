@@ -189,6 +189,47 @@ $ci = &get_instance();
         });
     })();
     </script>
+
+    <script>
+    // Filter/Reset memuat ulang halaman: simpan posisi scroll sebelum
+    // submit/klik Reset, lalu pulihkan agar tetap standby di area
+    // filter/tabel, tidak lompat ke atas.
+    (function () {
+        var KUNCI = 'absensiScrollFilter';
+        function simpan() {
+            try {
+                sessionStorage.setItem(KUNCI, JSON.stringify({
+                    path: window.location.pathname,
+                    y: window.scrollY || window.pageYOffset || 0,
+                    t: Date.now()
+                }));
+            } catch (e) {}
+        }
+        document.querySelectorAll('form.form-filter-standby').forEach(function (form) {
+            form.addEventListener('submit', simpan);
+        });
+        document.querySelectorAll('a.reset-filter-standby').forEach(function (a) {
+            a.addEventListener('click', simpan);
+        });
+        var data = null;
+        try { data = JSON.parse(sessionStorage.getItem(KUNCI) || 'null'); } catch (e) {}
+        if (!data || data.path !== window.location.pathname || Date.now() - data.t > 30000) return;
+        try { sessionStorage.removeItem(KUNCI); } catch (e) {}
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        var dibatalkan = false;
+        ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+            window.addEventListener(ev, function () { dibatalkan = true; }, { passive: true, once: true });
+        });
+        function pulihkan() {
+            if (!dibatalkan) window.scrollTo(0, data.y);
+        }
+        pulihkan();
+        window.addEventListener('load', pulihkan);
+        // Tabel server-side mengisi data belakangan sehingga tinggi halaman
+        // bertambah; ulangi sebentar agar posisi akhir tetap sama.
+        [150, 400, 800, 1500].forEach(function (ms) { setTimeout(pulihkan, ms); });
+    })();
+    </script>
 </body>
 
 </html>

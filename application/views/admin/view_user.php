@@ -56,6 +56,6 @@
                 kolomTabel: [0,1,2,3,4,5,6,7,8,9], extraFn: filterTambahan
             })
         });
-        $('#filterJabatan').on('change', function () { tabel.ajax.reload(); });
+        $('#filterJabatan').on('change', function () { var y = window.scrollY || window.pageYOffset || 0; tabel.ajax.reload(function () { window.scrollTo(0, y); }, false); });
     });
 </script>

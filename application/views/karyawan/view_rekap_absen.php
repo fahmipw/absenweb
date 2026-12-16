@@ -6,7 +6,7 @@
 <?php if (!empty($filter_error)): ?>
 	<div class="alert alert-danger"><?= e($filter_error) ?></div>
 <?php endif; ?>
-<form action="" method="get">
+<form action="" method="get" class="form-filter-standby">
 	<div class="row">
 		<div class="col-md-3">
 			<div class="form-group">
@@ -42,7 +42,7 @@
 		</div>
 	</div>
 	<button class="btn btn-primary" type="submit"><i class="fa fa-search" aria-hidden="true"></i> Filter</button>
-	<a href="<?= site_url('karyawan/absen/rekap') ?>" class="btn btn-secondary"><i class="fas fa-undo"></i> Reset Filter</a>
+	<a href="<?= site_url('karyawan/absen/rekap') ?>" class="btn btn-secondary reset-filter-standby"><i class="fas fa-undo"></i> Reset Filter</a>
 </form>
 
 <hr>
