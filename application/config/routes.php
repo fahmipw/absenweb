@@ -53,3 +53,12 @@ $route['default_controller'] = 'home';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 $route['assets/(:any)'] = 'assets/$1';
+
+// Tukar Shift kini menu tersendiri; URL lama dialihkan ke controller baru.
+$route['admin/jadwal/approve_tukar/(:num)'] = 'admin/tukar/approve/$1';
+$route['admin/jadwal/reject_tukar/(:num)'] = 'admin/tukar/reject/$1';
+$route['admin/jadwal/edit_tukar/(:num)'] = 'admin/tukar/edit/$1';
+$route['admin/jadwal/delete_tukar/(:num)'] = 'admin/tukar/delete/$1';
+$route['karyawan/jadwal/tukar'] = 'karyawan/tukar/save';
+$route['karyawan/jadwal/edit_tukar/(:num)'] = 'karyawan/tukar/edit/$1';
+$route['karyawan/jadwal/delete_tukar/(:num)'] = 'karyawan/tukar/delete/$1';

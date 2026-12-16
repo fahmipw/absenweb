@@ -35,7 +35,7 @@
     </div>
 </li>
 
-<?php $grup_jadwal = array("view_jadwal", "view_izin", "view_lembur"); ?>
+<?php $grup_jadwal = array("view_jadwal", "view_izin", "view_lembur", "view_tukar_shift"); ?>
 <li class="nav-item <?= in_array($content, $grup_jadwal) ? "active" : "" ?>">
     <a class="nav-link <?= in_array($content, $grup_jadwal) ? "" : "collapsed" ?>" href="#grup_jadwal" data-toggle="collapse" data-target="#grup_jadwal" aria-expanded="<?= in_array($content, $grup_jadwal) ? "true" : "false" ?>" aria-controls="grup_jadwal">
         <i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i>
@@ -50,6 +50,9 @@
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_lembur") ? "active" : "" ?>" href="<?= site_url('karyawan/lembur'); ?>">
             <i class="fas fa-fw fa-business-time mr-2"></i>Lembur
+        </a>
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_tukar_shift") ? "active" : "" ?>" href="<?= site_url('karyawan/tukar'); ?>">
+            <i class="fas fa-fw fa-exchange-alt mr-2"></i>Tukar Shift
         </a>
     </div>
 </li>

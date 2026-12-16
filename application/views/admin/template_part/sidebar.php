@@ -74,7 +74,7 @@
     </div>
 </li>
 
-<?php $grup_pengajuan = array("view_izin", "view_lembur"); ?>
+<?php $grup_pengajuan = array("view_izin", "view_lembur", "view_tukar_shift"); ?>
 <li class="nav-item <?= in_array($content, $grup_pengajuan) ? "active" : "" ?>">
     <a class="nav-link <?= in_array($content, $grup_pengajuan) ? "" : "collapsed" ?>" href="#grup_pengajuan" data-toggle="collapse" data-target="#grup_pengajuan" aria-expanded="<?= in_array($content, $grup_pengajuan) ? "true" : "false" ?>" aria-controls="grup_pengajuan">
         <i class="fas fa-fw fa-inbox" aria-hidden="true"></i>
@@ -87,7 +87,7 @@
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_lembur") ? "active" : "" ?>" href="<?= site_url('admin/lembur'); ?>">
             <i class="fas fa-fw fa-business-time mr-2"></i><span>Lembur</span><?php if ($pending_notif['lembur'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['lembur'] ?></span><?php endif; ?>
         </a>
-        <a class="nav-link py-2 pl-2 pr-3 text-white-50" href="<?= site_url('admin/jadwal'); ?>#pengajuan-tukar-shift">
+        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_tukar_shift") ? "active" : "" ?>" href="<?= site_url('admin/tukar'); ?>">
             <i class="fas fa-fw fa-exchange-alt mr-2"></i><span>Tukar Shift</span><?php if ($pending_notif['tukar_shift'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['tukar_shift'] ?></span><?php endif; ?>
         </a>
     </div>
