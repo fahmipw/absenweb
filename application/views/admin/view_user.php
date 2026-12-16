@@ -3,7 +3,18 @@
     <?= $this->session->flashdata('user_message'); ?>
     <?php $this->session->unset_userdata('user_message'); ?>
 <?php endif; ?>
-<a class="btn btn-primary" href="<?php echo site_url('admin/user/add'); ?>"><i class="fas fa-plus"></i> Tambah Pengguna</a>
+<div class="d-flex flex-wrap align-items-end" style="gap:.75rem">
+    <a class="btn btn-primary" href="<?php echo site_url('admin/user/add'); ?>"><i class="fas fa-plus"></i> Tambah Pengguna</a>
+    <div style="min-width:220px;max-width:100%;flex:0 1 280px">
+        <label for="filterJabatan" class="mb-1 font-weight-bold">Filter Jabatan</label>
+        <select id="filterJabatan" class="form-control">
+            <option value="">Semua Jabatan</option>
+            <?php foreach (($arr_jabatan ?? array()) as $jabatan): ?>
+                <option value="<?= e($jabatan) ?>"><?= e($jabatan) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+</div>
 <hr>
 <div class="table-responsive">
     <table id="dataTable" width="100%" cellspacing="0" class="table table-bordered table-striped table-sm nw">
@@ -29,7 +40,8 @@
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {
-        $('#dataTable').DataTable({
+        var filterTambahan = function (d) { d.jabatan = $('#filterJabatan').val() || ''; };
+        var tabel = $('#dataTable').DataTable({
             serverSide: true,
             processing: true,
             pageLength: 10,
@@ -38,12 +50,13 @@
             dom: 'Blfrtip', paging: true, searching: true, bInfo: true,
             language: window.bahasaDataTable,
             order: [[1, "asc"]],
-            ajax: window.ajaxDataTableServer('<?= site_url('admin/user/datatable') ?>'),
+            ajax: window.ajaxDataTableServer('<?= site_url('admin/user/datatable') ?>', filterTambahan),
             columnDefs: [{ targets: '_all', defaultContent: '' }, { targets: [0, 10], orderable: false, searchable: false }],
             buttons: window.tombolExportServer(<?= json_encode($cfg_export) ?>, {
                 url: '<?= site_url('admin/user/export_data') ?>',
-                kolomTabel: [0,1,2,3,4,5,6,7,8,9]
+                kolomTabel: [0,1,2,3,4,5,6,7,8,9], extraFn: filterTambahan
             })
         });
+        $('#filterJabatan').on('change', function () { tabel.ajax.reload(); });
     });
 </script>

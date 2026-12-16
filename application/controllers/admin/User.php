@@ -20,19 +20,40 @@ class User extends CI_Controller
 	public function index()
 	{
         // Baris tabel dimuat server-side lewat datatable().
+        // Pilihan filter: master jabatan + jabatan yang benar-benar
+        // dipakai pengguna (mis. "Admin") agar tidak ada yang terlewat.
+        $daftar = array();
+        if ($this->db->table_exists('jabatan')) {
+            foreach ($this->db->order_by('nama_jabatan', 'asc')->get('jabatan')->result() as $j) {
+                $daftar[$j->nama_jabatan] = $j->nama_jabatan;
+            }
+        }
+        foreach ($this->db->select('jabatan')->distinct()->where('jabatan !=', '')
+            ->order_by('jabatan', 'asc')->get('login')->result() as $j) {
+            $daftar[$j->jabatan] = $j->jabatan;
+        }
+        $data['arr_jabatan'] = array_values($daftar);
 		$data['content'] = 'view_user';
 		$data['title'] = 'Data Karyawan Anda';
 		$this->load->view('admin/template', $data);
 	}
 
     // ---------- DataTables server-side: Kelola Pengguna ----------
-    private function user_query($search)
+    private function user_query($search, $jabatan = '')
     {
         // Password tidak pernah ikut dipilih/dikirim ke klien.
         $this->db->select('level, nik, nama_lengkap, jabatan, jkel, alamat, telepon, tanggal_lahir, email');
         $this->db->from('login');
+        if ($jabatan !== '') {
+            $this->db->where('jabatan', $jabatan);
+        }
         dt_search(array('nama_lengkap', 'level', 'nik', 'jabatan',
             'jkel', 'alamat', 'telepon', 'tanggal_lahir', 'email'), $search);
+    }
+
+    private function filter_jabatan()
+    {
+        return trim((string) $this->input->post('jabatan'));
     }
 
     private function user_order_map()
@@ -45,11 +66,12 @@ class User extends CI_Controller
     public function datatable()
     {
         $req = dt_request();
+        $jabatan = $this->filter_jabatan();
         $this->user_query('');
         $total = $this->db->count_all_results();
-        $this->user_query($req['search']);
+        $this->user_query($req['search'], $jabatan);
         $filtered = $this->db->count_all_results();
-        $this->user_query($req['search']);
+        $this->user_query($req['search'], $jabatan);
         dt_order($this->user_order_map(), $req, array(array('nama_lengkap', 'asc')));
         $this->db->limit($req['length'], $req['start']);
         $rows = $this->db->get()->result();
@@ -81,7 +103,8 @@ class User extends CI_Controller
     public function export_data()
     {
         $req = dt_request();
-        $this->user_query($req['search']);
+        $jabatan = $this->filter_jabatan();
+        $this->user_query($req['search'], $jabatan);
         dt_order($this->user_order_map(), $req, array(array('nama_lengkap', 'asc')));
         $rows = $this->db->get()->result();
         $out = array();
@@ -92,7 +115,8 @@ class User extends CI_Controller
         }
         dt_export_respond(
             array('No.', 'Nama Karyawan', 'Level', 'ID Karyawan', 'Jabatan', 'Jenis Kelamin', 'Alamat', 'Telepon', 'Tanggal Lahir', 'Email'),
-            $out, count($out) . ' pengguna');
+            $out, count($out) . ' pengguna',
+            array('Filter jabatan: ' . ($jabatan !== '' ? $jabatan : 'Semua Jabatan')));
     }
 
 	public function detail()
