@@ -44,7 +44,7 @@ rekap setelah disetujui admin.</p>
             <td><?= tgl_id($row->jam_selesai, true) ?></td>
             <td><?= e(format_menit($row->durasi_menit)) ?></td>
             <td><?= e($row->alasan) ?></td>
-            <td><?= e($row->status) ?></td>
+            <td><?= badge_status_pengajuan($row->status) ?></td>
         </tr>
         <?php endforeach; ?>
     </tbody>

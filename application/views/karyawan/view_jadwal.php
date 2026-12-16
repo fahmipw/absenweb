@@ -68,7 +68,7 @@
                     <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
                     <td><?= e($row->nama_shift_baru) ?></td>
                     <td><?= e($row->alasan) ?></td>
-                    <td><?= e($row->status) ?></td>
+                    <td><?= badge_status_pengajuan($row->status) ?></td>
                     <td class="text-nowrap">
                         <?php if ($row->status === 'Pending'): ?>
                         <button type="button" class="btn btn-sm btn-warning" title="Edit" data-toggle="modal" data-target="#editTukarSaya<?= (int) $row->id ?>"><i class="fas fa-edit"></i></button>

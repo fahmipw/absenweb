@@ -33,16 +33,21 @@ function sapaan_waktu() {
     return 'Selamat malam';
 }
 
-// Badge berwarna untuk status pengajuan (izin/lembur/tukar shift):
-// Pending kuning/oranye, Disetujui hijau, Ditolak merah.
+// Badge berwarna + ikon untuk status pengajuan (izin/lembur/tukar shift):
+// Pending kuning/oranye ikon jam, Disetujui hijau ikon centang,
+// Ditolak merah ikon silang. Teks status tetap tampil.
 function badge_status_pengajuan($status) {
     $peta = array(
-        'Pending' => 'badge-status-pending',
-        'Disetujui' => 'badge-status-disetujui',
-        'Ditolak' => 'badge-status-ditolak',
+        'Pending' => array('badge-status-pending', 'fa-clock'),
+        'Disetujui' => array('badge-status-disetujui', 'fa-check'),
+        'Ditolak' => array('badge-status-ditolak', 'fa-times'),
     );
-    $kelas = isset($peta[$status]) ? $peta[$status] : 'badge-secondary';
-    return '<span class="badge ' . $kelas . '">' . e($status) . '</span>';
+    if (!isset($peta[$status])) {
+        return '<span class="badge badge-secondary">' . e($status) . '</span>';
+    }
+    return '<span class="badge badge-status ' . $peta[$status][0] . '">'
+        . '<i class="fas ' . $peta[$status][1] . '" aria-hidden="true"></i>'
+        . e($status) . '</span>';
 }
 
 // Dropdown "Tanggapi" tunggal untuk kolom aksi tabel pengajuan: isinya
