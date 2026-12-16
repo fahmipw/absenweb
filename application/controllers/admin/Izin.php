@@ -66,30 +66,32 @@ class Izin extends CI_Controller
 
         $data = array();
         foreach ($rows as $i => $row) {
-            $aksi = '';
+            $items = '';
             if ($row->status == 'Pending') {
-                $aksi .= '<form method="post" action="' . site_url('admin/izin/approve/' . urlencode($row->id_izin)) . '" style="display:inline">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-success btn-aksi-teks">Setuju</button></form> '
-                    . '<form method="post" action="' . site_url('admin/izin/reject/' . urlencode($row->id_izin)) . '" style="display:inline" onsubmit="return confirm(\'Tolak pengajuan ini?\');">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger btn-aksi-teks">Tolak</button></form> ';
+                $items .= '<form method="post" action="' . site_url('admin/izin/approve/' . urlencode($row->id_izin)) . '">'
+                    . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-setuju"><i class="fas fa-check"></i> Setuju</button></form>'
+                    . '<form method="post" action="' . site_url('admin/izin/reject/' . urlencode($row->id_izin)) . '" onsubmit="return confirm(\'Tolak pengajuan ini?\');">'
+                    . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-tolak"><i class="fas fa-times"></i> Tolak</button></form>'
+                    . '<div class="dropdown-divider"></div>';
             }
             // Edit/hapus tersedia untuk semua status (Pending/Disetujui/Ditolak),
             // pola yang sama seperti pengajuan tukar shift.
             $attr = function ($nilai) { return htmlspecialchars((string) $nilai, ENT_QUOTES, 'UTF-8'); };
-            $aksi .= '<button type="button" class="btn btn-sm btn-warning btn-edit-izin" title="Edit"'
+            $items .= '<button type="button" class="dropdown-item btn-edit-izin"'
                 . ' data-id="' . $attr($row->id_izin) . '"'
                 . ' data-karyawan="' . $attr($row->nama_karyawan . ' — ' . $row->jabatan_karyawan . ' (' . $row->email . ')') . '"'
                 . ' data-jenis="' . $attr($row->jenis) . '"'
                 . ' data-mulai="' . $attr($row->tanggal_mulai) . '"'
                 . ' data-selesai="' . $attr($row->tanggal_selesai) . '"'
                 . ' data-alasan="' . $attr($row->alasan) . '"'
-                . ' data-status="' . $attr($row->status) . '"><i class="fas fa-edit"></i></button> '
-                . '<form method="post" action="' . site_url('admin/izin/delete/' . urlencode($row->id_izin)) . '" style="display:inline" onsubmit="return confirm(\'Hapus pengajuan izin/cuti/sakit ini?\');">'
-                . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger" title="Hapus"><i class="fas fa-trash"></i></button></form>';
+                . ' data-status="' . $attr($row->status) . '"><i class="fas fa-edit"></i> Edit</button>'
+                . '<form method="post" action="' . site_url('admin/izin/delete/' . urlencode($row->id_izin)) . '" onsubmit="return confirm(\'Hapus pengajuan izin/cuti/sakit ini?\');">'
+                . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-hapus"><i class="fas fa-trash"></i> Hapus</button></form>';
+            $aksi = dropdown_aksi($items);
             $data[] = array($req['start'] + $i + 1, e($row->nama_karyawan) . '<br><small class="text-muted">' . e($row->jabatan_karyawan) . ' &middot; ' . e($row->email) . '</small>', e($row->jenis),
                 tgl_id($row->tanggal_mulai) . ' s/d ' . tgl_id($row->tanggal_selesai),
                 e($row->alasan), badge_status_pengajuan($row->status),
-                '<span class="text-nowrap">' . $aksi . '</span>');
+                $aksi);
         }
         dt_respond($req, $total, $filtered, $data);
     }

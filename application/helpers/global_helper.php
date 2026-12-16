@@ -45,6 +45,15 @@ function badge_status_pengajuan($status) {
     return '<span class="badge ' . $kelas . '">' . e($status) . '</span>';
 }
 
+// Satu tombol dropdown "Aksi" untuk kolom aksi tabel pengajuan,
+// agar tombol Setuju/Tolak/Edit/Hapus tidak memenuhi kolom.
+// $items = HTML item dropdown (form/button .dropdown-item).
+function dropdown_aksi($items) {
+    return '<div class="dropdown aksi-dropdown">'
+        . '<button type="button" class="btn btn-sm btn-aksi-dropdown dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Aksi</button>'
+        . '<div class="dropdown-menu dropdown-menu-right aksi-dropdown-menu">' . $items . '</div></div>';
+}
+
 // Jumlah pengajuan menunggu persetujuan admin, per jenis + total.
 // Aman bila tabel belum ada (instalasi lama).
 function hitung_pengajuan_pending() {

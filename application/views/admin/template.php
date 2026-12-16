@@ -158,6 +158,37 @@ $ci = &get_instance();
     </script>
 
 <?php $this->session->unset_userdata('message'); ?>
+
+    <script>
+    // Dropdown Aksi di dalam tabel: posisikan fixed mengikuti tombolnya,
+    // agar tidak terpotong overflow tabel/DataTables (termasuk baris terakhir & HP).
+    (function () {
+        function posisikan(dd) {
+            var btn = dd.querySelector('.btn-aksi-dropdown');
+            var menu = dd.querySelector('.aksi-dropdown-menu');
+            if (!btn || !menu) return;
+            var r = btn.getBoundingClientRect();
+            menu.style.position = 'fixed';
+            menu.style.margin = '0';
+            menu.style.left = 'auto';
+            menu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+            var tinggi = menu.offsetHeight || 180;
+            if (r.bottom + tinggi + 8 > window.innerHeight && r.top > tinggi + 8) {
+                menu.style.top = (r.top - tinggi - 4) + 'px';
+            } else {
+                menu.style.top = (r.bottom + 4) + 'px';
+            }
+        }
+        $(document).on('shown.bs.dropdown', '.aksi-dropdown', function () { posisikan(this); });
+        $(document).on('hidden.bs.dropdown', '.aksi-dropdown', function () {
+            var menu = this.querySelector('.aksi-dropdown-menu');
+            if (menu) { menu.style.position = ''; menu.style.top = ''; menu.style.right = ''; menu.style.left = ''; }
+        });
+        $(window).on('scroll resize', function () {
+            document.querySelectorAll('.aksi-dropdown.show').forEach(posisikan);
+        });
+    })();
+    </script>
 </body>
 
 </html>

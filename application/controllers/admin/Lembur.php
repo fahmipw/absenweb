@@ -67,20 +67,22 @@ class Lembur extends CI_Controller
 
         $data = array();
         foreach ($rows as $row) {
-            $aksi = '';
+            $items = '';
             if ($row->status === 'Pending') {
-                $aksi .= '<form method="post" action="' . site_url('admin/lembur/approve/' . (int) $row->id) . '" style="display:inline">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-success btn-aksi-teks">Setuju</button></form> '
-                    . '<form method="post" action="' . site_url('admin/lembur/reject/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Tolak lembur ini?\');">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger btn-aksi-teks">Tolak</button></form> ';
+                $items .= '<form method="post" action="' . site_url('admin/lembur/approve/' . (int) $row->id) . '">'
+                    . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-setuju"><i class="fas fa-check"></i> Setuju</button></form>'
+                    . '<form method="post" action="' . site_url('admin/lembur/reject/' . (int) $row->id) . '" onsubmit="return confirm(\'Tolak lembur ini?\');">'
+                    . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-tolak"><i class="fas fa-times"></i> Tolak</button></form>'
+                    . '<div class="dropdown-divider"></div>';
             }
-            $aksi .= '<form method="post" action="' . site_url('admin/lembur/delete/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Hapus data lembur ini?\');">'
+            $items .= '<form method="post" action="' . site_url('admin/lembur/delete/' . (int) $row->id) . '" onsubmit="return confirm(\'Hapus data lembur ini?\');">'
                 . csrf_field_html()
-                . '<button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button></form>';
+                . '<button type="submit" class="dropdown-item aksi-hapus"><i class="fas fa-trash"></i> Hapus</button></form>';
+            $aksi = dropdown_aksi($items);
             $data[] = array(tgl_id($row->tanggal),
                 e($row->nama_karyawan) . '<br><small class="text-muted">' . e($row->jabatan_karyawan) . ' &middot; ' . e($row->email) . '</small>',
                 e($row->jenis), tgl_id($row->jam_mulai, true), tgl_id($row->jam_selesai, true),
-                e(format_menit($row->durasi_menit)), e($row->alasan), e($row->status), $aksi);
+                e(format_menit($row->durasi_menit)), e($row->alasan), badge_status_pengajuan($row->status), $aksi);
         }
         dt_respond($req, $total, $filtered, $data);
     }
