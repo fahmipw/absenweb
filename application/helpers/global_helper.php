@@ -33,6 +33,18 @@ function sapaan_waktu() {
     return 'Selamat malam';
 }
 
+// Badge berwarna untuk status pengajuan (izin/lembur/tukar shift):
+// Pending kuning/oranye, Disetujui hijau, Ditolak merah.
+function badge_status_pengajuan($status) {
+    $peta = array(
+        'Pending' => 'badge-status-pending',
+        'Disetujui' => 'badge-status-disetujui',
+        'Ditolak' => 'badge-status-ditolak',
+    );
+    $kelas = isset($peta[$status]) ? $peta[$status] : 'badge-secondary';
+    return '<span class="badge ' . $kelas . '">' . e($status) . '</span>';
+}
+
 // Jumlah pengajuan menunggu persetujuan admin, per jenis + total.
 // Aman bila tabel belum ada (instalasi lama).
 function hitung_pengajuan_pending() {

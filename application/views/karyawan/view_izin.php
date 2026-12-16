@@ -23,7 +23,7 @@
             <td><?= e($row->jenis) ?></td>
             <td><?= tgl_id($row->tanggal_mulai) ?> s/d <?= tgl_id($row->tanggal_selesai) ?></td>
             <td><?= e($row->alasan) ?></td>
-            <td><?= e($row->status) ?></td>
+            <td><?= badge_status_pengajuan($row->status) ?></td>
         </tr>
         <?php endforeach; ?>
     </tbody>

@@ -66,17 +66,30 @@ class Izin extends CI_Controller
 
         $data = array();
         foreach ($rows as $i => $row) {
+            $aksi = '';
             if ($row->status == 'Pending') {
-                $aksi = '<form method="post" action="' . site_url('admin/izin/approve/' . urlencode($row->id_izin)) . '" style="display:inline">'
+                $aksi .= '<form method="post" action="' . site_url('admin/izin/approve/' . urlencode($row->id_izin)) . '" style="display:inline">'
                     . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-success btn-aksi-teks">Setuju</button></form> '
                     . '<form method="post" action="' . site_url('admin/izin/reject/' . urlencode($row->id_izin)) . '" style="display:inline" onsubmit="return confirm(\'Tolak pengajuan ini?\');">'
-                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger btn-aksi-teks">Tolak</button></form>';
-            } else {
-                $aksi = '-';
+                    . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger btn-aksi-teks">Tolak</button></form> ';
             }
+            // Edit/hapus tersedia untuk semua status (Pending/Disetujui/Ditolak),
+            // pola yang sama seperti pengajuan tukar shift.
+            $attr = function ($nilai) { return htmlspecialchars((string) $nilai, ENT_QUOTES, 'UTF-8'); };
+            $aksi .= '<button type="button" class="btn btn-sm btn-warning btn-edit-izin" title="Edit"'
+                . ' data-id="' . $attr($row->id_izin) . '"'
+                . ' data-karyawan="' . $attr($row->nama_karyawan . ' — ' . $row->jabatan_karyawan . ' (' . $row->email . ')') . '"'
+                . ' data-jenis="' . $attr($row->jenis) . '"'
+                . ' data-mulai="' . $attr($row->tanggal_mulai) . '"'
+                . ' data-selesai="' . $attr($row->tanggal_selesai) . '"'
+                . ' data-alasan="' . $attr($row->alasan) . '"'
+                . ' data-status="' . $attr($row->status) . '"><i class="fas fa-edit"></i></button> '
+                . '<form method="post" action="' . site_url('admin/izin/delete/' . urlencode($row->id_izin)) . '" style="display:inline" onsubmit="return confirm(\'Hapus pengajuan izin/cuti/sakit ini?\');">'
+                . csrf_field_html() . '<button type="submit" class="btn btn-sm btn-danger" title="Hapus"><i class="fas fa-trash"></i></button></form>';
             $data[] = array($req['start'] + $i + 1, e($row->nama_karyawan) . '<br><small class="text-muted">' . e($row->jabatan_karyawan) . ' &middot; ' . e($row->email) . '</small>', e($row->jenis),
                 tgl_id($row->tanggal_mulai) . ' s/d ' . tgl_id($row->tanggal_selesai),
-                e($row->alasan), e($row->status), $aksi);
+                e($row->alasan), badge_status_pengajuan($row->status),
+                '<span class="text-nowrap">' . $aksi . '</span>');
         }
         dt_respond($req, $total, $filtered, $data);
     }
@@ -105,7 +118,7 @@ class Izin extends CI_Controller
             return;
         }
         $row = $this->Model_izin->selectdata($id);
-        if ($row) {
+        if ($row && $row->status === 'Pending') {
             $this->Model_izin->updatedata(array('status' => 'Disetujui', 'updated_at' => date('Y-m-d H:i:s')), $id);
             $this->Model_audit->log($this->session->userdata('email'), 'Approve Izin', 'ID: ' . $id . ' User: ' . $row->email);
             $this->session->set_flashdata('message', '<div class="alert alert-success">Pengajuan disetujui.</div>');
@@ -120,10 +133,62 @@ class Izin extends CI_Controller
             return;
         }
         $row = $this->Model_izin->selectdata($id);
-        if ($row) {
+        if ($row && $row->status === 'Pending') {
             $this->Model_izin->updatedata(array('status' => 'Ditolak', 'updated_at' => date('Y-m-d H:i:s')), $id);
             $this->Model_audit->log($this->session->userdata('email'), 'Reject Izin', 'ID: ' . $id . ' User: ' . $row->email);
             $this->session->set_flashdata('message', '<div class="alert alert-warning">Pengajuan ditolak.</div>');
+        }
+        redirect(site_url('admin/izin'));
+    }
+
+    // Edit pengajuan izin/cuti/sakit: jenis, tanggal, alasan, status.
+    // Berlaku untuk semua status; rekap membaca status Disetujui secara
+    // langsung, jadi perubahan status/tanggal otomatis ikut di rekap.
+    public function edit($id)
+    {
+        if (strtoupper($this->input->method()) !== 'POST') {
+            show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405);
+            return;
+        }
+        $row = $this->Model_izin->selectdata($id);
+        $jenis = trim((string) $this->input->post('jenis'));
+        $mulai = trim((string) $this->input->post('tanggal_mulai'));
+        $selesai = trim((string) $this->input->post('tanggal_selesai'));
+        $alasan = trim((string) $this->input->post('alasan'));
+        $status = (string) $this->input->post('status');
+        $tgl_mulai = DateTime::createFromFormat('Y-m-d', $mulai);
+        $tgl_selesai = DateTime::createFromFormat('Y-m-d', $selesai);
+        if (!$row || !in_array($jenis, array('Izin', 'Cuti', 'Sakit'), true)
+            || !$tgl_mulai || !$tgl_selesai || $tgl_selesai < $tgl_mulai
+            || !in_array($status, array('Pending', 'Disetujui', 'Ditolak'), true)) {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger">Data pengajuan izin/cuti/sakit tidak valid. Periksa jenis, tanggal, dan status.</div>');
+            redirect(site_url('admin/izin'));
+            return;
+        }
+        $this->Model_izin->updatedata(array(
+            'jenis' => $jenis,
+            'tanggal_mulai' => $mulai,
+            'tanggal_selesai' => $selesai,
+            'alasan' => $alasan,
+            'status' => $status,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ), $id);
+        $this->Model_audit->log($this->session->userdata('email'), 'Edit Izin', 'ID: ' . $id . ' User: ' . $row->email . ' Status: ' . $status);
+        $this->session->set_flashdata('message', '<div class="alert alert-success">Pengajuan izin/cuti/sakit berhasil diubah.</div>');
+        redirect(site_url('admin/izin'));
+    }
+
+    public function delete($id)
+    {
+        if (strtoupper($this->input->method()) !== 'POST') {
+            show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405);
+            return;
+        }
+        $row = $this->Model_izin->selectdata($id);
+        if ($row) {
+            $this->Model_izin->deletedata($id);
+            $this->Model_audit->log($this->session->userdata('email'), 'Hapus Izin', 'ID: ' . $id . ' User: ' . $row->email);
+            $this->session->set_flashdata('message', '<div class="alert alert-success">Pengajuan izin/cuti/sakit berhasil dihapus.</div>');
         }
         redirect(site_url('admin/izin'));
     }

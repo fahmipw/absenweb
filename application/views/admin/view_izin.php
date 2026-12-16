@@ -19,6 +19,46 @@
     <tbody></tbody>
 </table>
 </div>
+
+<!-- Modal edit pengajuan: satu modal dipakai semua baris (data dari tombol edit). -->
+<div class="modal fade" id="editIzin" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document"><div class="modal-content text-left">
+        <form method="post" id="formEditIzin" action="">
+            <?= csrf_field_html() ?>
+            <div class="modal-header"><h5 class="modal-title">Edit Pengajuan Izin / Cuti / Sakit</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Karyawan</label>
+                    <input type="text" class="form-control" id="editIzinKaryawan" readonly></div>
+                <div class="form-group"><label>Jenis</label>
+                    <select name="jenis" id="editIzinJenis" class="form-control" required>
+                        <option value="Izin">Izin</option>
+                        <option value="Cuti">Cuti</option>
+                        <option value="Sakit">Sakit</option>
+                    </select></div>
+                <div class="form-row">
+                    <div class="form-group col-md-6"><label>Tanggal Mulai</label>
+                        <input type="date" name="tanggal_mulai" id="editIzinMulai" class="form-control" required></div>
+                    <div class="form-group col-md-6"><label>Tanggal Selesai</label>
+                        <input type="date" name="tanggal_selesai" id="editIzinSelesai" class="form-control" required></div>
+                </div>
+                <div class="form-group"><label>Alasan</label>
+                    <textarea name="alasan" id="editIzinAlasan" class="form-control" rows="3"></textarea></div>
+                <div class="form-group"><label>Status</label>
+                    <select name="status" id="editIzinStatus" class="form-control" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Disetujui">Disetujui</option>
+                        <option value="Ditolak">Ditolak</option>
+                    </select>
+                    <small class="form-text text-muted">Status Disetujui langsung terhitung di rekap absensi karyawan.</small></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div></div>
+</div>
 <?php $cfg_export = cfg_export_laporan($title, !empty($status) ? 'Pengajuan berstatus ' . $status : 'Seluruh pengajuan izin/cuti/sakit', 'data-izin-' . date('Y-m-d'), 'Filter status: ' . (!empty($status) ? $status : 'Semua status'), '', ':not(:last-child)'); ?>
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
@@ -38,6 +78,19 @@
                 url: '<?= site_url('admin/izin/export_data') ?>',
                 kolomTabel: [0,1,2,3,4,5], extraFn: filterTambahan
             })
+        });
+
+        // Tombol edit per baris (server-side, jadi pakai delegasi event).
+        $('#dataTable').on('click', '.btn-edit-izin', function () {
+            var b = $(this);
+            $('#formEditIzin').attr('action', '<?= site_url('admin/izin/edit') ?>/' + encodeURIComponent(b.data('id')));
+            $('#editIzinKaryawan').val(b.data('karyawan'));
+            $('#editIzinJenis').val(b.data('jenis'));
+            $('#editIzinMulai').val(b.data('mulai'));
+            $('#editIzinSelesai').val(b.data('selesai'));
+            $('#editIzinAlasan').val(b.data('alasan'));
+            $('#editIzinStatus').val(b.data('status'));
+            $('#editIzin').modal('show');
         });
     });
 </script>
