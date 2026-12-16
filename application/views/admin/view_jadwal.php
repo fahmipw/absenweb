@@ -160,17 +160,37 @@
 </table>
 </div>
 
-<form action="" method="get" class="form-inline mb-3">
-    <label class="mr-2">Bulan</label>
-    <select name="bulan" class="form-control mr-2">
-        <?php for ($i = 1; $i <= 12; $i++): ?>
-            <option value="<?= $i ?>" <?= $i == $bulan ? 'selected' : '' ?>><?= bulan($i) ?></option>
-        <?php endfor; ?>
-    </select>
-    <label class="mr-2">Tahun</label>
-    <input type="number" name="tahun" class="form-control mr-2" value="<?= e($tahun) ?>" style="width:110px">
-    <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Filter</button>
+<form action="" method="get" class="mb-3">
+    <div class="form-row align-items-end">
+        <div class="form-group col-md-4 col-sm-12 mb-2">
+            <label for="filter-nama-jadwal">Nama Karyawan</label>
+            <select name="email" id="filter-nama-jadwal" class="form-control">
+                <option value="">Semua Karyawan</option>
+                <?php foreach ($karyawan as $u): ?>
+                    <option value="<?= e($u->email) ?>" <?= $u->email === $filter_email ? 'selected' : '' ?>><?= e($u->nama_lengkap) ?><?php if (!empty($u->jabatan)): ?> — <?= e($u->jabatan) ?><?php endif; ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="form-group col-md-2 col-6 mb-2">
+            <label for="filter-bulan-jadwal">Bulan</label>
+            <select name="bulan" id="filter-bulan-jadwal" class="form-control">
+                <?php for ($i = 1; $i <= 12; $i++): ?>
+                    <option value="<?= $i ?>" <?= $i == $bulan ? 'selected' : '' ?>><?= bulan($i) ?></option>
+                <?php endfor; ?>
+            </select>
+        </div>
+        <div class="form-group col-md-2 col-6 mb-2">
+            <label for="filter-tahun-jadwal">Tahun</label>
+            <input type="number" name="tahun" id="filter-tahun-jadwal" class="form-control" value="<?= e($tahun) ?>">
+        </div>
+        <div class="form-group col-md-4 col-12 mb-2">
+            <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Filter</button>
+            <a href="<?= site_url('admin/jadwal') ?>" class="btn btn-secondary"><i class="fas fa-undo"></i> Reset Filter</a>
+        </div>
+    </div>
 </form>
+
+<h6 class="font-weight-bold judul-tabel-jadwal">Jadwal Karyawan — <?= e(bulan($bulan) . ' ' . $tahun) ?><?php if ($filter_nama !== ''): ?> <small class="text-muted font-weight-normal">(<?= e($filter_nama) ?>)</small><?php endif; ?></h6>
 
 <div class="table-responsive">
 <table class="table table-sm table-bordered table-striped" id="dataTable" width="100%">
@@ -195,11 +215,11 @@
         });
     });
 </script>
-<?php $cfg_export = cfg_export_laporan($title, bulan($bulan) . ' ' . $tahun, 'jadwal-shift-' . $tahun . '-' . sprintf('%02d', $bulan), 'Filter periode: ' . bulan($bulan) . ' ' . $tahun, '', ':not(:last-child)'); ?>
+<?php $cfg_export = cfg_export_laporan($title, bulan($bulan) . ' ' . $tahun, 'jadwal-shift-' . $tahun . '-' . sprintf('%02d', $bulan), 'Filter periode: ' . bulan($bulan) . ' ' . $tahun . ($filter_nama !== '' ? ' · Nama: ' . $filter_nama : ' · Nama: Semua Karyawan'), '', ':not(:last-child)'); ?>
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {
-        var filterTambahan = function (d) { d.bulan = <?= (int) $bulan ?>; d.tahun = <?= (int) $tahun ?>; };
+        var filterTambahan = function (d) { d.bulan = <?= (int) $bulan ?>; d.tahun = <?= (int) $tahun ?>; d.email = <?= json_encode($filter_email) ?>; };
         $('#dataTable').DataTable({
             serverSide: true, processing: true, pageLength: 10,
             lengthMenu: [10, 25, 50, 100],

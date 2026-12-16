@@ -53,6 +53,7 @@
 		</div>
 	</div>
 	<button class="btn btn-primary" type="submit"><i class="fa fa-search" aria-hidden="true"></i> Filter</button>
+	<a href="<?= site_url('admin/absen/rekap') ?>" class="btn btn-secondary"><i class="fas fa-undo"></i> Reset Filter</a>
 </form>
 
 <hr>

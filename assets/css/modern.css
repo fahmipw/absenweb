@@ -430,3 +430,6 @@ footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!
   .toolbar-tambah{justify-content:center}
   .toolbar-filter .form-control{flex:1;width:auto;min-width:0}
 }
+
+/* Judul di atas tabel Jadwal Karyawan */
+.judul-tabel-jadwal{color:#155e75;border-left:4px solid var(--aksen);padding:.35rem .75rem;margin:0 0 .75rem;background:var(--aksen-lembut);border-radius:0 .4rem .4rem 0}

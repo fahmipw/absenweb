@@ -37,6 +37,11 @@ class Jadwal extends CI_Controller
         $data['bulan'] = $bulan;
         $data['tahun'] = $tahun;
         $data['karyawan'] = $this->karyawan();
+        $data['filter_email'] = $this->filter_email(isset($_GET['email']) ? $_GET['email'] : '');
+        $data['filter_nama'] = '';
+        foreach ($data['karyawan'] as $u) {
+            if ($u->email === $data['filter_email']) { $data['filter_nama'] = $u->nama_lengkap; break; }
+        }
         $data['shift'] = $this->Model_shift->get_shift(true);
         // Baris jadwal dimuat server-side lewat datatable() per bulan terpilih.
         $data['tukar'] = $this->Model_shift->get_tukar();
@@ -54,7 +59,18 @@ class Jadwal extends CI_Controller
         return array($awal, date('Y-m-t', strtotime($awal)));
     }
 
-    private function jadwal_query($search, $awal, $akhir)
+    // Filter nama: hanya email karyawan yang valid, selain itu semua.
+    private function filter_email($email)
+    {
+        $email = trim((string) $email);
+        if ($email === '') { return ''; }
+        foreach ($this->karyawan() as $u) {
+            if ($u->email === $email) { return $email; }
+        }
+        return '';
+    }
+
+    private function jadwal_query($search, $awal, $akhir, $email = '')
     {
         $this->db->select('jadwal_karyawan.*, shift_kerja.nama AS nama_shift, shift_kerja.jam_mulai, shift_kerja.jam_selesai, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
         $this->db->from('jadwal_karyawan');
@@ -63,6 +79,7 @@ class Jadwal extends CI_Controller
         $this->db->join('login', 'login.email = jadwal_karyawan.email', 'inner');
         $this->db->where('jadwal_karyawan.tanggal >=', $awal);
         $this->db->where('jadwal_karyawan.tanggal <=', $akhir);
+        if ($email !== '') { $this->db->where('jadwal_karyawan.email', $email); }
         dt_search(array("DATE_FORMAT(jadwal_karyawan.tanggal, '%d/%m/%Y')",
             'jadwal_karyawan.email', 'login.nama_lengkap', 'shift_kerja.nama'), $search);
     }
@@ -78,11 +95,12 @@ class Jadwal extends CI_Controller
     {
         $req = dt_request();
         list($awal, $akhir) = $this->jadwal_periode();
-        $this->jadwal_query('', $awal, $akhir);
+        $email = $this->filter_email($this->input->post('email'));
+        $this->jadwal_query('', $awal, $akhir, $email);
         $total = $this->db->count_all_results();
-        $this->jadwal_query($req['search'], $awal, $akhir);
+        $this->jadwal_query($req['search'], $awal, $akhir, $email);
         $filtered = $this->db->count_all_results();
-        $this->jadwal_query($req['search'], $awal, $akhir);
+        $this->jadwal_query($req['search'], $awal, $akhir, $email);
         dt_order($this->jadwal_order_map(), $req, array(array('jadwal_karyawan.tanggal', 'asc'), array('login.nama_lengkap', 'asc')));
         $this->db->limit($req['length'], $req['start']);
         $rows = $this->db->get()->result();
@@ -107,7 +125,8 @@ class Jadwal extends CI_Controller
     {
         $req = dt_request();
         list($awal, $akhir) = $this->jadwal_periode();
-        $this->jadwal_query($req['search'], $awal, $akhir);
+        $email = $this->filter_email($this->input->post('email'));
+        $this->jadwal_query($req['search'], $awal, $akhir, $email);
         dt_order($this->jadwal_order_map(), $req, array(array('jadwal_karyawan.tanggal', 'asc'), array('login.nama_lengkap', 'asc')));
         $rows = $this->db->get()->result();
         $out = array();
@@ -118,8 +137,12 @@ class Jadwal extends CI_Controller
                 $row->nama_shift,
                 substr((string) $row->jam_mulai, 0, 5) . '–' . substr((string) $row->jam_selesai, 0, 5));
         }
+        $keterangan = count($out) . ' jadwal karyawan';
+        if ($email !== '' && !empty($rows)) {
+            $keterangan .= ' — ' . $rows[0]->nama_karyawan;
+        }
         dt_export_respond(array('Tanggal', 'Hari', 'Nama Karyawan', 'Shift', 'Jam'),
-            $out, count($out) . ' jadwal karyawan');
+            $out, $keterangan);
     }
 
     // Penetapan massal: karyawan terpilih x rentang tanggal x satu shift.
