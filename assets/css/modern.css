@@ -433,3 +433,20 @@ footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!
 
 /* Judul di atas tabel Jadwal Karyawan */
 .judul-tabel-jadwal{color:#155e75;border-left:4px solid var(--aksen);padding:.35rem .75rem;margin:0 0 .75rem;background:var(--aksen-lembut);border-radius:0 .4rem .4rem 0}
+
+/* Pagination DataTables: terbaca & tidak tumpang tindih di HP/desktop */
+div.dataTables_wrapper div.dataTables_paginate ul.pagination{flex-wrap:wrap;gap:.3rem;justify-content:flex-end}
+div.dataTables_wrapper div.dataTables_paginate .page-item{flex:0 0 auto!important;padding:0!important;margin:0!important}
+div.dataTables_wrapper div.dataTables_paginate .page-link{margin:0;min-width:2.5rem;text-align:center;
+  padding:.45rem .65rem;font-weight:700;border:1px solid var(--garis);color:var(--aksen);background:#fff;white-space:nowrap}
+div.dataTables_wrapper div.dataTables_paginate .page-item.disabled .page-link{color:#94a3b8;background:#f1f5f9}
+@media(max-width:767.98px){
+  div.dataTables_wrapper div.dataTables_info{text-align:center;white-space:normal;padding-top:.75rem}
+  div.dataTables_wrapper div.dataTables_paginate{margin-top:.6rem;text-align:center}
+  div.dataTables_wrapper div.dataTables_paginate ul.pagination{justify-content:center!important;gap:.35rem;margin:0}
+  div.dataTables_wrapper div.dataTables_paginate .page-item{flex:0 0 auto}
+  div.dataTables_wrapper div.dataTables_paginate .page-link{font-size:.9rem;padding:.5rem .7rem;border-radius:.55rem!important}
+  div.dataTables_wrapper div.dataTables_length,
+  div.dataTables_wrapper div.dataTables_filter{text-align:center}
+  div.dataTables_wrapper div.dataTables_filter input{max-width:calc(100vw - 9rem)}
+}
