@@ -82,13 +82,13 @@
     </a>
     <div id="grup_pengajuan" class="collapse <?= in_array($content, $grup_pengajuan) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_izin") ? "active" : "" ?>" href="<?= site_url('admin/izin'); ?>">
-            <i class="fas fa-fw fa-calendar-check mr-2"></i>Izin / Cuti / Sakit<?php if ($pending_notif['izin'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['izin'] ?></span><?php endif; ?>
+            <i class="fas fa-fw fa-calendar-check mr-2"></i><span>Izin / Cuti / Sakit</span><?php if ($pending_notif['izin'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['izin'] ?></span><?php endif; ?>
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_lembur") ? "active" : "" ?>" href="<?= site_url('admin/lembur'); ?>">
-            <i class="fas fa-fw fa-business-time mr-2"></i>Lembur<?php if ($pending_notif['lembur'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['lembur'] ?></span><?php endif; ?>
+            <i class="fas fa-fw fa-business-time mr-2"></i><span>Lembur</span><?php if ($pending_notif['lembur'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['lembur'] ?></span><?php endif; ?>
         </a>
         <a class="nav-link py-2 pl-2 pr-3 text-white-50" href="<?= site_url('admin/jadwal'); ?>#pengajuan-tukar-shift">
-            <i class="fas fa-fw fa-exchange-alt mr-2"></i>Tukar Shift<?php if ($pending_notif['tukar_shift'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['tukar_shift'] ?></span><?php endif; ?>
+            <i class="fas fa-fw fa-exchange-alt mr-2"></i><span>Tukar Shift</span><?php if ($pending_notif['tukar_shift'] > 0): ?><span class="badge-notif"><?= (int) $pending_notif['tukar_shift'] ?></span><?php endif; ?>
         </a>
     </div>
 </li>

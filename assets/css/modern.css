@@ -200,10 +200,12 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 
 /* ---------- Badge notif pengajuan ---------- */
 .sidebar .nav-link{display:flex;align-items:center;gap:.35rem}
-.sidebar .nav-link>span:first-of-type{flex:1 1 auto}
-.badge-notif{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
-  min-width:1.3rem;height:1.3rem;padding:0 .32rem;margin-left:auto;border-radius:999px;
-  background:#dc2626;color:#fff;font-size:.7rem;font-weight:900;line-height:1}
+.sidebar .nav-link>span:first-of-type:not(.badge-notif){flex:1 1 auto}
+.sidebar .nav-link .badge-notif{display:inline-flex!important;flex:0 0 auto!important;font-size:.7rem!important}
+.badge-notif{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-width:1.25rem;height:1.25rem;padding:0 .3rem;margin-left:auto;border-radius:999px;
+  background:#dc2626;color:#fff;font-size:.7rem;font-weight:900;line-height:1;text-align:center;
+  font-variant-numeric:tabular-nums}
 .sidebar .nav-link[data-toggle="collapse"]::after{margin-left:.45rem;flex:0 0 auto}
 .sidebar .nav-item .collapse .nav-link{padding-right:.6rem!important}
 

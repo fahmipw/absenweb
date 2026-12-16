@@ -21,7 +21,7 @@
 <!-- Custom styles for this template-->
 <link href="<?= asset_url(); ?>css/sb-admin-2.css" rel="stylesheet">
 
-<link href="<?= asset_url(); ?>css/modern.css?v=1.5.27" rel="stylesheet">
+<link href="<?= asset_url(); ?>css/modern.css?v=1.5.28" rel="stylesheet">
 
 <!-- Bootstrap core JavaScript-->
 <script src="<?= asset_url(); ?>vendor/jquery/jquery.js"></script>
@@ -52,8 +52,4 @@
         white-space: nowrap;
     }
 
-    .badge-notif {
-        zoom: 80%;
-        border-radius: 8px;
-    }
 </style>

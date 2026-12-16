@@ -68,10 +68,6 @@
         }
     }
 
-    .badge-notif {
-        zoom: 80%;
-        border-radius: 8px;
-    }
 
     .sidebar .nav-item.active > .nav-link,
     .sidebar .nav-item .collapse .nav-link.active {
@@ -194,4 +190,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<link href="<?= asset_url(); ?>css/modern.css?v=1.5.27" rel="stylesheet">
+<link href="<?= asset_url(); ?>css/modern.css?v=1.5.28" rel="stylesheet">
