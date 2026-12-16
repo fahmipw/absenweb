@@ -11,7 +11,7 @@
             <div class="row">
                 <div class="col-md-3 form-group">
                     <label>Karyawan (centang yang dipilih)</label>
-                    <input type="text" class="form-control mb-2 cari-karyawan" data-target="daftar-jadwal" placeholder="Cari nama karyawan...">
+                    <input type="text" class="form-control mb-2 cari-karyawan" data-target="daftar-jadwal" placeholder="Cari nama/jabatan karyawan...">
                     <div class="border rounded p-2" id="daftar-jadwal" style="max-height:180px; overflow-y:auto;">
                         <div class="form-check border-bottom pb-1 mb-1">
                             <input type="checkbox" class="form-check-input pilih-semua" data-target="daftar-jadwal" id="semua-jadwal">
@@ -20,7 +20,7 @@
                         <?php foreach ($karyawan as $u): ?>
                             <div class="form-check item-karyawan">
                                 <input type="checkbox" class="form-check-input" name="emails[]" value="<?= e($u->email) ?>" id="karyawan-jadwal-<?= e(md5($u->email)) ?>">
-                                <label class="form-check-label" for="karyawan-jadwal-<?= e(md5($u->email)) ?>"><?= e($u->nama_lengkap) ?></label>
+                                <label class="form-check-label" for="karyawan-jadwal-<?= e(md5($u->email)) ?>"><?= e($u->nama_lengkap) ?><?php if (!empty($u->jabatan)): ?> <small class="text-muted">&mdash; <?= e($u->jabatan) ?></small><?php endif; ?></label>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -57,7 +57,7 @@
             <div class="row">
                 <div class="col-md-3 form-group">
                     <label>Karyawan (centang yang dipilih)</label>
-                    <input type="text" class="form-control mb-2 cari-karyawan" data-target="daftar-hapus" placeholder="Cari nama karyawan...">
+                    <input type="text" class="form-control mb-2 cari-karyawan" data-target="daftar-hapus" placeholder="Cari nama/jabatan karyawan...">
                     <div class="border rounded p-2" id="daftar-hapus" style="max-height:180px; overflow-y:auto;">
                         <div class="form-check border-bottom pb-1 mb-1">
                             <input type="checkbox" class="form-check-input pilih-semua" data-target="daftar-hapus" id="semua-hapus">
@@ -66,7 +66,7 @@
                         <?php foreach ($karyawan as $u): ?>
                             <div class="form-check item-karyawan">
                                 <input type="checkbox" class="form-check-input" name="emails[]" value="<?= e($u->email) ?>" id="karyawan-hapus-<?= e(md5($u->email)) ?>">
-                                <label class="form-check-label" for="karyawan-hapus-<?= e(md5($u->email)) ?>"><?= e($u->nama_lengkap) ?></label>
+                                <label class="form-check-label" for="karyawan-hapus-<?= e(md5($u->email)) ?>"><?= e($u->nama_lengkap) ?><?php if (!empty($u->jabatan)): ?> <small class="text-muted">&mdash; <?= e($u->jabatan) ?></small><?php endif; ?></label>
                             </div>
                         <?php endforeach; ?>
                     </div>

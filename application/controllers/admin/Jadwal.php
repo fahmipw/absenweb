@@ -21,9 +21,11 @@ class Jadwal extends CI_Controller
     private function karyawan()
     {
         $semua = $this->model_login->getdata();
-        return array_values(array_filter($semua, function ($u) {
+        $karyawan = array_values(array_filter($semua, function ($u) {
             return !in_array(strtolower((string) $u->level), array('admin', 'superadmin'), true);
         }));
+        usort($karyawan, function ($a, $b) { return strcasecmp((string) $a->nama_lengkap, (string) $b->nama_lengkap); });
+        return $karyawan;
     }
 
     public function index()
@@ -54,10 +56,11 @@ class Jadwal extends CI_Controller
 
     private function jadwal_query($search, $awal, $akhir)
     {
-        $this->db->select('jadwal_karyawan.*, shift_kerja.nama AS nama_shift, shift_kerja.jam_mulai, shift_kerja.jam_selesai, login.nama_lengkap AS nama_karyawan');
+        $this->db->select('jadwal_karyawan.*, shift_kerja.nama AS nama_shift, shift_kerja.jam_mulai, shift_kerja.jam_selesai, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
         $this->db->from('jadwal_karyawan');
         $this->db->join('shift_kerja', 'shift_kerja.id = jadwal_karyawan.shift_id', 'left');
-        $this->db->join('login', 'login.email = jadwal_karyawan.email', 'left');
+        // Inner join: baris jadwal yatim (pengguna sudah dihapus) tidak tampil.
+        $this->db->join('login', 'login.email = jadwal_karyawan.email', 'inner');
         $this->db->where('jadwal_karyawan.tanggal >=', $awal);
         $this->db->where('jadwal_karyawan.tanggal <=', $akhir);
         dt_search(array("DATE_FORMAT(jadwal_karyawan.tanggal, '%d/%m/%Y')",
@@ -89,7 +92,7 @@ class Jadwal extends CI_Controller
             $data[] = array(
                 tgl_id($row->tanggal),
                 e(hari((int) date('N', strtotime($row->tanggal)))),
-                e(($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email)),
+                e($row->nama_karyawan) . '<br><small class="text-muted">' . e($row->jabatan_karyawan) . ' &middot; ' . e($row->email) . '</small>',
                 e($row->nama_shift),
                 e(substr((string) $row->jam_mulai, 0, 5)) . '–' . e(substr((string) $row->jam_selesai, 0, 5)),
                 '<form method="post" action="' . site_url('admin/jadwal/delete/' . (int) $row->id) . '" style="display:inline" onsubmit="return confirm(\'Hapus jadwal ini?\');">'

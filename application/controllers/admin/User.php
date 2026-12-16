@@ -389,6 +389,14 @@ class User extends CI_Controller
 			$this->tolak('Tidak bisa menghapus admin terakhir. Buat akun admin lain dulu sebelum menghapus admin ini.');
 			return;
 		}
+		// Bersihkan data terkait agar menu lain (jadwal/izin/lembur/tukar
+		// shift) tidak menyisakan baris yatim atas nama pengguna terhapus.
+		// Tabel absen sudah ON DELETE CASCADE, sisanya dibersihkan manual.
+		foreach (array('jadwal_karyawan', 'pengajuan_izin', 'lembur', 'tukar_shift') as $tabel) {
+			if ($this->db->table_exists($tabel)) {
+				$this->db->where('email', $id)->delete($tabel);
+			}
+		}
 		$this->model_login->deletedata($id);
 
 		$this->session->set_flashdata('user_message', '<script>Swal.fire("Berhasil", "Data berhasil dihapus", "success");</script>');
