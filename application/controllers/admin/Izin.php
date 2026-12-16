@@ -30,13 +30,14 @@ class Izin extends CI_Controller
     // ---------- DataTables server-side: Izin/Cuti/Sakit ----------
     private function izin_query($search, $status)
     {
-        $this->db->select('pengajuan_izin.*, login.nama_lengkap AS nama_karyawan');
+        $this->db->select('pengajuan_izin.*, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
         $this->db->from('pengajuan_izin');
-        $this->db->join('login', 'login.email = pengajuan_izin.email', 'left');
+        // Inner join: baris izin yatim (pengguna sudah dihapus) tidak tampil.
+        $this->db->join('login', 'login.email = pengajuan_izin.email', 'inner');
         if (in_array($status, array('Pending', 'Disetujui', 'Ditolak'), true)) {
             $this->db->where('pengajuan_izin.status', $status);
         }
-        dt_search(array('pengajuan_izin.email', 'login.nama_lengkap',
+        dt_search(array('pengajuan_izin.email', 'login.nama_lengkap', 'login.jabatan',
             'pengajuan_izin.jenis',
             "DATE_FORMAT(pengajuan_izin.tanggal_mulai, '%d/%m/%Y')",
             "DATE_FORMAT(pengajuan_izin.tanggal_selesai, '%d/%m/%Y')",
@@ -45,7 +46,7 @@ class Izin extends CI_Controller
 
     private function izin_order_map()
     {
-        return array(1 => 'pengajuan_izin.email', 2 => 'pengajuan_izin.jenis',
+        return array(1 => 'login.nama_lengkap', 2 => 'pengajuan_izin.jenis',
             3 => 'pengajuan_izin.tanggal_mulai', 4 => 'pengajuan_izin.alasan',
             5 => 'pengajuan_izin.status');
     }
@@ -73,7 +74,7 @@ class Izin extends CI_Controller
             } else {
                 $aksi = '-';
             }
-            $data[] = array($req['start'] + $i + 1, e($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email), e($row->jenis),
+            $data[] = array($req['start'] + $i + 1, e($row->nama_karyawan) . '<br><small class="text-muted">' . e($row->jabatan_karyawan) . ' &middot; ' . e($row->email) . '</small>', e($row->jenis),
                 tgl_id($row->tanggal_mulai) . ' s/d ' . tgl_id($row->tanggal_selesai),
                 e($row->alasan), e($row->status), $aksi);
         }
@@ -89,7 +90,7 @@ class Izin extends CI_Controller
         $rows = $this->db->get()->result();
         $out = array();
         foreach ($rows as $i => $row) {
-            $out[] = array($i + 1, $row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email, $row->jenis,
+            $out[] = array($i + 1, $row->nama_karyawan, $row->jenis,
                 tgl_id($row->tanggal_mulai) . ' s/d ' . tgl_id($row->tanggal_selesai),
                 $row->alasan, $row->status);
         }

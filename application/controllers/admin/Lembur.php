@@ -30,14 +30,15 @@ class Lembur extends CI_Controller
     // ---------- DataTables server-side: Lembur ----------
     private function lembur_query($search, $status)
     {
-        $this->db->select('lembur.*, login.nama_lengkap AS nama_karyawan');
+        $this->db->select('lembur.*, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
         $this->db->from('lembur');
-        $this->db->join('login', 'login.email = lembur.email', 'left');
+        // Inner join: baris lembur yatim (pengguna sudah dihapus) tidak tampil.
+        $this->db->join('login', 'login.email = lembur.email', 'inner');
         if (in_array($status, array('Pending', 'Disetujui', 'Ditolak'), true)) {
             $this->db->where('lembur.status', $status);
         }
         dt_search(array("DATE_FORMAT(lembur.tanggal, '%d/%m/%Y')",
-            'lembur.email', 'login.nama_lengkap', 'lembur.jenis',
+            'lembur.email', 'login.nama_lengkap', 'login.jabatan', 'lembur.jenis',
             "DATE_FORMAT(lembur.jam_mulai, '%d/%m/%Y %H:%i')",
             "DATE_FORMAT(lembur.jam_selesai, '%d/%m/%Y %H:%i')",
             'lembur.alasan', 'lembur.status'), $search);
@@ -77,7 +78,7 @@ class Lembur extends CI_Controller
                 . csrf_field_html()
                 . '<button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="fas fa-trash"></i></button></form>';
             $data[] = array(tgl_id($row->tanggal),
-                e(($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email)),
+                e($row->nama_karyawan) . '<br><small class="text-muted">' . e($row->jabatan_karyawan) . ' &middot; ' . e($row->email) . '</small>',
                 e($row->jenis), tgl_id($row->jam_mulai, true), tgl_id($row->jam_selesai, true),
                 e(format_menit($row->durasi_menit)), e($row->alasan), e($row->status), $aksi);
         }
@@ -94,7 +95,7 @@ class Lembur extends CI_Controller
         $out = array();
         foreach ($rows as $row) {
             $out[] = array(tgl_id($row->tanggal),
-                ($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email),
+                $row->nama_karyawan,
                 $row->jenis, tgl_id($row->jam_mulai, true), tgl_id($row->jam_selesai, true),
                 format_menit($row->durasi_menit), $row->alasan, $row->status);
         }

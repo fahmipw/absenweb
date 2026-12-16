@@ -75,7 +75,10 @@ class Home extends CI_Controller {
         $data['company_kop_atas'] = $kop['kopAtas'];
         $data['company_email'] = $kop['email'];
         $data['company_logo_url'] = logo_perusahaan_url();
-        $data['pending_izin'] = $this->Model_izin->countdataby(array('status' => 'Pending'));
+        // Hanya izin milik pengguna yang masih ada (baris yatim tidak dihitung).
+        $data['pending_izin'] = $this->db->table_exists('pengajuan_izin')
+            ? (int) $this->db->from('pengajuan_izin')->join('login', 'login.email = pengajuan_izin.email', 'inner')
+                ->where('pengajuan_izin.status', 'Pending')->count_all_results() : 0;
         $secret = $this->config->item('absensi_barcode_secret', 'absensi');
         $data['secret_belum_diganti'] = empty($secret) || $secret === 'GANTI-DENGAN-SECRET-ACAK-ANDA';
         if (empty($secret)) {
@@ -93,9 +96,11 @@ class Home extends CI_Controller {
             ? (int) round($data['total_hadir_hari_ini'] * 100 / $data['totalkaryawan']) : 0;
         $data['izin_hari_ini'] = 0;
         if ($this->db->table_exists('pengajuan_izin')) {
-            $data['izin_hari_ini'] = (int) $this->db->where('status', 'Disetujui')
-                ->where('tanggal_mulai <=', $today)->where('tanggal_selesai >=', $today)
-                ->count_all_results('pengajuan_izin');
+            $data['izin_hari_ini'] = (int) $this->db->from('pengajuan_izin')
+                ->join('login', 'login.email = pengajuan_izin.email', 'inner')
+                ->where('pengajuan_izin.status', 'Disetujui')
+                ->where('pengajuan_izin.tanggal_mulai <=', $today)->where('pengajuan_izin.tanggal_selesai >=', $today)
+                ->count_all_results();
         }
         $data['pending'] = hitung_pengajuan_pending();
 
@@ -120,24 +125,27 @@ class Home extends CI_Controller {
         // Pengajuan menunggu terbaru (izin, lembur, tukar shift).
         $menunggu = array();
         if ($this->db->table_exists('pengajuan_izin')) {
-            $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
-            foreach ($this->db->get('pengajuan_izin')->result() as $row) {
+            $this->db->select('pengajuan_izin.*')->from('pengajuan_izin')->join('login', 'login.email = pengajuan_izin.email', 'inner')
+                ->where('pengajuan_izin.status', 'Pending')->order_by('pengajuan_izin.created_at', 'desc')->limit(5);
+            foreach ($this->db->get()->result() as $row) {
                 $menunggu[] = array('jenis' => $row->jenis, 'email' => $row->email,
                     'tanggal' => $row->tanggal_mulai, 'dibuat' => $row->created_at,
                     'url' => site_url('admin/izin'));
             }
         }
         if ($this->db->table_exists('lembur')) {
-            $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
-            foreach ($this->db->get('lembur')->result() as $row) {
+            $this->db->select('lembur.*')->from('lembur')->join('login', 'login.email = lembur.email', 'inner')
+                ->where('lembur.status', 'Pending')->order_by('lembur.created_at', 'desc')->limit(5);
+            foreach ($this->db->get()->result() as $row) {
                 $menunggu[] = array('jenis' => 'Lembur', 'email' => $row->email,
                     'tanggal' => $row->tanggal, 'dibuat' => $row->created_at,
                     'url' => site_url('admin/lembur'));
             }
         }
         if ($this->db->table_exists('tukar_shift')) {
-            $this->db->where('status', 'Pending')->order_by('created_at', 'desc')->limit(5);
-            foreach ($this->db->get('tukar_shift')->result() as $row) {
+            $this->db->select('tukar_shift.*')->from('tukar_shift')->join('login', 'login.email = tukar_shift.email', 'inner')
+                ->where('tukar_shift.status', 'Pending')->order_by('tukar_shift.created_at', 'desc')->limit(5);
+            foreach ($this->db->get()->result() as $row) {
                 $menunggu[] = array('jenis' => 'Tukar Shift', 'email' => $row->email,
                     'tanggal' => $row->tanggal, 'dibuat' => $row->created_at,
                     'url' => site_url('admin/jadwal'));

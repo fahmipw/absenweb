@@ -97,7 +97,7 @@
     <tbody>
         <?php foreach ($tukar as $row): ?>
         <tr>
-            <td><?= e(getnama($row->email)) ?></td>
+            <td><?= e($row->nama_karyawan) ?><br><small class="text-muted"><?= e($row->jabatan_karyawan) ?> &middot; <?= e($row->email) ?></small></td>
             <td data-order="<?= e($row->tanggal) ?>"><?= tgl_id($row->tanggal) ?></td>
             <td><?= e($row->nama_shift_baru) ?></td>
             <td><?= e($row->alasan) ?></td>
@@ -115,7 +115,7 @@
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
                             <div class="modal-body">
                                 <div class="form-group"><label>Karyawan</label>
-                                    <input type="text" class="form-control" value="<?= e(getnama($row->email)) ?>" readonly></div>
+                                    <input type="text" class="form-control" value="<?= e($row->nama_karyawan) ?> — <?= e($row->jabatan_karyawan) ?> (<?= e($row->email) ?>)" readonly></div>
                                 <div class="form-group"><label>Tanggal</label>
                                     <input type="date" name="tanggal" class="form-control" value="<?= e($row->tanggal) ?>" required></div>
                                 <div class="form-group"><label>Shift Tujuan</label>

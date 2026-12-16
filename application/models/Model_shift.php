@@ -268,9 +268,11 @@ class Model_shift extends CI_Model
     // ---------- Tukar shift ----------
     public function get_tukar($where = array())
     {
-        $this->db->select('tukar_shift.*, shift_kerja.nama AS nama_shift_baru');
+        $this->db->select('tukar_shift.*, shift_kerja.nama AS nama_shift_baru, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
         $this->db->from('tukar_shift');
         $this->db->join('shift_kerja', 'shift_kerja.id = tukar_shift.shift_id_baru', 'left');
+        // Inner join: baris tukar shift yatim (pengguna sudah dihapus) tidak tampil.
+        $this->db->join('login', 'login.email = tukar_shift.email', 'inner');
         if (!empty($where)) { $this->db->where($where); }
         $this->db->order_by('tukar_shift.created_at', 'desc');
         return $this->db->get()->result();

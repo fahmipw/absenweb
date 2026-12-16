@@ -41,7 +41,11 @@ function hitung_pengajuan_pending() {
     $peta = array('izin' => 'pengajuan_izin', 'lembur' => 'lembur', 'tukar_shift' => 'tukar_shift');
     foreach ($peta as $kunci => $tabel) {
         if ($ci->db->table_exists($tabel)) {
-            $hasil[$kunci] = (int) $ci->db->where('status', 'Pending')->count_all_results($tabel);
+            // Hanya hitung pengajuan milik pengguna yang masih ada,
+            // agar badge sama dengan daftar yang tampil (baris yatim tidak dihitung).
+            $hasil[$kunci] = (int) $ci->db->from($tabel)
+                ->join('login', 'login.email = ' . $tabel . '.email', 'inner')
+                ->where($tabel . '.status', 'Pending')->count_all_results();
         }
     }
     $hasil['total'] = $hasil['izin'] + $hasil['lembur'] + $hasil['tukar_shift'];
