@@ -130,15 +130,15 @@
                 <ul class="list-group list-aktivitas">
                     <?php foreach ($absen_terbaru as $ab): ?>
                     <li class="list-group-item d-flex align-items-center">
-                        <span class="avatar-awal mr-3"><?= e(strtoupper(substr(getnama($ab->email), 0, 1))) ?></span>
+                        <span class="avatar-awal mr-3"><?= e(strtoupper(substr($ab->nama_karyawan, 0, 1))) ?></span>
                         <div class="flex-grow-1">
-                            <strong><?= e(getnama($ab->email)) ?></strong>
+                            <strong><?= e($ab->nama_karyawan) ?></strong>
                             <?php if ($ab->checkinout === 'In'): ?>
                                 <span class="badge badge-success ml-1">Check In</span>
                             <?php else: ?>
                                 <span class="badge badge-info ml-1">Check Out</span>
                             <?php endif; ?>
-                            <div class="small text-muted"><i class="fas fa-briefcase mr-1"></i><?= e(getjabatan($ab->email) ?: '-') ?></div>
+                            <div class="small text-muted"><i class="fas fa-briefcase mr-1"></i><?= e(!empty($ab->jabatan_karyawan) ? $ab->jabatan_karyawan : '-') ?> &middot; <?= e($ab->email) ?></div>
                             <div class="small text-muted"><?= tgl_id($ab->waktu, true) ?><?= !empty($ab->status_absen) ? ' &middot; ' . e($ab->status_absen) : '' ?></div>
                         </div>
                     </li>

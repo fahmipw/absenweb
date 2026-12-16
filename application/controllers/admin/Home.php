@@ -26,9 +26,8 @@ class Home extends CI_Controller {
 		$data['totalkaryawan'] = $this->model_login->countdata();
         $data['rowuser'] = $this->model_login->selectdata($this->session->userdata('email'));
         $today = date('Y-m-d');
-        $today_absen = $this->model_absen->getdataby([
-            'DATE(waktu)' => $today,
-        ]);
+        // Hanya absen milik pengguna yang masih ada (baris yatim tidak dihitung).
+        $today_absen = $this->absen_pengguna_ada(array('DATE(absen.waktu)' => $today));
         $today_checkin = array_filter($today_absen, function ($row) { return $row->checkinout == 'In'; });
         $today_checkout = array_filter($today_absen, function ($row) { return $row->checkinout == 'Out'; });
         $today_checkin_by_user = array();
@@ -54,8 +53,8 @@ class Home extends CI_Controller {
             }
         }
         $data['tidak_hadir'] = max(0, $data['totalkaryawan'] - $data['total_hadir_hari_ini']);
-        $data['grafik_absensi'] = $this->model_absen->getdataby(['DATE(waktu) >=' => date('Y-m-01')]);
-        $data['absensi_lokasi'] = $this->model_absen->getdataby(['latitude !=' => '', 'longitude !=' => '']);
+        $data['grafik_absensi'] = $this->absen_pengguna_ada(array('DATE(absen.waktu) >=' => date('Y-m-01')));
+        $data['absensi_lokasi'] = $this->absen_pengguna_ada(array('absen.latitude !=' => '', 'absen.longitude !=' => ''));
         $monthly = array_fill(0, 12, 0);
         foreach ($data['grafik_absensi'] as $row) {
             $month = (int) date('m', strtotime($row->waktu)) - 1;
@@ -108,11 +107,12 @@ class Home extends CI_Controller {
         $grafik_label = array(); $grafik_data = array();
         $mulai7 = date('Y-m-d', strtotime('-6 day'));
         $per_hari = array();
-        $this->db->select('DATE(waktu) AS tgl, COUNT(DISTINCT email) AS jml');
+        $this->db->select('DATE(absen.waktu) AS tgl, COUNT(DISTINCT absen.email) AS jml');
         $this->db->from('absen');
-        $this->db->where('checkinout', 'In');
-        $this->db->where('DATE(waktu) >=', $mulai7);
-        $this->db->group_by('DATE(waktu)');
+        $this->db->join('login', 'login.email = absen.email', 'inner');
+        $this->db->where('absen.checkinout', 'In');
+        $this->db->where('DATE(absen.waktu) >=', $mulai7);
+        $this->db->group_by('DATE(absen.waktu)');
         foreach ($this->db->get()->result() as $row) { $per_hari[$row->tgl] = (int) $row->jml; }
         for ($i = 6; $i >= 0; $i--) {
             $tgl = date('Y-m-d', strtotime('-' . $i . ' day'));
@@ -154,12 +154,28 @@ class Home extends CI_Controller {
         usort($menunggu, function ($a, $b) { return strcmp((string) $b['dibuat'], (string) $a['dibuat']); });
         $data['pengajuan_menunggu'] = array_slice($menunggu, 0, 5);
 
-        // Aktivitas absen terbaru.
-        $this->db->order_by('waktu', 'desc')->limit(8);
-        $data['absen_terbaru'] = $this->db->get('absen')->result();
+        // Aktivitas absen terbaru (pengguna yang masih ada saja).
+        $this->db->select('absen.*, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
+        $this->db->from('absen');
+        $this->db->join('login', 'login.email = absen.email', 'inner');
+        $this->db->order_by('absen.waktu', 'desc')->limit(8);
+        $data['absen_terbaru'] = $this->db->get()->result();
 		$data['content'] = 'view_index';
 		$data['title'] = 'Dashboard';
 		$this->load->view('admin/template', $data);
+	}
+
+	// Baris absen milik pengguna yang masih ada saja; baris yatim
+	// (pengguna sudah dihapus, FK tidak terpasang di database lama)
+	// tidak ikut hitungan Dashboard.
+	private function absen_pengguna_ada($where)
+	{
+		$this->db->select('absen.*');
+		$this->db->from('absen');
+		$this->db->join('login', 'login.email = absen.email', 'inner');
+		$this->db->where($where);
+		$this->db->order_by('absen.waktu', 'desc');
+		return $this->db->get()->result();
 	}
 
 	public function ganti_password()

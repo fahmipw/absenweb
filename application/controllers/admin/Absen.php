@@ -65,7 +65,8 @@ class Absen extends CI_Controller
     {
         $this->db->select('absen.*, login.nama_lengkap AS nama_karyawan, login.jabatan AS jabatan_karyawan');
         $this->db->from('absen');
-        $this->db->join('login', 'login.email = absen.email', 'left');
+        // Inner join: baris absen yatim (pengguna sudah dihapus) tidak tampil.
+        $this->db->join('login', 'login.email = absen.email', 'inner');
         dt_search(array('absen.id_absen', 'absen.email', 'login.nama_lengkap',
             'login.jabatan', "DATE_FORMAT(absen.waktu, '%d/%m/%Y %H:%i')",
             'absen.checkinout', 'absen.barcode_code', 'absen.status_absen',
@@ -97,7 +98,7 @@ class Absen extends CI_Controller
             $data[] = array(
                 $req['start'] + $i + 1,
                 e($row->id_absen),
-                e($row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email),
+                e($row->nama_karyawan) . '<br><small class="text-muted">' . e($row->email) . '</small>',
                 e(!empty($row->jabatan_karyawan) ? $row->jabatan_karyawan : '-'),
                 tgl_id($row->waktu, true),
                 $row->checkinout === 'In' ? 'Check In' : ($row->checkinout === 'Out' ? 'Check Out' : e($row->checkinout)),
@@ -122,7 +123,7 @@ class Absen extends CI_Controller
         $out = array();
         foreach ($rows as $i => $row) {
             $out[] = array($i + 1, $row->id_absen,
-                $row->nama_karyawan !== null && $row->nama_karyawan !== '' ? $row->nama_karyawan : $row->email,
+                $row->nama_karyawan,
                 !empty($row->jabatan_karyawan) ? $row->jabatan_karyawan : '-',
                 tgl_id($row->waktu, true),
                 $row->checkinout === 'In' ? 'Check In' : ($row->checkinout === 'Out' ? 'Check Out' : $row->checkinout),
