@@ -3,10 +3,10 @@
     <?= $this->session->flashdata('user_message'); ?>
     <?php $this->session->unset_userdata('user_message'); ?>
 <?php endif; ?>
-<div class="d-flex flex-wrap align-items-end" style="gap:.75rem">
-    <a class="btn btn-primary" href="<?php echo site_url('admin/user/add'); ?>"><i class="fas fa-plus"></i> Tambah Pengguna</a>
-    <div style="min-width:220px;max-width:100%;flex:0 1 280px">
-        <label for="filterJabatan" class="mb-1 font-weight-bold">Filter Jabatan</label>
+<div class="toolbar-tabel">
+    <a class="btn btn-primary toolbar-tambah" href="<?php echo site_url('admin/user/add'); ?>"><i class="fas fa-plus"></i> Tambah Pengguna</a>
+    <div class="toolbar-filter">
+        <label for="filterJabatan"><i class="fas fa-filter"></i> Jabatan</label>
         <select id="filterJabatan" class="form-control">
             <option value="">Semua Jabatan</option>
             <?php foreach (($arr_jabatan ?? array()) as $jabatan): ?>
@@ -15,7 +15,6 @@
         </select>
     </div>
 </div>
-<hr>
 <div class="table-responsive">
     <table id="dataTable" width="100%" cellspacing="0" class="table table-bordered table-striped table-sm nw">
         <thead>
