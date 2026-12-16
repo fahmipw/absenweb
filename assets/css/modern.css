@@ -117,7 +117,11 @@ footer.sticky-footer{background:transparent!important}
 .status-pill{border-radius:999px!important}
 
 /* ---------- Login ---------- */
-body.bg-gradient-danger,body.login-modern{background:linear-gradient(160deg,#082f49 0%,#0a3d52 45%,#0b5563 100%)!important;min-height:100vh}
+body.bg-gradient-danger,body.login-modern{background:linear-gradient(160deg,#082f49 0%,#0a3d52 45%,#0b5563 100%)!important;min-height:100vh;min-height:100dvh}
+/* Form login tepat di tengah vertikal; layar pendek tetap bisa scroll */
+body.login-modern{display:flex;align-items:center}
+body.login-modern>.container{width:100%;padding-top:1.5rem;padding-bottom:1.5rem}
+body.login-modern .card{margin-top:0!important;margin-bottom:0!important}
 .login-modern .card{border-radius:1.4rem!important;overflow:hidden}
 .login-modern .form-control-user{border-radius:.8rem!important;padding:1.15rem 1.1rem;font-size:1rem}
 .login-modern .btn-user{border-radius:.8rem!important;padding:.85rem;font-size:1rem}
@@ -323,7 +327,8 @@ footer.sticky-footer .container{max-width:100%!important;padding-left:1rem;paddi
 
 /* Landing: footer selalu di paling bawah layar */
 .landing-body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-.landing-body main{flex:1 0 auto;width:100%}
+.landing-body main{flex:1 0 auto;width:100%;display:flex;flex-direction:column;justify-content:center}
+.landing-body .hero-landing{margin-bottom:0!important;width:100%}
 .landing-footer{margin-top:auto}
 
 /* Tombol aksi tabel: kecil, rapi, sejajar */
