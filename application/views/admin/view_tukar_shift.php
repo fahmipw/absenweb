@@ -3,8 +3,7 @@
     <?= $this->session->flashdata('message'); ?>
 <?php endif; ?>
 
-<?php $tukar_pending = array_filter($tukar, function ($t) { return $t->status === 'Pending'; }); ?>
-<h6 class="font-weight-bold" id="pengajuan-tukar-shift">Pengajuan Tukar Shift <?= !empty($tukar_pending) ? '<span class="badge badge-warning">' . count($tukar_pending) . ' menunggu</span>' : '' ?></h6>
+<h6 class="font-weight-bold" id="pengajuan-tukar-shift">Pengajuan Tukar Shift</h6>
 <div class="table-responsive mb-4">
 <table class="table table-sm table-bordered table-striped">
     <thead><tr><th>Nama Karyawan</th><th>Tanggal</th><th>Shift Tujuan</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead>
