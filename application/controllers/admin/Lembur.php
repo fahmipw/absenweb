@@ -67,21 +67,20 @@ class Lembur extends CI_Controller
 
         $data = array();
         foreach ($rows as $row) {
-            // Layout Aksi: [Tanggapi ▾] [Hapus]. Dropdown Tanggapi
-            // (Setuju/Tolak) hanya untuk Pending; Hapus tombol terpisah
-            // di kanannya, tersedia untuk semua status.
-            $aksi = '<div class="aksi-pengajuan">';
+            // Layout Aksi: satu dropdown [Tanggapi ▾] berisi Setuju/Tolak
+            // (hanya Pending) dan Hapus untuk semua status.
+            $items = '';
             if ($row->status === 'Pending') {
-                $items = '<form method="post" action="' . site_url('admin/lembur/approve/' . (int) $row->id) . '">'
+                $items .= '<form method="post" action="' . site_url('admin/lembur/approve/' . (int) $row->id) . '">'
                     . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-setuju"><i class="fas fa-check"></i> Setuju</button></form>'
                     . '<form method="post" action="' . site_url('admin/lembur/reject/' . (int) $row->id) . '" onsubmit="return confirm(\'Tolak lembur ini?\');">'
-                    . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-tolak"><i class="fas fa-times"></i> Tolak</button></form>';
-                $aksi .= dropdown_tanggapi($items);
+                    . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-tolak"><i class="fas fa-times"></i> Tolak</button></form>'
+                    . '<div class="dropdown-divider"></div>';
             }
-            $aksi .= '<form method="post" action="' . site_url('admin/lembur/delete/' . (int) $row->id) . '" onsubmit="return confirm(\'Hapus data lembur ini?\');">'
+            $items .= '<form method="post" action="' . site_url('admin/lembur/delete/' . (int) $row->id) . '" onsubmit="return confirm(\'Hapus data lembur ini?\');">'
                 . csrf_field_html()
-                . '<button type="submit" class="btn btn-danger" title="Hapus" aria-label="Hapus"><i class="fas fa-trash"></i></button></form>'
-                . '</div>';
+                . '<button type="submit" class="dropdown-item aksi-hapus"><i class="fas fa-trash"></i> Hapus</button></form>';
+            $aksi = dropdown_tanggapi($items);
             $data[] = array(tgl_id($row->tanggal),
                 e($row->nama_karyawan) . '<br><small class="text-muted">' . e($row->jabatan_karyawan) . ' &middot; ' . e($row->email) . '</small>',
                 e($row->jenis), tgl_id($row->jam_mulai, true), tgl_id($row->jam_selesai, true),

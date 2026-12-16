@@ -397,10 +397,7 @@ footer.sticky-footer .copyright,footer.sticky-footer .copyright span{color:#fff!
   .bootstrap-datetimepicker-widget table td.day{height:2.4rem;line-height:2.4rem;width:2.4rem}
 }
 
-/* Aksi pengajuan: dropdown Tanggapi (Setuju/Tolak) + tombol Edit/Hapus terpisah */
-.aksi-pengajuan{display:inline-flex;align-items:center;gap:.3rem;flex-wrap:nowrap;white-space:nowrap}
-.aksi-pengajuan form{display:inline-flex;margin:0}
-.aksi-pengajuan .btn{margin:0!important}
+/* Aksi pengajuan: satu dropdown Tanggapi (Setuju/Tolak, Edit, Hapus) */
 .aksi-dropdown{display:inline-block}
 .btn-aksi-dropdown{background:#e0f2f7!important;border:1px solid #bae6fd!important;color:#0e7490!important;
   font-weight:800;border-radius:.6rem;padding:.32rem .8rem;min-height:2rem}

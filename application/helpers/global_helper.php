@@ -45,9 +45,9 @@ function badge_status_pengajuan($status) {
     return '<span class="badge ' . $kelas . '">' . e($status) . '</span>';
 }
 
-// Dropdown "Tanggapi" untuk kolom aksi tabel pengajuan: isinya hanya
-// Setuju/Tolak (pengajuan Pending). Edit/Hapus adalah tombol terpisah
-// di sebelah kanannya. $items = HTML item dropdown (form .dropdown-item).
+// Dropdown "Tanggapi" tunggal untuk kolom aksi tabel pengajuan: isinya
+// Setuju/Tolak (pengajuan Pending), Edit, dan Hapus sesuai menu.
+// Tidak ada tombol Edit/Hapus terpisah. $items = HTML item dropdown.
 function dropdown_tanggapi($items) {
     return '<div class="dropdown aksi-dropdown">'
         . '<button type="button" class="btn btn-sm btn-aksi-dropdown dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Tanggapi</button>'

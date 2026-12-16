@@ -103,12 +103,21 @@
             <td><?= e($row->alasan) ?></td>
             <td><?= badge_status_pengajuan($row->status) ?></td>
             <td class="text-nowrap">
-                <div class="aksi-pengajuan">
-                    <button type="button" class="btn btn-warning" title="Edit" aria-label="Edit" data-toggle="modal" data-target="#editTukar<?= (int) $row->id ?>"><i class="fas fa-pen"></i></button>
-                    <form method="post" action="<?= site_url('admin/jadwal/delete_tukar/' . (int) $row->id) ?>" onsubmit="return confirm('Hapus pengajuan tukar shift ini?');">
-                        <?= csrf_field_html() ?><button type="submit" class="btn btn-danger" title="Hapus" aria-label="Hapus"><i class="fas fa-trash"></i></button>
-                    </form>
-                </div>
+                <?php
+                // Satu dropdown [Tanggapi ▾]: Setuju/Tolak (Pending), Edit, Hapus.
+                $items_tukar = '';
+                if ($row->status === 'Pending') {
+                    $items_tukar .= '<form method="post" action="' . site_url('admin/jadwal/approve_tukar/' . (int) $row->id) . '">'
+                        . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-setuju"><i class="fas fa-check"></i> Setuju</button></form>'
+                        . '<form method="post" action="' . site_url('admin/jadwal/reject_tukar/' . (int) $row->id) . '" onsubmit="return confirm(\'Tolak pengajuan tukar shift ini?\');">'
+                        . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-tolak"><i class="fas fa-times"></i> Tolak</button></form>'
+                        . '<div class="dropdown-divider"></div>';
+                }
+                $items_tukar .= '<button type="button" class="dropdown-item" data-toggle="modal" data-target="#editTukar' . (int) $row->id . '"><i class="fas fa-pen"></i> Edit</button>'
+                    . '<form method="post" action="' . site_url('admin/jadwal/delete_tukar/' . (int) $row->id) . '" onsubmit="return confirm(\'Hapus pengajuan tukar shift ini?\');">'
+                    . csrf_field_html() . '<button type="submit" class="dropdown-item aksi-hapus"><i class="fas fa-trash"></i> Hapus</button></form>';
+                echo dropdown_tanggapi($items_tukar);
+                ?>
                 <div class="modal fade" id="editTukar<?= (int) $row->id ?>" tabindex="-1" role="dialog" aria-hidden="true">
                     <div class="modal-dialog" role="document"><div class="modal-content text-left">
                         <form method="post" action="<?= site_url('admin/jadwal/edit_tukar/' . (int) $row->id) ?>">
