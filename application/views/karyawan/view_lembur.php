@@ -14,7 +14,7 @@ rekap setelah disetujui admin.</p>
             <?= csrf_field_html() ?>
             <div class="row">
                 <div class="col-md-3 form-group"><label>Tanggal</label>
-                    <input type="date" name="tanggal" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
+                    <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal" class="form-control" required value="<?= date('d/m/Y') ?>"></div>
                 <div class="col-md-2 form-group"><label>Jam Mulai</label>
                     <input type="time" name="jam_mulai" class="form-control" required></div>
                 <div class="col-md-2 form-group"><label>Jam Selesai</label>

@@ -35,8 +35,8 @@ class Izin extends CI_Controller
     {
         $email = $this->session->userdata('email');
         $jenis = trim($this->input->post('jenis'));
-        $mulai = trim($this->input->post('tanggal_mulai'));
-        $selesai = trim($this->input->post('tanggal_selesai'));
+        $mulai = parse_tanggal_input($this->input->post('tanggal_mulai'));
+        $selesai = parse_tanggal_input($this->input->post('tanggal_selesai'));
         $alasan = trim($this->input->post('alasan'));
 
         if (empty($jenis) || empty($mulai) || empty($selesai)) {

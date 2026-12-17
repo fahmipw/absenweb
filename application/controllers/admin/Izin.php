@@ -81,8 +81,8 @@ class Izin extends CI_Controller
                 . ' data-id="' . $attr($row->id_izin) . '"'
                 . ' data-karyawan="' . $attr($row->nama_karyawan . ' — ' . $row->jabatan_karyawan . ' (' . $row->email . ')') . '"'
                 . ' data-jenis="' . $attr($row->jenis) . '"'
-                . ' data-mulai="' . $attr($row->tanggal_mulai) . '"'
-                . ' data-selesai="' . $attr($row->tanggal_selesai) . '"'
+                . ' data-mulai="' . $attr(tgl_id($row->tanggal_mulai)) . '"'
+                . ' data-selesai="' . $attr(tgl_id($row->tanggal_selesai)) . '"'
                 . ' data-alasan="' . $attr($row->alasan) . '"'
                 . ' data-status="' . $attr($row->status) . '"><i class="fas fa-pen"></i> Edit</button>'
                 . '<form method="post" action="' . site_url('admin/izin/delete/' . urlencode($row->id_izin)) . '" onsubmit="return confirm(\'Hapus pengajuan izin/cuti/sakit ini?\');">'
@@ -154,8 +154,8 @@ class Izin extends CI_Controller
         }
         $row = $this->Model_izin->selectdata($id);
         $jenis = trim((string) $this->input->post('jenis'));
-        $mulai = trim((string) $this->input->post('tanggal_mulai'));
-        $selesai = trim((string) $this->input->post('tanggal_selesai'));
+        $mulai = parse_tanggal_input($this->input->post('tanggal_mulai'));
+        $selesai = parse_tanggal_input($this->input->post('tanggal_selesai'));
         $alasan = trim((string) $this->input->post('alasan'));
         $status = (string) $this->input->post('status');
         $tgl_mulai = DateTime::createFromFormat('Y-m-d', $mulai);

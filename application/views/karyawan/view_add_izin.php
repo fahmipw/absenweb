@@ -16,11 +16,11 @@
     </div>
     <div class="form-group">
         <label>Tanggal Mulai</label>
-        <input type="date" name="tanggal_mulai" class="form-control" required>
+        <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal_mulai" class="form-control" required>
     </div>
     <div class="form-group">
         <label>Tanggal Selesai</label>
-        <input type="date" name="tanggal_selesai" class="form-control" required>
+        <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal_selesai" class="form-control" required>
     </div>
     <div class="form-group">
         <label>Alasan</label>

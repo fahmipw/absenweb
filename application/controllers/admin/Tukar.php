@@ -76,7 +76,7 @@ class Tukar extends CI_Controller
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
         $row = $this->Model_shift->select_tukar($id);
-        $tanggal = trim((string) $this->input->post('tanggal'));
+        $tanggal = parse_tanggal_input($this->input->post('tanggal'));
         $shift_id = (int) $this->input->post('shift_id_baru');
         $alasan = trim((string) $this->input->post('alasan'));
         $status = (string) $this->input->post('status');

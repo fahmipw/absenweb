@@ -10,7 +10,7 @@
             <?= csrf_field_html() ?>
             <div class="row">
                 <div class="col-md-3 form-group"><label>Tanggal</label>
-                    <input type="date" name="tanggal" class="form-control" required></div>
+                    <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal" class="form-control" required></div>
                 <div class="col-md-3 form-group"><label>Shift Tujuan</label>
                     <select name="shift_id_baru" class="form-control" required>
                         <?php foreach ($shift as $s): ?>
@@ -49,7 +49,7 @@
                                         <button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
                                     <div class="modal-body">
                                         <div class="form-group"><label>Tanggal</label>
-                                            <input type="date" name="tanggal" class="form-control" value="<?= e($row->tanggal) ?>" required></div>
+                                            <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal" class="form-control" value="<?= e(tgl_id($row->tanggal)) ?>" required></div>
                                         <div class="form-group"><label>Shift Tujuan</label>
                                             <select name="shift_id_baru" class="form-control" required>
                                                 <?php foreach ($shift as $sh): ?>

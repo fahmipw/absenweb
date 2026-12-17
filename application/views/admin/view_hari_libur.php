@@ -35,7 +35,7 @@ Check In di hari libur tercatat sebagai lembur hari libur.</p>
             <?= csrf_field_html() ?>
             <div class="row">
                 <div class="col-md-3 form-group"><label>Tanggal</label>
-                    <input type="date" name="tanggal" class="form-control" required></div>
+                    <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal" class="form-control" required></div>
                 <div class="col-md-7 form-group"><label>Nama Hari Libur</label>
                     <input type="text" name="nama" class="form-control" required placeholder="mis. Hari Raya Idul Fitri"></div>
                 <div class="col-md-2 form-group"><label>&nbsp;</label>

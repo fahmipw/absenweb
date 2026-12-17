@@ -24,6 +24,17 @@ function tgl_id($nilai, $dengan_jam = false) {
     return date($dengan_jam ? 'd/m/Y H:i' : 'd/m/Y', $ts);
 }
 
+// Baca tanggal dari form format Indonesia dd/mm/yyyy (format lama
+// yyyy-mm-dd tetap diterima) -> 'Y-m-d', atau '' bila tidak valid.
+function parse_tanggal_input($nilai) {
+    $nilai = trim((string) $nilai);
+    foreach (array('d/m/Y', 'Y-m-d') as $format) {
+        $dt = DateTime::createFromFormat('!' . $format, $nilai);
+        if ($dt && $dt->format($format) === $nilai) { return $dt->format('Y-m-d'); }
+    }
+    return '';
+}
+
 // Sapaan menurut jam server (WIB mengikuti timezone aplikasi).
 function sapaan_waktu() {
     $jam = (int) date('G');

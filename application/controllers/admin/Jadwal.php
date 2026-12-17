@@ -151,8 +151,8 @@ class Jadwal extends CI_Controller
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
         $emails = $this->input->post('emails');
         $shift_id = (int) $this->input->post('shift_id');
-        $mulai = trim((string) $this->input->post('tanggal_mulai'));
-        $selesai = trim((string) $this->input->post('tanggal_selesai'));
+        $mulai = parse_tanggal_input($this->input->post('tanggal_mulai'));
+        $selesai = parse_tanggal_input($this->input->post('tanggal_selesai'));
         $lewati_libur = (bool) $this->input->post('lewati_libur');
 
         $valid_user = array();
@@ -192,8 +192,8 @@ class Jadwal extends CI_Controller
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
         $emails = $this->input->post('emails');
-        $mulai = trim((string) $this->input->post('tanggal_mulai'));
-        $selesai = trim((string) $this->input->post('tanggal_selesai'));
+        $mulai = parse_tanggal_input($this->input->post('tanggal_mulai'));
+        $selesai = parse_tanggal_input($this->input->post('tanggal_selesai'));
         $hanya_libur = (bool) $this->input->post('hanya_libur');
 
         $valid_user = array();

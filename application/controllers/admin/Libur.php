@@ -30,7 +30,7 @@ class Libur extends CI_Controller
     public function save()
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
-        $tanggal = trim((string) $this->input->post('tanggal'));
+        $tanggal = parse_tanggal_input($this->input->post('tanggal'));
         $nama = trim((string) $this->input->post('nama'));
         if (!DateTime::createFromFormat('Y-m-d', $tanggal) || $nama === '') {
             $this->session->set_flashdata('message', '<div class="alert alert-danger">Tanggal dan nama hari libur wajib diisi dengan benar.</div>');

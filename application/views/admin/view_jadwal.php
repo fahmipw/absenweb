@@ -38,9 +38,9 @@
                     </div>
                 </div>
                 <div class="col-md-2 form-group"><label>Tanggal Mulai</label>
-                    <input type="date" name="tanggal_mulai" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
+                    <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal_mulai" class="form-control" required value="<?= date('d/m/Y') ?>"></div>
                 <div class="col-md-2 form-group"><label>Tanggal Selesai</label>
-                    <input type="date" name="tanggal_selesai" class="form-control" required value="<?= date('Y-m-d', strtotime('+6 day')) ?>"></div>
+                    <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal_selesai" class="form-control" required value="<?= date('d/m/Y', strtotime('+6 day')) ?>"></div>
                 <div class="col-md-2 form-group"><label>&nbsp;</label>
                     <button type="submit" class="btn btn-primary btn-block">Simpan</button></div>
             </div>
@@ -79,9 +79,9 @@
                     <small class="text-muted d-block mt-2">Centang untuk membatalkan jadwal akhir pekan/libur saja; jadwal hari biasa tidak ikut terhapus.</small>
                 </div>
                 <div class="col-md-2 form-group"><label>Tanggal Mulai</label>
-                    <input type="date" name="tanggal_mulai" class="form-control" required value="<?= date('Y-m-d') ?>"></div>
+                    <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal_mulai" class="form-control" required value="<?= date('d/m/Y') ?>"></div>
                 <div class="col-md-2 form-group"><label>Tanggal Selesai</label>
-                    <input type="date" name="tanggal_selesai" class="form-control" required value="<?= date('Y-m-d', strtotime('+30 day')) ?>"></div>
+                    <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal_selesai" class="form-control" required value="<?= date('d/m/Y', strtotime('+30 day')) ?>"></div>
                 <div class="col-md-2 form-group"><label>&nbsp;</label>
                     <button type="submit" class="btn btn-danger btn-block">Hapus</button></div>
             </div>

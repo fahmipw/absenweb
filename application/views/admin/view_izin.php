@@ -38,9 +38,9 @@
                     </select></div>
                 <div class="form-row">
                     <div class="form-group col-md-6"><label>Tanggal Mulai</label>
-                        <input type="date" name="tanggal_mulai" id="editIzinMulai" class="form-control" required></div>
+                        <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal_mulai" id="editIzinMulai" class="form-control" required></div>
                     <div class="form-group col-md-6"><label>Tanggal Selesai</label>
-                        <input type="date" name="tanggal_selesai" id="editIzinSelesai" class="form-control" required></div>
+                        <input type="text" data-kalender inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" placeholder="dd/mm/yyyy" title="Format tanggal dd/mm/yyyy, contoh 17/12/2026" name="tanggal_selesai" id="editIzinSelesai" class="form-control" required></div>
                 </div>
                 <div class="form-group"><label>Alasan</label>
                     <textarea name="alasan" id="editIzinAlasan" class="form-control" rows="3"></textarea></div>
@@ -59,7 +59,7 @@
         </form>
     </div></div>
 </div>
-<?php $cfg_export = cfg_export_laporan($title, !empty($status) ? 'Pengajuan berstatus ' . $status : 'Seluruh pengajuan izin/cuti/sakit', 'data-izin-' . date('Y-m-d'), 'Filter status: ' . (!empty($status) ? $status : 'Semua status'), '', ':not(:last-child)'); ?>
+<?php $cfg_export = cfg_export_laporan($title, !empty($status) ? 'Pengajuan berstatus ' . $status : 'Seluruh pengajuan izin/cuti/sakit', 'data-izin-' . date('d/m/Y'), 'Filter status: ' . (!empty($status) ? $status : 'Semua status'), '', ':not(:last-child)'); ?>
 <script type="text/javascript">
     window.csrfAbsensi = { name: <?= json_encode($this->security->get_csrf_token_name()) ?>, hash: <?= json_encode($this->security->get_csrf_hash()) ?> };
     $(document).ready(function() {

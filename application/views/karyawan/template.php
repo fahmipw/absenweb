@@ -200,6 +200,7 @@ $ci = &get_instance();
         [150, 400, 800, 1500].forEach(function (ms) { setTimeout(pulihkan, ms); });
     })();
     </script>
+<script src="<?= asset_url(); ?>js/tanggal-lahir-picker.js?v=3"></script>
 </body>
 
 </html>

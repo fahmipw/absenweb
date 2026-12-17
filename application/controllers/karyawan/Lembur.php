@@ -28,7 +28,7 @@ class Lembur extends CI_Controller
     {
         if (strtoupper($this->input->method()) !== 'POST') { show_error('Aksi ini hanya bisa dilakukan melalui formulir (POST).', 405); return; }
         $email = $this->session->userdata('email');
-        $tanggal = trim((string) $this->input->post('tanggal'));
+        $tanggal = parse_tanggal_input($this->input->post('tanggal'));
         $jam_mulai = trim((string) $this->input->post('jam_mulai'));
         $jam_selesai = trim((string) $this->input->post('jam_selesai'));
         $alasan = trim((string) $this->input->post('alasan'));
