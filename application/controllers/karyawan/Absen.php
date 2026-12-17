@@ -207,6 +207,35 @@ class Absen extends CI_Controller
             return;
         }
 
+        // Deteksi perpindahan tidak masuk akal (impossible travel):
+        // bandingkan dengan absen terakhir karyawan yang sama. Lompatan
+        // jauh (>= 5 km) dengan kecepatan tersirat > 900 km/jam pola
+        // khas fake GPS pihak ketiga. Absen pertama tanpa riwayat
+        // tidak ditolak karena ini. Dicatat Suspicious GPS, DITOLAK.
+        $terakhir = $this->db->select('waktu, latitude, longitude')
+            ->from('absen')
+            ->where('email', $email)
+            ->where('latitude IS NOT NULL', null, false)
+            ->where('longitude IS NOT NULL', null, false)
+            ->order_by('waktu', 'desc')
+            ->limit(1)
+            ->get()->row();
+        if ($terakhir && is_numeric($terakhir->latitude) && is_numeric($terakhir->longitude)) {
+            $dLat2 = deg2rad((float) $lat - (float) $terakhir->latitude);
+            $dLon2 = deg2rad((float) $lng - (float) $terakhir->longitude);
+            $a2 = sin($dLat2/2) * sin($dLat2/2) + cos(deg2rad((float) $terakhir->latitude)) * cos(deg2rad((float) $lat)) * sin($dLon2/2) * sin($dLon2/2);
+            $jarak_lompat = $earth_radius * 2 * atan2(sqrt($a2), sqrt(1-$a2));
+            $selang_detik = $now - strtotime($terakhir->waktu);
+            $kecepatan = ($selang_detik > 0) ? ($jarak_lompat / 1000) / ($selang_detik / 3600) : PHP_FLOAT_MAX;
+            if ($jarak_lompat >= 5000 && $kecepatan > 900) {
+                $this->Model_audit->log($email, 'Suspicious GPS', 'impossible travel: lompat ' . round($jarak_lompat / 1000) . 'km dalam ' . max(0, round($selang_detik / 60)) . ' menit (' . round($kecepatan) . ' km/jam) dari absen terakhir');
+                $this->output->set_content_type('application/json');
+                $this->output->set_status_header(400);
+                echo json_encode(['status' => 'error', 'message' => 'Absen ditolak: lokasi terdeteksi tidak wajar (potensi fake GPS). Matikan aplikasi lokasi palsu, aktifkan GPS, lalu coba lagi di tempat terbuka!']);
+                return;
+            }
+        }
+
         if ($distance > $allowed_radius) {
             $this->output->set_content_type('application/json');
             $this->output->set_status_header(400);

@@ -179,8 +179,11 @@ ke grup chat; tampilkan hanya di layar kantor.
 - **Audit Log:** aktivitas penting tercatat otomatis, termasuk deteksi
   fake GPS dan perubahan lokasi absensi. Admin melihatnya di menu
   Audit. Scan absen yang terdeteksi fake GPS (akurasi GPS sangat
-  buruk di atas 150 meter, atau koordinat persis di titik kantor)
-  **ditolak** dan tercatat sebagai Suspicious GPS; karyawan diminta
+  buruk di atas 150 meter, koordinat persis di titik kantor, atau
+  perpindahan lokasi tidak masuk akal dibanding absen terakhirnya
+  — lompatan jauh dalam waktu singkat, kecepatan tersirat di atas
+  900 km/jam) **ditolak** dan tercatat sebagai Suspicious GPS;
+  karyawan diminta
   mematikan aplikasi lokasi palsu dan mencoba lagi di tempat terbuka.
 - **Pengaturan** (menu **Sistem > Pengaturan**): nama perusahaan,
   nama brand, kop surat + logo, lokasi absensi (titik kantor +
