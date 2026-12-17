@@ -456,7 +456,9 @@ $config['csrf_token_name'] = 'csrf_test_name';
 $config['csrf_cookie_name'] = 'csrf_cookie_name';
 $config['csrf_expire'] = 7200;
 $config['csrf_regenerate'] = FALSE;
-$config['csrf_exclude_uris'] = array();
+// API REST aplikasi Flutter memakai Bearer token, bukan cookie sesi,
+// jadi tidak memakai token CSRF form web.
+$config['csrf_exclude_uris'] = array('api/login', 'api/logout', 'api/absen', 'api/izin', 'api/lembur', 'api/tukar_shift');
 
 /*
 |--------------------------------------------------------------------------

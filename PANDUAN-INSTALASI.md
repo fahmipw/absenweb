@@ -319,3 +319,16 @@ dipakai — tidak perlu import SQL migrasi manual:
 File `update-v1.6.0-email.sql` tetap disertakan hanya sebagai cadangan
 untuk instalasi lama yang belum pernah membuka versi baru sama sekali;
 bila migrasi otomatis sudah berjalan, file itu tidak perlu diimport.
+
+
+## Aplikasi Flutter + API REST
+
+Paket ini termasuk aplikasi Flutter native karyawan (folder
+`aplikasi-flutter/` di ZIP: file APK siap install, source code, dan
+`PANDUAN-APLIKASI-FLUTTER.md`). Server sudah menyediakan API REST
+(Bearer token dari `POST api/login`, berlaku 30 hari) untuk login,
+dashboard, absen, riwayat, dan pengajuan. Tabel `api_tokens` dibuat
+otomatis saat API pertama dipakai. Pastikan server memakai HTTPS agar
+kamera, GPS, dan token aman. Validasi absen dari aplikasi sama persis
+dengan web: QR harian, radius GPS, wajib jaringan kantor, dan deteksi
+fake GPS berlapis termasuk mock location native Android (`gps_mock`).

@@ -200,3 +200,20 @@ CREATE TABLE IF NOT EXISTS `tukar_shift` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 COMMIT;
+
+
+-- ------------------------------------------------------------
+-- Tabel token API aplikasi Flutter (hash token saja yang disimpan)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `api_tokens` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `email` varchar(191) NOT NULL,
+  `token_hash` char(64) NOT NULL,
+  `device` varchar(191) DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `last_used_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_api_token_hash` (`token_hash`),
+  KEY `idx_api_token_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
