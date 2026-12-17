@@ -85,6 +85,21 @@
             </div>
         </div>
 
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-wifi mr-1"></i> Jaringan Kantor</h6></div>
+            <div class="card-body">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="wajib_jaringan_kantor" id="wajib_jaringan_kantor" value="1"<?= !empty($wajib_jaringan_kantor) ? ' checked' : '' ?>>
+                    <label class="form-check-label font-weight-bold" for="wajib_jaringan_kantor">Wajib jaringan kantor</label>
+                </div>
+                <small class="form-text text-muted mb-3">Bila aktif, absen hanya diterima dari IP publik kantor di bawah ini — karyawan harus tersambung Wi-Fi kantor, di luar itu ditolak. IP publik kantor sebaiknya statis; bila IP berubah, daftar ini harus diperbarui. IP Anda saat ini: <strong><?= e($ip_saat_ini) ?></strong> (buka halaman ini dari Wi-Fi kantor untuk melihat IP kantor).</small>
+                <div class="form-group mb-0">
+                    <label for="ip_kantor">IP Publik Kantor (satu per baris)</label>
+                    <textarea class="form-control form-control-sm" name="ip_kantor" id="ip_kantor" rows="3" placeholder="cth. 103.168.190.8"><?= e($ip_kantor) ?></textarea>
+                </div>
+            </div>
+        </div>
+
         <div class="card shadow">
             <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-clock mr-1"></i> Jam Kerja</h6></div>
             <div class="card-body">

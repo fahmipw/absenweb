@@ -87,6 +87,24 @@ class Absen extends CI_Controller
         $this->load->model('model_absen');
         $this->model_absen->ensure_absen_columns();
 
+        // Wajib jaringan kantor (bila diaktifkan admin): absen hanya
+        // dari IP publik kantor terdaftar. IP dibaca dari REMOTE_ADDR
+        // saja, header proxy tidak dipercaya. Di mode demo dilewati.
+        $demo = function_exists('demo_mode') && demo_mode();
+        if (!$demo && $this->config->item('absensi_wajib_jaringan_kantor', 'absensi')) {
+            $ip = ip_pengunjung();
+            $daftar_ip = daftar_ip_kantor_dari_teks($this->config->item('absensi_ip_kantor', 'absensi'));
+            if (!in_array($ip, $daftar_ip, true)) {
+                $this->load->model('Model_audit');
+                $this->Model_audit->log($email, 'Absen Ditolak Jaringan',
+                    'ip=' . $ip . ' tidak terdaftar sebagai IP kantor, scan ditolak');
+                $this->output->set_content_type('application/json');
+                $this->output->set_status_header(400);
+                echo json_encode(['status' => 'error', 'message' => 'Absen ditolak: Anda tidak tersambung ke jaringan kantor. Sambungkan HP ke Wi-Fi kantor, lalu coba lagi!']);
+                return;
+            }
+        }
+
         // Validasi logika absen: hanya In/Out yang diterima.
         if (!in_array($checkinout, array('In', 'Out'), true)) {
             $this->output->set_content_type('application/json');

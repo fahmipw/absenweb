@@ -177,6 +177,8 @@ function simpan_config_absensi($override) {
         'absensi_office_lng' => $ci->config->item('absensi_office_lng', 'absensi'),
         'absensi_max_radius_m' => $ci->config->item('absensi_max_radius_m', 'absensi'),
         'absensi_work_start' => $ci->config->item('absensi_work_start', 'absensi') ?: '08:00:00',
+        'absensi_wajib_jaringan_kantor' => (bool) $ci->config->item('absensi_wajib_jaringan_kantor', 'absensi'),
+        'absensi_ip_kantor' => (string) $ci->config->item('absensi_ip_kantor', 'absensi'),
         'absensi_barcode_secret' => $ci->config->item('absensi_barcode_secret', 'absensi') ?: 'GANTI-DENGAN-SECRET-ACAK-ANDA',
     );
     if ($nilai['absensi_office_lat'] === NULL || $nilai['absensi_office_lat'] === '') { $nilai['absensi_office_lat'] = -6.175392; }
@@ -186,6 +188,9 @@ function simpan_config_absensi($override) {
     $nilai['absensi_office_lng'] = (float) $nilai['absensi_office_lng'];
     $nilai['absensi_max_radius_m'] = (int) $nilai['absensi_max_radius_m'];
     foreach ($override as $kunci => $isi) { $nilai[$kunci] = $isi; }
+    $nilai['absensi_wajib_jaringan_kantor'] = !empty($nilai['absensi_wajib_jaringan_kantor']);
+    $nilai['absensi_ip_kantor'] = implode(', ', daftar_ip_kantor_dari_teks(
+        isset($nilai['absensi_ip_kantor']) ? $nilai['absensi_ip_kantor'] : ''));
     $content = "<?php\n";
     $content .= "defined('BASEPATH') OR exit('No direct script access allowed');\n\n";
     $content .= "// Pengaturan aplikasi absensi. Diubah lewat menu Sistem > Pengaturan.\n";
@@ -193,7 +198,32 @@ function simpan_config_absensi($override) {
     foreach ($nilai as $kunci => $isi) {
         $content .= "\$config['" . $kunci . "'] = " . var_export($isi, true) . ";\n";
     }
-    return file_put_contents(APPPATH . 'config/absensi.php', $content, LOCK_EX) !== false;
+    $ok = file_put_contents(APPPATH . 'config/absensi.php', $content, LOCK_EX) !== false;
+    if ($ok && function_exists('opcache_invalidate')) {
+        @opcache_invalidate(APPPATH . 'config/absensi.php', true);
+    }
+    return $ok;
+}
+
+// Daftar IP publik kantor dari teks config/form (dipisah koma,
+// titik koma, atau baris baru). Hanya IP valid yang dikembalikan.
+function daftar_ip_kantor_dari_teks($teks) {
+    $hasil = array();
+    foreach (preg_split('/[\s,;]+/', trim((string) $teks)) as $ip) {
+        $ip = trim($ip);
+        if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP) && !in_array($ip, $hasil, true)) {
+            $hasil[] = $ip;
+        }
+    }
+    return $hasil;
+}
+
+// IP pengunjung dari REMOTE_ADDR saja (header proxy seperti
+// X-Forwarded-For sengaja tidak dipercaya, bisa dipalsukan).
+function ip_pengunjung() {
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? trim((string) $_SERVER['REMOTE_ADDR']) : '';
+    if (stripos($ip, '::ffff:') === 0) { $ip = substr($ip, 7); }
+    return $ip;
 }
 
 // Konfigurasi kop surat export seragam untuk semua laporan admin:

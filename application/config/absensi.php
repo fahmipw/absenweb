@@ -46,6 +46,14 @@ $config['absensi_max_radius_m'] = 100;
 // dicatat sebagai terlambat.
 $config['absensi_work_start'] = '08:00:00';
 
+// Wajib jaringan kantor: bila TRUE, absen hanya diterima dari IP
+// publik kantor pada daftar di bawah (karyawan harus tersambung
+// Wi-Fi kantor). Default FALSE (mati). IP publik kantor sebaiknya
+// statis; bila berubah-ubah, admin harus memperbarui daftarnya.
+// Diatur admin lewat menu Sistem > Pengaturan.
+$config['absensi_wajib_jaringan_kantor'] = FALSE;
+$config['absensi_ip_kantor'] = '';
+
 // Secret pembuat kode QR/barcode harian.
 // WAJIB diganti dengan teks acak panjang milik Anda sendiri, contoh:
 // 'xK9#mQ2$vL8pR4nW7zT1bY6cH3jF5sD0a'

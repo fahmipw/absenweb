@@ -39,6 +39,10 @@ class Pengaturan extends CI_Controller
         if ($data['office_radius'] === NULL || $data['office_radius'] === '') { $data['office_radius'] = 100; }
         $work_start = (string) ($this->config->item('absensi_work_start', 'absensi') ?: '08:00:00');
         $data['work_start'] = substr($work_start, 0, 5);
+        $data['wajib_jaringan_kantor'] = (bool) $this->config->item('absensi_wajib_jaringan_kantor', 'absensi');
+        $data['ip_kantor'] = implode("\n", daftar_ip_kantor_dari_teks(
+            $this->config->item('absensi_ip_kantor', 'absensi')));
+        $data['ip_saat_ini'] = ip_pengunjung();
         $data['content'] = 'view_pengaturan';
         $data['title'] = 'Pengaturan';
         $this->load->view('admin/template', $data);
@@ -55,6 +59,10 @@ class Pengaturan extends CI_Controller
         $lng = trim((string) $this->input->post('office_lng'));
         $radius = trim((string) $this->input->post('office_radius'));
         $work_start = trim((string) $this->input->post('work_start'));
+        $wajib_jaringan = (bool) $this->input->post('wajib_jaringan_kantor');
+        $ip_kantor_teks = trim((string) $this->input->post('ip_kantor'));
+        $ip_kantor = daftar_ip_kantor_dari_teks($ip_kantor_teks);
+        $ip_mentah = array_filter(preg_split('/[\s,;]+/', $ip_kantor_teks));
 
         $gagal = '';
         if ($company_name === '' || mb_strlen($company_name) > 150) {
@@ -71,6 +79,10 @@ class Pengaturan extends CI_Controller
             $gagal = 'Latitude, longitude, dan radius harus angka yang valid (radius 1–100.000 meter).';
         } elseif (!preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $work_start)) {
             $gagal = 'Jam mulai kerja harus format jam yang valid, mis. 08:00.';
+        } elseif (count($ip_mentah) !== count($ip_kantor) || count($ip_kantor) > 20) {
+            $gagal = 'Daftar IP kantor harus berisi alamat IP yang valid (maksimal 20 IP), satu per baris.';
+        } elseif ($wajib_jaringan && empty($ip_kantor)) {
+            $gagal = 'Wajib jaringan kantor aktif: isi minimal satu IP publik kantor.';
         }
         if ($gagal !== '') {
             $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">' . e($gagal) . '</div>');
@@ -123,6 +135,8 @@ class Pengaturan extends CI_Controller
             'absensi_office_lng' => (float) $lng,
             'absensi_max_radius_m' => (int) $radius,
             'absensi_work_start' => $work_start,
+            'absensi_wajib_jaringan_kantor' => $wajib_jaringan,
+            'absensi_ip_kantor' => implode(', ', $ip_kantor),
         ))) {
             if ($file_baru !== '') { @unlink($file_baru); }
             $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">Gagal menyimpan pengaturan. Periksa permission file application/config/absensi.php.</div>');
@@ -137,7 +151,8 @@ class Pengaturan extends CI_Controller
         $this->Model_audit->log($this->session->userdata('email'), 'Update Pengaturan',
             'perusahaan=' . $company_name . ', brand=' . $brand_name
             . ', radius=' . (int) $radius . 'm, jam_mulai=' . substr($work_start, 0, 5)
-            . ', logo=' . ($logo_baru !== '' ? 'ada' : 'tidak ada'));
+            . ', logo=' . ($logo_baru !== '' ? 'ada' : 'tidak ada')
+            . ', wajib_jaringan_kantor=' . ($wajib_jaringan ? 'aktif (' . count($ip_kantor) . ' IP)' : 'mati'));
         $this->session->set_flashdata('message', '<div class="alert alert-success" role="alert">Pengaturan berhasil disimpan.</div>');
         redirect(site_url('admin/pengaturan'));
     }

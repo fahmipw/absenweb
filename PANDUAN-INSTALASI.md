@@ -192,10 +192,18 @@ ke grup chat; tampilkan hanya di layar kantor.
   mematikan aplikasi lokasi palsu dan mencoba lagi di tempat terbuka.
 - **Pengaturan** (menu **Sistem > Pengaturan**): nama perusahaan,
   nama brand, kop surat + logo, lokasi absensi (titik kantor +
-  radius, lengkap dengan peta), dan jam mulai kerja bisa diubah
-  admin langsung dari web, tanpa mengedit file config. Secret
-  barcode sengaja tidak ditampilkan di sana — ganti hanya lewat
-  file config.
+  radius, lengkap dengan peta), jam mulai kerja, dan wajib jaringan
+  kantor bisa diubah admin langsung dari web, tanpa mengedit file
+  config. Secret barcode sengaja tidak ditampilkan di sana — ganti
+  hanya lewat file config.
+- **Wajib jaringan kantor** (opsional, default mati): bila diaktifkan
+  di Pengaturan, absen hanya diterima dari IP publik kantor yang
+  didaftarkan admin (boleh beberapa IP, satu per baris) — karyawan
+  harus tersambung Wi-Fi kantor, di luar itu absen ditolak dan
+  tercatat di Audit Log. IP publik kantor sebaiknya **statis**;
+  bila IP dari ISP berubah-ubah, admin harus memperbarui daftarnya
+  setiap kali berubah. Halaman Pengaturan menampilkan IP Anda saat
+  ini — buka dari Wi-Fi kantor untuk mengetahui IP kantor.
 
 
 ## 8. Shift, jadwal, hari libur & lembur (v1.2.0)
