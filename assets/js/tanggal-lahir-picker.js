@@ -31,7 +31,7 @@
         format: 'DD/MM/YYYY',
         locale: 'id',
         useCurrent: false,
-        viewMode: 'years', // mulai dari pilihan tahun, enak untuk tanggal lahir jauh
+        viewMode: 'days', // formal seperti kalender lain: mulai dari tanggal, klik judul bulan-tahun untuk pilih tahun
         minDate: moment('1900-01-01'),
         maxDate: moment().endOf('day'),
         allowInputToggle: true,

@@ -98,4 +98,4 @@
 <link href="<?= asset_url(); ?>vendor/datetimepicker/bootstrap-datetimepicker.css" rel="stylesheet">
 <script src="<?= asset_url(); ?>vendor/moment.js/moment-with-locales.js"></script>
 <script src="<?= asset_url(); ?>vendor/datetimepicker/bootstrap-datetimepicker.js"></script>
-<script src="<?= asset_url(); ?>js/tanggal-lahir-picker.js?v=1"></script>
+<script src="<?= asset_url(); ?>js/tanggal-lahir-picker.js?v=2"></script>
