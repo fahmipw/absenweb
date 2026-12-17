@@ -37,6 +37,7 @@
 
 <script>
 document.getElementById('btnAbsenSekarang').addEventListener('click', function() {
+    if (window.mulaiSampelGps) window.mulaiSampelGps(true);
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
             function(position) {
@@ -50,6 +51,67 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
         );
     }
 });
+</script>
+
+
+<script>
+// Pengambilan sampel GPS untuk deteksi fake GPS statis: GPS asli
+// koordinatnya bergetar kecil antar bacaan, fake GPS diam persis di
+// satu titik. Sampel dikirim ke server bersama form absen.
+window.__gpsSamples = [];
+window.__gpsWatchId = null;
+window.mulaiSampelGps = function(reset) {
+    if (!navigator.geolocation) return;
+    if (reset) window.__gpsSamples = [];
+    if (window.__gpsWatchId !== null) return;
+    window.__gpsWatchId = navigator.geolocation.watchPosition(
+        function(position) {
+            var c = position.coords;
+            window.__gpsSamples.push({
+                lat: c.latitude, lng: c.longitude,
+                acc: (c.accuracy === null ? null : c.accuracy),
+                alt: (c.altitude === null ? null : c.altitude),
+                spd: (c.speed === null ? null : c.speed),
+                hdg: (c.heading === null ? null : c.heading),
+                t: Date.now()
+            });
+            if (window.__gpsSamples.length > 40) window.__gpsSamples.shift();
+            var latField = document.getElementById('latitude');
+            var lngField = document.getElementById('longitude');
+            var accField = document.getElementById('accuracy_gps');
+            if (latField) latField.value = c.latitude;
+            if (lngField) lngField.value = c.longitude;
+            if (accField && c.accuracy) accField.value = c.accuracy;
+        },
+        function(error) { console.warn("Sampel GPS gagal:", error.message); },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+};
+// Tunggu sampai sampel cukup untuk dinilai server (bergetar = GPS asli,
+// langsung lanjut; diam = tunggu rentang 4 detik), maks ~4,5 detik.
+// Sampel kurang tetap lanjut (fallback, tidak mengunci absen).
+window.siapkanSampelGps = function() {
+    window.mulaiSampelGps(false);
+    var mulai = Date.now();
+    return new Promise(function(resolve) {
+        (function cek() {
+            var sekarang = Date.now();
+            var sampel = window.__gpsSamples.filter(function(s) { return sekarang - s.t <= 12000; });
+            var unik = {};
+            sampel.forEach(function(s) { unik[s.lat + '|' + s.lng] = true; });
+            var rentang = sampel.length > 1 ? (sampel[sampel.length - 1].t - sampel[0].t) : 0;
+            var cukup = (sampel.length >= 3 && Object.keys(unik).length > 1)
+                || (sampel.length >= 6 && rentang >= 4000);
+            if (cukup || sekarang - mulai >= 4500) {
+                var field = document.getElementById('gps_samples');
+                if (field) field.value = JSON.stringify(sampel.slice(-30));
+                resolve(sampel);
+            } else {
+                setTimeout(cek, 250);
+            }
+        })();
+    });
+};
 </script>
 
 <div class="modal fade" id="tambahAbsen" tabindex="-1" role="dialog" aria-labelledby="tambahAbsenLabel" aria-hidden="true">
@@ -103,6 +165,7 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                                     <input type="hidden" name="latitude" id="latitude">
                                     <input type="hidden" name="longitude" id="longitude">
                                     <input type="hidden" name="accuracy_gps" id="accuracy_gps">
+                                    <input type="hidden" name="gps_samples" id="gps_samples">
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -307,8 +370,9 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
                             startButton.style.display = '';
                             stopButton.style.display = 'none';
                             
-                            setTimeout(() => {
+                            setTimeout(async () => {
                                 if (form) {
+                                    if (window.siapkanSampelGps) await window.siapkanSampelGps();
                                     const formData = new FormData(form);
                                     fetch(form.action, { method: 'POST', body: formData })
                                      .then(async (res) => {
@@ -357,10 +421,11 @@ document.getElementById('btnAbsenSekarang').addEventListener('click', function()
         }
 
         if (form) {
-            form.addEventListener('submit', function(e) {
+            form.addEventListener('submit', async function(e) {
                 e.preventDefault();
                 $('#tambahAbsen').modal('hide');
                 document.getElementById('loadingOverlay').style.display = 'flex';
+                if (window.siapkanSampelGps) await window.siapkanSampelGps();
                 
                 const formData = new FormData(this);
                 fetch(this.action, {

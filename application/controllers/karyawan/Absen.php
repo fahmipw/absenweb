@@ -236,6 +236,53 @@ class Absen extends CI_Controller
             }
         }
 
+        // Deteksi GPS diam/statis: browser mengirim beberapa sampel GPS
+        // (watchPosition beberapa detik) saat scan. GPS asli koordinatnya
+        // bergetar kecil antar bacaan; aplikasi fake GPS mengirim titik
+        // yang persis sama terus-menerus. Tolak hanya pola konservatif:
+        // >= 6 sampel dalam >= 4 detik, SEMUA koordinat identik sampai
+        // desimal penuh (variansi 0), plus sinyal mencurigakan (akurasi
+        // sangat bagus <= 8m, atau altitude kosong dengan akurasi
+        // <= 20m, atau akurasi identik di semua sampel + altitude
+        // kosong). Sampel kurang/tidak ada = fallback, tidak ditolak
+        // karena aturan ini agar GPS asli indoor tidak terkunci.
+        $sampel_raw = $this->input->post('gps_samples');
+        $sampel = is_string($sampel_raw) ? json_decode($sampel_raw, true) : null;
+        if (is_array($sampel) && count($sampel) >= 6) {
+            $sampel = array_slice($sampel, -30);
+            $unik = array();
+            $waktu_sampel = array();
+            $acc_list = array();
+            $alt_ada = false;
+            $valid = 0;
+            foreach ($sampel as $s) {
+                if (!is_array($s) || !isset($s['lat'], $s['lng'], $s['t'])
+                    || !is_numeric($s['lat']) || !is_numeric($s['lng']) || !is_numeric($s['t'])) {
+                    continue;
+                }
+                $valid++;
+                $unik[sprintf('%.10F|%.10F', (float) $s['lat'], (float) $s['lng'])] = true;
+                $waktu_sampel[] = (float) $s['t'];
+                if (isset($s['acc']) && is_numeric($s['acc'])) { $acc_list[] = (float) $s['acc']; }
+                if (isset($s['alt']) && is_numeric($s['alt'])) { $alt_ada = true; }
+            }
+            if ($valid >= 6 && count($unik) === 1 && $acc_list) {
+                $rentang_detik = (max($waktu_sampel) - min($waktu_sampel)) / 1000;
+                $acc_min = min($acc_list);
+                $acc_sama = (count(array_unique(array_map(function ($v) { return sprintf('%.3F', $v); }, $acc_list))) === 1);
+                $mencurigakan = ($acc_min <= 8)
+                    || (!$alt_ada && $acc_min <= 20)
+                    || ($acc_sama && !$alt_ada);
+                if ($rentang_detik >= 4 && $mencurigakan) {
+                    $this->Model_audit->log($email, 'Suspicious GPS', 'GPS statis: ' . $valid . ' sampel dalam ' . round($rentang_detik, 1) . ' detik koordinat identik persis (variansi 0), accuracy=' . round($acc_min, 1) . 'm, altitude=' . ($alt_ada ? 'ada' : 'kosong'));
+                    $this->output->set_content_type('application/json');
+                    $this->output->set_status_header(400);
+                    echo json_encode(['status' => 'error', 'message' => 'Absen ditolak: lokasi terdeteksi tidak wajar (potensi fake GPS). Matikan aplikasi lokasi palsu, aktifkan GPS, lalu coba lagi di tempat terbuka!']);
+                    return;
+                }
+            }
+        }
+
         if ($distance > $allowed_radius) {
             $this->output->set_content_type('application/json');
             $this->output->set_status_header(400);
