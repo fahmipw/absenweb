@@ -193,10 +193,18 @@ class Absen extends CI_Controller
         $c = 2 * atan2(sqrt($a), sqrt(1-$a));
         $distance = $earth_radius * $c;
 
-        // Audit: deteksi akurasi GPS buruk / potensi fake GPS
+        // Deteksi fake GPS: akurasi sangat buruk (>150m) atau koordinat
+        // persis di titik kantor (jarak 0m) pola khas aplikasi lokasi
+        // palsu pihak ketiga. Dicatat di Audit Log dan scan DITOLAK,
+        // absen tidak tercatat.
         $this->load->model('Model_audit');
-        if ((!empty($accuracy) && (float) $accuracy > 150) || $distance == 0) {
+        $fake_gps = (!empty($accuracy) && (float) $accuracy > 150) || $distance == 0;
+        if ($fake_gps) {
             $this->Model_audit->log($email, 'Suspicious GPS', 'accuracy=' . $accuracy . 'm, distance=' . round($distance) . 'm');
+            $this->output->set_content_type('application/json');
+            $this->output->set_status_header(400);
+            echo json_encode(['status' => 'error', 'message' => 'Absen ditolak: lokasi terdeteksi tidak wajar (potensi fake GPS). Matikan aplikasi lokasi palsu, aktifkan GPS, lalu coba lagi di tempat terbuka!']);
+            return;
         }
 
         if ($distance > $allowed_radius) {

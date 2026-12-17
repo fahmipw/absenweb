@@ -177,8 +177,11 @@ ke grup chat; tampilkan hanya di layar kantor.
   admin menyetujui atau menolak dari menu Izin di dashboard admin.
   Jumlah pengajuan yang menunggu tampil di dashboard admin.
 - **Audit Log:** aktivitas penting tercatat otomatis, termasuk deteksi
-  akurasi GPS yang buruk / potensi fake GPS dan perubahan lokasi
-  absensi. Admin melihatnya di menu Audit.
+  fake GPS dan perubahan lokasi absensi. Admin melihatnya di menu
+  Audit. Scan absen yang terdeteksi fake GPS (akurasi GPS sangat
+  buruk di atas 150 meter, atau koordinat persis di titik kantor)
+  **ditolak** dan tercatat sebagai Suspicious GPS; karyawan diminta
+  mematikan aplikasi lokasi palsu dan mencoba lagi di tempat terbuka.
 - **Pengaturan** (menu **Sistem > Pengaturan**): nama perusahaan,
   nama brand, kop surat + logo, lokasi absensi (titik kantor +
   radius, lengkap dengan peta), dan jam mulai kerja bisa diubah
