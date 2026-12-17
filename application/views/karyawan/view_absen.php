@@ -87,9 +87,9 @@ window.mulaiSampelGps = function(reset) {
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
 };
-// Tunggu sampai sampel cukup untuk dinilai server (bergetar = GPS asli,
-// langsung lanjut; diam = tunggu rentang 4 detik), maks ~4,5 detik.
-// Sampel kurang tetap lanjut (fallback, tidak mengunci absen).
+// Tunggu sampel GPS wajib untuk dinilai server: minimal 4 sampel
+// dalam rentang 3 detik, maks ~6,5 detik. Sampel kurang ditolak
+// server minta coba lagi di tempat terbuka.
 window.siapkanSampelGps = function() {
     window.mulaiSampelGps(false);
     var mulai = Date.now();
@@ -100,9 +100,8 @@ window.siapkanSampelGps = function() {
             var unik = {};
             sampel.forEach(function(s) { unik[s.lat + '|' + s.lng] = true; });
             var rentang = sampel.length > 1 ? (sampel[sampel.length - 1].t - sampel[0].t) : 0;
-            var cukup = (sampel.length >= 3 && Object.keys(unik).length > 1)
-                || (sampel.length >= 6 && rentang >= 4000);
-            if (cukup || sekarang - mulai >= 4500) {
+            var cukup = (sampel.length >= 4 && rentang >= 3000);
+            if (cukup || sekarang - mulai >= 6500) {
                 var field = document.getElementById('gps_samples');
                 if (field) field.value = JSON.stringify(sampel.slice(-30));
                 resolve(sampel);

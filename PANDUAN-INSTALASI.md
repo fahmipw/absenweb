@@ -182,9 +182,12 @@ ke grup chat; tampilkan hanya di layar kantor.
   buruk di atas 150 meter, koordinat persis di titik kantor, atau
   perpindahan lokasi tidak masuk akal dibanding absen terakhirnya
   — lompatan jauh dalam waktu singkat, kecepatan tersirat di atas
-  900 km/jam — atau GPS diam/statis: beberapa sampel GPS saat scan
-  koordinatnya identik persis tanpa getaran wajar khas GPS asli)
-  **ditolak** dan tercatat sebagai Suspicious GPS;
+  900 km/jam — atau GPS diam/statis/getaran buatan: sampel GPS saat
+  scan wajib terkirim, koordinat identik persis atau bergetar sangat
+  kecil dengan sinyal buatan khas aplikasi lokasi palsu) **ditolak**
+  dan tercatat sebagai Suspicious GPS. Absen yang lolos tapi membawa
+  sinyal mencurigakan ringan juga tercatat Suspicious GPS di Audit
+  Log (tidak ditolak) agar admin bisa memeriksanya;
   karyawan diminta
   mematikan aplikasi lokasi palsu dan mencoba lagi di tempat terbuka.
 - **Pengaturan** (menu **Sistem > Pengaturan**): nama perusahaan,
