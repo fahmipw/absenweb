@@ -225,6 +225,18 @@ class Absen extends CI_Controller
             return;
         }
 
+        // Deteksi mock location native aplikasi Android: plugin
+        // MockLocation membaca Location.isMock()/isFromMockProvider()
+        // yang tidak bisa dibaca browser. gps_mock=1 berarti lokasi
+        // berasal dari aplikasi fake GPS. Dicatat dan DITOLAK.
+        if ((string) $this->input->post('gps_mock') === '1') {
+            $this->Model_audit->log($email, 'Suspicious GPS', 'mock location Android terdeteksi (isMock), scan ditolak');
+            $this->output->set_content_type('application/json');
+            $this->output->set_status_header(400);
+            echo json_encode(['status' => 'error', 'message' => 'Absen ditolak: lokasi terdeteksi tidak wajar (potensi fake GPS). Matikan aplikasi lokasi palsu, aktifkan GPS, lalu coba lagi di tempat terbuka!']);
+            return;
+        }
+
         // Deteksi perpindahan tidak masuk akal (impossible travel):
         // bandingkan dengan absen terakhir karyawan yang sama. Lompatan
         // jauh (>= 5 km) dengan kecepatan tersirat > 900 km/jam pola

@@ -104,7 +104,18 @@ window.siapkanSampelGps = function() {
             if (cukup || sekarang - mulai >= 6500) {
                 var field = document.getElementById('gps_samples');
                 if (field) field.value = JSON.stringify(sampel.slice(-30));
-                resolve(sampel);
+                // Aplikasi Android: baca status mock location native.
+                // Browser biasa tidak punya plugin ini, field kosong.
+                var pluginMock = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MockLocation;
+                if (pluginMock && pluginMock.getStatus) {
+                    pluginMock.getStatus().then(function (st) {
+                        var mf = document.getElementById('gps_mock');
+                        if (mf) mf.value = (st && st.isMock) ? '1' : '0';
+                        resolve(sampel);
+                    }).catch(function () { resolve(sampel); });
+                } else {
+                    resolve(sampel);
+                }
             } else {
                 setTimeout(cek, 250);
             }
@@ -165,6 +176,7 @@ window.siapkanSampelGps = function() {
                                     <input type="hidden" name="longitude" id="longitude">
                                     <input type="hidden" name="accuracy_gps" id="accuracy_gps">
                                     <input type="hidden" name="gps_samples" id="gps_samples">
+                                    <input type="hidden" name="gps_mock" id="gps_mock" value="">
                                 </div>
                             </div>
                             <div class="col-md-12">
