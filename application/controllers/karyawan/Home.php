@@ -58,6 +58,36 @@ class Home extends CI_Controller {
 		$this->load->view('karyawan/template', $data);
 	}
 
+	public function profil()
+	{
+		// Hanya data karyawan yang sedang login (dari session), tanpa parameter.
+		$email = $this->session->userdata('email');
+		$this->load->model('model_login');
+		$row = $this->model_login->selectdata($email);
+		$tanggal_lahir = '-';
+		if ($row && !empty($row->tanggal_lahir)) {
+			$ts = strtotime($row->tanggal_lahir);
+			$tanggal_lahir = $ts ? date('d/m/Y', $ts) : '-';
+		}
+		$isi = function ($nilai) {
+			$nilai = trim((string) $nilai);
+			return $nilai !== '' ? $nilai : '-';
+		};
+		$data['profil'] = array(
+			'nama_lengkap' => $row ? $isi($row->nama_lengkap) : '-',
+			'nik' => $row ? $isi($row->nik) : '-',
+			'jabatan' => $row ? $isi($row->jabatan) : '-',
+			'jkel' => $row ? $isi($row->jkel) : '-',
+			'tanggal_lahir' => $tanggal_lahir,
+			'email' => $row ? $isi($row->email) : $isi($email),
+			'telepon' => $row ? $isi($row->telepon) : '-',
+			'alamat' => $row ? $isi($row->alamat) : '-',
+		);
+		$data['content'] = 'view_profil';
+		$data['title'] = 'Profil';
+		$this->load->view('karyawan/template', $data);
+	}
+
 	public function ganti_password()
 	{
 		$data['content'] = 'view_ganti_password';
