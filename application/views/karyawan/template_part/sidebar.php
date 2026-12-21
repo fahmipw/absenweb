@@ -56,19 +56,3 @@
         </a>
     </div>
 </li>
-
-<?php $grup_akun = array("view_profil", "view_ganti_password"); ?>
-<li class="nav-item <?= in_array($content, $grup_akun) ? "active" : "" ?>">
-    <a class="nav-link <?= in_array($content, $grup_akun) ? "" : "collapsed" ?>" href="#grup_akun" data-toggle="collapse" data-target="#grup_akun" aria-expanded="<?= in_array($content, $grup_akun) ? "true" : "false" ?>" aria-controls="grup_akun">
-        <i class="fas fa-fw fa-user-circle" aria-hidden="true"></i>
-        <span>Akun</span>
-    </a>
-    <div id="grup_akun" class="collapse <?= in_array($content, $grup_akun) ? "show" : "" ?>" data-parent="#accordionSidebar" style="margin-left: 1.2rem; border-left: 2px solid rgba(255,255,255,0.14); padding-left: 0.6rem;">
-        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_profil") ? "active" : "" ?>" href="<?= site_url('karyawan/home/profil'); ?>">
-            <i class="fas fa-fw fa-user mr-2"></i>Profil
-        </a>
-        <a class="nav-link py-2 pl-2 pr-3 text-white-50 <?= ($content == "view_ganti_password") ? "active" : "" ?>" href="<?= site_url('karyawan/home/ganti_password'); ?>">
-            <i class="fas fa-fw fa-key mr-2"></i>Ganti Password
-        </a>
-    </div>
-</li>
