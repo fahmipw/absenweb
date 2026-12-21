@@ -325,12 +325,21 @@ class Api extends CI_Controller
 
     private function profil_user($user)
     {
+        $tanggal_lahir = null;
+        if (!empty($user->tanggal_lahir)) {
+            $ts = strtotime($user->tanggal_lahir);
+            $tanggal_lahir = $ts ? date('d/m/Y', $ts) : $user->tanggal_lahir;
+        }
         return array(
             'email' => $user->email,
             'nama_lengkap' => $user->nama_lengkap,
             'jabatan' => $user->jabatan,
             'nik' => $user->nik,
             'level' => $user->level,
+            'alamat' => isset($user->alamat) ? $user->alamat : '',
+            'telepon' => isset($user->telepon) ? $user->telepon : '',
+            'jkel' => isset($user->jkel) ? $user->jkel : '',
+            'tanggal_lahir' => $tanggal_lahir,
             'wajib_ganti_password' => !empty($user->wajib_ganti_password),
         );
     }
